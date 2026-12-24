@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TVTest-PHL Help</title>
+<meta name="description" content="Help for TVTest-PHL, a free digital TV receiver for Windows, made for the Philippines.">
+<style>
+:root{--bg:#f6f7f9;--ink:#1b2330;--dim:#566173;--line:#d5dae2;--card:#fff;--link:#0b5cad;--bar:linear-gradient(90deg,#c0c0c0 0 14.28%,#c0c000 0 28.57%,#00c0c0 0 42.85%,#00c000 0 57.14%,#c000c0 0 71.42%,#c00000 0 85.71%,#0000c0 0)}
+@media (prefers-color-scheme:dark){:root{--bg:#12161d;--ink:#e8ecf2;--dim:#a3aebf;--line:#2d3643;--card:#1a202a;--link:#7db8f5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif}
+.bar{height:10px;background:var(--bar)}
+main{max-width:44rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+h1{font-size:2.1rem;line-height:1.2;margin:0 0 .4rem}
+h2{font-size:1.3rem;margin:2.4rem 0 .6rem}
+p{margin:.6rem 0}
+img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px;margin:1.4rem 0}
+.lead{color:var(--dim);font-size:1.1rem}
+a{color:var(--link)}
+.note{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1rem 1.2rem;margin:1.6rem 0}
+.note p{margin:0}
+li{margin:.45rem 0}
+footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;color:var(--dim);font-size:.92rem}
+</style>
+</head>
+<body>
+<div class="bar"></div>
+<main>
+<h1>TVTest-PHL Help</h1>
+<p class="lead">TVTest-PHL is a free digital TV receiver for Windows, made for the Philippines.</p>
+<img src="main.png" width="1254" height="755" alt="TVTest-PHL playing the PBCNX test channel">
+<div class="note"><p>The full English help is being written. Until it is ready, this page gets you started.</p></div>
+
+<h2>Before you start</h2>
+<p>You need a TV tuner and its <strong>BonDriver</strong>, the small file that lets TVTest-PHL talk to your tuner. Neither one comes with TVTest-PHL. Get the BonDriver from the maker or project of your tuner.</p>
+
+<h2>First steps</h2>
+<ol>
+<li>Unzip the download into a folder of its own and run <strong>TVTest-PHL.exe</strong>.</li>
+<li>On the first screen, choose your BonDriver. Leave the decoders on <strong>Automatic</strong>.</li>
+<li>Open <strong>Settings, PHL Region</strong> and choose your city or town. Emergency warnings are matched against it.</li>
+<li>Open <strong>Settings, Channel scan</strong> and run a scan. Then pick a channel.</li>
+</ol>
+
+<h2>More help</h2>
+<ul>
+<li>The step-by-step guide is <strong>INSTRUCTIONS.md</strong>, in the folder you unzipped.</li>
+<li><a href="https://github.com/PBCNX/TVTest-PHL">TVTest-PHL on GitHub</a>: downloads, known issues and source code.</li>
+</ul>
+
+<footer>
+<p>TVTest-PHL is based on TVTest by DBCTRADO and is released under the GNU General Public License, version 2 or later. It is not an official TVTest release.</p>
+</footer>
+</main>
+</body>
+</html>
