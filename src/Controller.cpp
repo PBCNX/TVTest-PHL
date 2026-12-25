@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "AppMain.h"
 #include "Controller.h"
@@ -528,16 +529,16 @@ INT_PTR CControllerManager::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM 
 			lvc.mask = LVCF_FMT | LVCF_WIDTH | LVCF_TEXT;
 			lvc.fmt = LVCFMT_LEFT;
 			lvc.cx = 120;
-			lvc.pszText = const_cast<LPTSTR>(TEXT("ボタン"));
+			lvc.pszText = const_cast<LPTSTR>(GetUIStringCached(60781, TEXT("ボタン")));
 			ListView_InsertColumn(hwndList, 0, &lvc);
-			lvc.pszText = const_cast<LPTSTR>(TEXT("コマンド"));
+			lvc.pszText = const_cast<LPTSTR>(GetUIStringCached(60736, TEXT("コマンド")));
 			ListView_InsertColumn(hwndList, 1, &lvc);
 
 			const CCommandManager &CommandManager = GetAppClass().CommandManager;
 			CCommandManager::CCommandLister CommandLister(CommandManager);
 			TCHAR szText[CCommandManager::MAX_COMMAND_TEXT];
 			int Command;
-			DlgComboBox_AddString(hDlg, IDC_CONTROLLER_COMMAND, TEXT("なし"));
+			DlgComboBox_AddString(hDlg, IDC_CONTROLLER_COMMAND, GetUIStringCached(60534, TEXT("なし")));
 			while ((Command = CommandLister.Next()) != 0) {
 				CommandManager.GetCommandText(Command, szText, lengthof(szText));
 				const LRESULT Index = DlgComboBox_AddString(hDlg, IDC_CONTROLLER_COMMAND, szText);

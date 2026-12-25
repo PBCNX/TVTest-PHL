@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "AppMain.h"
 #include "TextDrawClient.h"
@@ -48,7 +49,7 @@ bool CTextDrawClient::Initialize(TextDrawEngine Engine, HWND hwnd)
 
 	case TextDrawEngine::DirectWrite:
 		if (!GetDirectWriteEngine()->Initialize(hwnd)) {
-			GetAppClass().AddLog(CLogItem::LogType::Error, TEXT("DirectWrite の初期化ができません。"));
+			GetAppClass().AddLog(CLogItem::LogType::Error, GetUIStringCached(60938, TEXT("DirectWrite の初期化ができません。")));
 			return false;
 		}
 		break;

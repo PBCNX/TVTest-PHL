@@ -23,6 +23,7 @@
 #include "AppMain.h"
 #include "CaptionPanel.h"
 #include "EpgUtil.h"
+#include "Localization.h"
 #include "Settings.h"
 #include "DarkMode.h"
 #include "resource.h"
@@ -88,7 +89,7 @@ bool CCaptionPanel::Create(HWND hwndParent, DWORD Style, DWORD ExStyle, int ID)
 {
 	return CreateBasicWindow(
 		hwndParent, Style, ExStyle, ID,
-		m_pszClassName, TEXT("字幕"), m_hinst);
+		m_pszClassName, GetUIStringCached(60412, TEXT("字幕")), m_hinst);
 }
 
 
@@ -342,7 +343,7 @@ void CCaptionPanel::OnCommand(int Command)
 				ofn.nFilterIndex = static_cast<int>(m_SaveCharEncoding) + 1;
 				ofn.lpstrFile = szFileName;
 				ofn.nMaxFile = lengthof(szFileName);
-				ofn.lpstrTitle = TEXT("字幕の保存");
+				ofn.lpstrTitle = GetUIStringCached(60758, TEXT("字幕の保存"));
 				ofn.Flags = OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT | OFN_EXPLORER;
 				if (FileSaveDialog(&ofn)) {
 					m_SaveCharEncoding = static_cast<CharEncoding>(ofn.nFilterIndex - 1);
@@ -386,7 +387,7 @@ void CCaptionPanel::OnCommand(int Command)
 
 					if (!fOK) {
 						::MessageBox(
-							m_hwnd, TEXT("ファイルを保存できません。"), nullptr,
+							m_hwnd, GetUIStringCached(60759, TEXT("ファイルを保存できません。")), nullptr,
 							MB_OK | MB_ICONEXCLAMATION);
 					}
 				}
@@ -702,11 +703,15 @@ LRESULT CCaptionPanel::CEditSubclass::OnMessage(
 					LanguageNum = CM_CAPTIONPANEL_LANGUAGE_LAST - CM_CAPTIONPANEL_LANGUAGE_FIRST + 1;
 				for (int i = 0; i < LanguageNum; i++) {
 					TCHAR szText[LibISDB::MAX_LANGUAGE_TEXT_LENGTH];
-					LibISDB::GetLanguageText_ja(
+					LibISDB::GetLanguageText(
 						m_pCaptionPanel->m_LanguageList[i].LanguageCode,
 						szText, lengthof(szText));
-					if (szText[0] == _T('\0'))
-						StringFormat(szText, TEXT("言語{}"), i + 1);
+					if (szText[0] == _T('\0')) {
+						StringCopy(
+							szText,
+							FormatUIString(IDS_UI_LANGUAGE_NAME, GetUIStringCached(60760, TEXT("言語%d")), i + 1).c_str(),
+							lengthof(szText));
+					}
 					Menu.Append(CM_CAPTIONPANEL_LANGUAGE_FIRST + i, szText);
 				}
 				Menu.CheckRadioItem(

@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include <utility>
 #include <mlang.h>
 #include "TVTest.h"
@@ -160,8 +161,8 @@ int CKeywordSearch::InitializeMenu(HMENU hmenu, int Command, int MaxItems) const
 	for (i = 0; i < static_cast<int>(m_SearchEngineList.size()) && (MaxItems < 0 || i < MaxItems); i++) {
 		TCHAR szText[256], szMenu[256];
 
-		StringFormat(
-			szText, TEXT("{} で検索"),
+		StringVFormat(
+			szText, GetUIStringCached(60861, TEXT("{} で検索")),
 			m_SearchEngineList[i].Name);
 		CopyToMenuText(szText, szMenu, lengthof(szMenu));
 		::AppendMenu(hmenu, MF_STRING | MF_ENABLED, Command + i, szMenu);

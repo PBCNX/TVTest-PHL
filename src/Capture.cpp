@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "AppMain.h"
 #include "Capture.h"
@@ -37,7 +38,7 @@ namespace
 
 const LPCTSTR CAPTURE_WINDOW_CLASS         = APP_NAME TEXT(" Capture Window");
 const LPCTSTR CAPTURE_PREVIEW_WINDOW_CLASS = APP_NAME TEXT(" Capture Preview");
-const LPCTSTR CAPTURE_TITLE_TEXT = TEXT("キャプチャ");
+const LPCTSTR CAPTURE_TITLE_TEXT = GetUIStringCached(60661, TEXT("キャプチャ"));
 
 enum {
 	CAPTURE_ICON_CAPTURE,
@@ -543,7 +544,7 @@ LRESULT CCaptureWindow::OnMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lP
 			if (m_Image && m_pEventHandler != nullptr) {
 				if (!m_pEventHandler->OnSave(m_Image.get())) {
 					::MessageBox(
-						hwnd, TEXT("画像の保存ができません。"), nullptr,
+						hwnd, GetUIStringCached(60761, TEXT("画像の保存ができません。")), nullptr,
 						MB_OK | MB_ICONEXCLAMATION);
 				}
 			}
@@ -553,7 +554,7 @@ LRESULT CCaptureWindow::OnMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lP
 			if (m_Image) {
 				if (!m_Image->SetClipboard(hwnd)) {
 					::MessageBox(
-						hwnd, TEXT("クリップボードにデータを設定できません。"), nullptr,
+						hwnd, GetUIStringCached(60717, TEXT("クリップボードにデータを設定できません。")), nullptr,
 						MB_OK | MB_ICONEXCLAMATION);
 				}
 			}

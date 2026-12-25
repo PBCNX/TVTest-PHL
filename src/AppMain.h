@@ -73,6 +73,7 @@
 #include "Taskbar.h"
 #include "ZoomOptions.h"
 #include "PanAndScanOptions.h"
+#include "RegionOptions.h"
 #include "AudioManager.h"
 #include "LogoManager.h"
 #include "EpgCapture.h"
@@ -85,18 +86,6 @@
 
 namespace TVTest
 {
-
-	class CTotTimeAdjuster
-	{
-		bool m_fEnable = false;
-		DWORD m_TimeOut;
-		DWORD m_StartTime;
-		SYSTEMTIME m_PrevTime;
-
-	public:
-		bool BeginAdjust(DWORD TimeOut = 10000UL);
-		bool AdjustTime();
-	};
 
 	class CEpgLoadEventHandler
 		: public CEpgOptions::CEpgFileLoadEventHandler
@@ -158,7 +147,6 @@ namespace TVTest
 		CHomeDisplay HomeDisplay;
 		CChannelDisplay ChannelDisplay;
 		CBalloonTip NotifyBalloonTip;
-		CTotTimeAdjuster TotTimeAdjuster;
 
 		CNetworkDefinition NetworkDefinition;
 		CChannelManager ChannelManager;
@@ -203,6 +191,8 @@ namespace TVTest
 		CPluginOptions PluginOptions;
 		CTaskbarOptions TaskbarOptions;
 		CVideoDecoderOptions VideoDecoderOptions;
+		CRegionOptions RegionOptions;
+	CJapanRegionOptions JapanRegionOptions;
 		CRecentChannelList RecentChannelList;
 		CChannelHistory ChannelHistory;
 		CFavoritesManager FavoritesManager;
@@ -229,6 +219,8 @@ namespace TVTest
 
 		HINSTANCE GetInstance() const;
 		HINSTANCE GetResourceInstance() const;
+
+		bool LoadLanguageResources(bool fEnglish);
 		bool GetAppFilePath(String *pPath) const;
 		bool GetAppDirectory(String *pDirectory) const;
 		bool GetAppDirectory(LPTSTR pszDirectory) const;
@@ -263,6 +255,8 @@ namespace TVTest
 		bool IsFirstExecute() const;
 		int Main(HINSTANCE hInstance, LPCTSTR pszCmdLine, int nCmdShow);
 		void Initialize();
+		// Separate from Initialize() so the crash reporter's opt-in key can be read before the reporter is installed.
+		void DetermineIniFileName();
 		void Finalize();
 		void Exit();
 		bool LoadSettings();
@@ -359,6 +353,7 @@ namespace TVTest
 		};
 
 		HINSTANCE m_hInst = nullptr;
+		HINSTANCE m_hInstResources = nullptr;
 		CFilePath m_IniFileName;
 		CFilePath m_FavoritesFileName;
 		CSettings m_Settings;
@@ -385,6 +380,9 @@ namespace TVTest
 
 
 	CAppMain &GetAppClass();
+
+const wchar_t *FindEwbsAreaName(uint16_t Code);
+
 
 } // namespace TVTest
 

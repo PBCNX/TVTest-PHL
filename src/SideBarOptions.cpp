@@ -24,6 +24,7 @@
 #include "AppMain.h"
 #include "DialogUtil.h"
 #include "DPIUtil.h"
+#include "Localization.h"
 #include "resource.h"
 #include "Common/DebugDef.h"
 
@@ -640,7 +641,10 @@ INT_PTR CSideBarOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
 				lvi.mask = LVIF_TEXT | LVIF_IMAGE | LVIF_PARAM;
 				lvi.iItem = Sel >= 0 ? Sel : ListView_GetItemCount(hwndList);
 				lvi.iSubItem = 0;
-				lvi.pszText = const_cast<LPTSTR>(TEXT("(区切り)"));
+				// Held in a String: ListView_InsertItem() is a separate statement, so a temporary's c_str() would be gone.
+				const String SeparatorText =
+					GetUIString(IDS_UI_ITEM_SEPARATOR, TEXT("(区切り)"));
+				lvi.pszText = const_cast<LPTSTR>(SeparatorText.c_str());
 				lvi.iImage = -1;
 				lvi.lParam = ITEM_SEPARATOR;
 				ListView_InsertItem(hwndList, &lvi);
@@ -879,7 +883,10 @@ void CSideBarOptions::SetItemList(HWND hwndList, const int *pList, int NumItems)
 
 		lvi.iImage = -1;
 		if (ID == ITEM_SEPARATOR) {
-			StringCopy(szText, TEXT("(区切り)"));
+			StringCopy(
+				szText,
+				GetUIString(IDS_UI_ITEM_SEPARATOR, TEXT("(区切り)")).c_str(),
+				lengthof(szText));
 		} else {
 			pCommandManager->GetCommandText(ID, szText, lengthof(szText));
 			auto itr = m_IconIDMap.find(ID);

@@ -59,8 +59,9 @@ namespace TVTest
 		void SetTheme(const Theme::CThemeManager *pThemeManager) override;
 
 	// CNotificationBar
-		bool Show(LPCTSTR pszText, MessageType Type, DWORD Timeout, bool fSkippable);
+		bool Show(LPCTSTR pszText, MessageType Type, DWORD Timeout, bool fSkippable, bool fLarge = false);
 		bool Hide();
+		bool HideImmediately();
 		bool SetFont(const Style::Font &Font);
 		void SetAnimate(bool fAnimate) { m_fAnimate = fAnimate; }
 		int GetBarHeight() const { return m_BarHeight; }
@@ -74,6 +75,7 @@ namespace TVTest
 			MessageType Type;
 			DWORD Timeout;
 			bool fSkippable;
+			bool fLarge;
 		};
 
 		struct NotificationBarStyle
@@ -83,6 +85,8 @@ namespace TVTest
 			Style::Margins IconMargin{0, 0, 4, 0};
 			Style::Margins TextMargin{0};
 			Style::IntValue TextExtraHeight{4};
+			// Percentage of the bar font for a large message (EWBS). Unitless, so NormalizeStyle must not DPI-scale it.
+			Style::IntValue EwbsFontScale{200, Style::UnitType::Undefined};
 
 			void SetStyle(const Style::CStyleManager *pStyleManager);
 			void NormalizeStyle(
@@ -106,6 +110,8 @@ namespace TVTest
 		COLORREF m_TextColor[3];
 		Style::Font m_StyleFont;
 		DrawUtil::CFont m_Font;
+		Style::Font m_LargeStyleFont;
+		DrawUtil::CFont m_LargeFont;
 		int m_BarHeight = 0;
 		bool m_fAnimate = true;
 		std::deque<MessageInfo> m_MessageQueue;
@@ -114,7 +120,9 @@ namespace TVTest
 
 		static HINSTANCE m_hinst;
 
+		const DrawUtil::CFont &GetCurrentFont() const;
 		void CalcBarHeight();
+		bool UpdateBarHeight();
 		void GetBarPosition(RECT *pRect) const;
 		void GetAnimatedBarPosition(RECT *pRect, int Frame, int NumFrames) const;
 		void SetHideTimer();

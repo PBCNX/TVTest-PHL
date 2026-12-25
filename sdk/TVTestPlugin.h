@@ -14,6 +14,12 @@
 
 	このヘッダファイルは Creative Commons Zero (CC0) として、再配布・改変など自由に行って構いません。
 	ただし、改変した場合はオリジナルと違う旨を記載して頂けると、混乱がなくていいと思います。
+	TVTest-PHL: このファイルはオリジナルの TVTest から変更されています (PBCNX, 2026)。
+	This file has been changed from the original TVTest version by PBCNX (2026).
+
+	TVTest-PHL: このファイルがプラグイン ABI の唯一の定義です。
+	アプリ (src) もこのファイルを直接インクルードし、src/TVTestPlugin.h は置きません。
+	複製を作らないでください。
 */
 
 /*
@@ -302,7 +308,75 @@
 /**
 @brief TVTest 名前空間
 */
+// TVTest-PHL: send a RECT* in video-window client coordinates to the host app window; nullptr releases.
+// The owning filter applies it on the UI thread, so it survives a codec change that rebuilds the window.
+#define TVTEST_MESSAGE_SETVIDEOAREA (WM_APP + 21)
+
 namespace TVTest {
+
+
+/** @brief ホストのUI言語が English かどうか。
+ini の [Settings] Language を読み、読めなければ日本語とする。 */
+template<typename TApp> inline bool IsHostUiEnglish(TApp *pApp)
+{
+	static int State = -1;
+	if (State < 0) {
+		State = 0;
+		TCHAR szIni[MAX_PATH] = {};
+		if (pApp != nullptr && pApp->GetSetting(L"IniFilePath", szIni, MAX_PATH) > 0)
+			State = ::GetPrivateProfileInt(L"Settings", L"Language", 0, szIni) == 1 ? 1 : 0;
+	}
+	return State == 1;
+}
+
+
+/** @brief ホストが英語なら、プラグインと同じフォルダの <名前>.en-US.dll を読み込む。
+見つからなければプラグイン自身を返す。 */
+inline HINSTANCE LoadLanguageResources(HINSTANCE hinstPlugin, LPCWSTR pszName, bool fEnglish)
+{
+	if (!fEnglish || hinstPlugin == nullptr || pszName == nullptr)
+		return hinstPlugin;
+
+	WCHAR szPath[MAX_PATH];
+	if (::GetModuleFileNameW(hinstPlugin, szPath, ARRAYSIZE(szPath)) == 0)
+		return hinstPlugin;
+
+	int i = ::lstrlenW(szPath);
+	while (i > 0 && szPath[i - 1] != L'\\')
+		i--;
+	const WCHAR szSuffix[] = L".en-US.dll";
+	if (i + ::lstrlenW(pszName) + ARRAYSIZE(szSuffix) >= ARRAYSIZE(szPath))
+		return hinstPlugin;
+	::lstrcpynW(szPath + i, pszName, static_cast<int>(ARRAYSIZE(szPath) - i));
+	::lstrcatW(szPath, szSuffix);
+
+	// リソースのみのDLLなので、そのまま読み込む
+	HMODULE hModule = ::LoadLibraryExW(szPath, nullptr, 0);
+	if (hModule == nullptr)
+		return hinstPlugin;
+	return reinterpret_cast<HINSTANCE>(hModule);
+}
+
+
+/** @brief TVTGetPluginInfo() 用: m_pApp が無い時点で、ホストの exe と同じフォルダの ini を読む。
+-ini で別ファイルが指定されていれば日本語のまま。 */
+inline bool IsHostUiEnglishFromIni()
+{
+	WCHAR szIni[MAX_PATH];
+	if (::GetModuleFileNameW(nullptr, szIni, ARRAYSIZE(szIni)) == 0)
+		return false;
+
+	int i = ::lstrlenW(szIni);
+	while (i > 0 && szIni[i - 1] != L'.' && szIni[i - 1] != L'\\')
+		i--;
+	if (i <= 0 || szIni[i - 1] != L'.')
+		return false;
+	if (i + 3 >= ARRAYSIZE(szIni))
+		return false;
+	::lstrcpynW(szIni + i, L"ini", static_cast<int>(ARRAYSIZE(szIni) - i));
+
+	return ::GetPrivateProfileIntW(L"Settings", L"Language", 0, szIni) == 1;
+}
 
 
 /**
@@ -5653,9 +5727,9 @@ TVTest::MESSAGE_GETAPPCOMMANDINFO
 		Info.Size = sizeof(Info);
 		Info.Index = i;
 		Info.pszText = szText;
-		Info.MaxText = _countof(szText);
+		Info.MaxText = ARRAYSIZE(szText);
 		Info.pszName = szName;
-		Info.MaxName = _countof(szName);
+		Info.MaxName = ARRAYSIZE(szName);
 		if (TVTest::MsgGetAppCommandInfo(pParam, &Info)) {
 			std::wprintf(L"Command %u %ls %ls\n", i, szText, szName);
 		}
@@ -5794,7 +5868,7 @@ TVTest::MESSAGE_GETLOG
 		Info.Flags = TVTest::GET_LOG_FLAG_BYSERIAL;
 		Info.pszText = szText;
 		for (;;) {
-			Info.MaxText = _countof(szText);
+			Info.MaxText = ARRAYSIZE(szText);
 			if (!TVTest::MsgGetLog(pParam, &Info))
 				break;
 			std::wprintf(L"Log %u : %ls\n", Info.Serial, Info.pszText);
@@ -10414,9 +10488,9 @@ public:
 			Info.Size = sizeof(Info);
 			Info.Index = i;
 			Info.pszText = szText;
-			Info.MaxText = _countof(szText);
+			Info.MaxText = ARRAYSIZE(szText);
 			Info.pszName = szName;
-			Info.MaxName = _countof(szName);
+			Info.MaxName = ARRAYSIZE(szName);
 			if (m_pApp->GetAppCommandInfo(&Info)) {
 				std::wprintf(L"Command %u %ls %ls\n", i, szText, szName);
 			}
@@ -10525,7 +10599,7 @@ public:
 			Info.Flags = TVTest::GET_LOG_FLAG_BYSERIAL;
 			Info.pszText = szText;
 			for (;;) {
-				Info.MaxText = _countof(szText);
+				Info.MaxText = ARRAYSIZE(szText);
 				if (!m_pApp->GetLog(&Info))
 					break;
 				std::wprintf(L"Log %u : %ls\n", Info.Serial, Info.pszText);

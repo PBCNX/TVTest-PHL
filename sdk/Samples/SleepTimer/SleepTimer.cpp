@@ -59,6 +59,9 @@ static LONGLONG DiffSystemTime(const SYSTEMTIME &st1, const SYSTEMTIME &st2)
 }
 
 
+static HINSTANCE g_hRes = g_hinstDLL;
+
+
 // プラグインクラス
 class CSleepTimer : public TVTest::CTVTestPlugin
 {
@@ -77,6 +80,8 @@ class CSleepTimer : public TVTest::CTVTestPlugin
 		Suspend,   // サスペンド
 		Hibernate, // ハイバネート
 	};
+
+	enum { MODE_COUNT = 5 };
 
 	enum {
 		TIMER_ID_SLEEP = 1,
@@ -105,7 +110,7 @@ class CSleepTimer : public TVTest::CTVTestPlugin
 	bool m_fEnabled = false;                               // プラグインが有効か?
 	int m_ConfirmTimerCount;                               // 確認のタイマー
 
-	static const LPCTSTR m_ModeTextList[];
+	LPCTSTR GetModeText(int Index) const;
 
 	bool InitializePlugin();
 	bool OnEnablePlugin(bool fEnable);
@@ -130,13 +135,27 @@ public:
 
 const LPCTSTR CSleepTimer::SLEEPTIMER_WINDOW_CLASS = TEXT("TVTest SleepTimer Window");
 
-const LPCTSTR CSleepTimer::m_ModeTextList[] = {
-	TEXT("TVTest を終了"),
-	TEXT("電源オフ"),
-	TEXT("ログオフ"),
-	TEXT("サスペンド"),
-	TEXT("ハイバネート"),
-};
+// Mode names are shared by the settings combo and the confirmation message. Two tables,
+// because a static array cannot be initialised from a call; Japanese is the default.
+LPCTSTR CSleepTimer::GetModeText(int Index) const
+{
+	static const LPCTSTR ModeTextJa[] = {
+		TEXT("TVTest を終了"),
+		TEXT("電源オフ"),
+		TEXT("ログオフ"),
+		TEXT("サスペンド"),
+		TEXT("ハイバネート"),
+	};
+	static const LPCTSTR ModeTextEn[] = {
+		TEXT("Exit TVTest"),
+		TEXT("Power off"),
+		TEXT("Log off"),
+		TEXT("Suspend"),
+		TEXT("Hibernate"),
+	};
+
+	return (TVTest::IsHostUiEnglish(m_pApp) ? ModeTextEn : ModeTextJa)[Index];
+}
 
 
 bool CSleepTimer::GetPluginInfo(TVTest::PluginInfo *pInfo)
@@ -145,15 +164,21 @@ bool CSleepTimer::GetPluginInfo(TVTest::PluginInfo *pInfo)
 	pInfo->Type           = TVTest::PLUGIN_TYPE_NORMAL;
 	pInfo->Flags          = TVTest::PLUGIN_FLAG_HASSETTINGS     // 設定あり
 	                      | TVTest::PLUGIN_FLAG_DISABLEONSTART; // 起動時は常に無効
-	pInfo->pszPluginName  = L"スリープタイマー";
+	const bool fEnglish = TVTest::IsHostUiEnglishFromIni();
+	pInfo->pszPluginName  = fEnglish ? L"Sleep Timer" : L"スリープタイマー";
 	pInfo->pszCopyright   = L"Public Domain";
-	pInfo->pszDescription = L"指定条件で終了させます。";
+	pInfo->pszDescription = fEnglish
+		? L"Exits TVTest when a condition is met."
+		: L"指定条件で終了させます。";
 	return true;
 }
 
 
 bool CSleepTimer::Initialize()
 {
+	g_hRes = TVTest::LoadLanguageResources(
+		g_hinstDLL, TEXT("SleepTimer"), TVTest::IsHostUiEnglish(m_pApp));
+
 	// 初期化処理
 
 	// アイコンを登録
@@ -285,7 +310,7 @@ bool CSleepTimer::OnEnablePlugin(bool fEnable)
 // スリープ開始
 bool CSleepTimer::BeginSleep()
 {
-	m_pApp->AddLog(L"スリープを開始します。");
+	m_pApp->AddLog((TVTest::IsHostUiEnglish(m_pApp) ? TEXT("Starting sleep.") : TEXT("スリープを開始します。")));
 
 	m_pApp->EnablePlugin(false); // タイマーは一回限り有効
 	EndTimer(); // EventCallbackで呼ばれるはずだが、念のため
@@ -295,14 +320,14 @@ bool CSleepTimer::BeginSleep()
 		TVTest::ShowDialogInfo Info;
 
 		Info.Flags = 0;
-		Info.hinst = g_hinstDLL;
+		Info.hinst = g_hRes;
 		Info.pszTemplate = MAKEINTRESOURCE(IDD_CONFIRM);
 		Info.pMessageFunc = ConfirmDlgProc;
 		Info.pClientData = this;
 		Info.hwndOwner = m_pApp->GetAppWindow();
 
 		if (m_pApp->ShowDialog(&Info) != IDOK) {
-			m_pApp->AddLog(L"ユーザーによってスリープがキャンセルされました。");
+			m_pApp->AddLog((TVTest::IsHostUiEnglish(m_pApp) ? TEXT("The sleep was cancelled by the user.") : TEXT("ユーザーによってスリープがキャンセルされました。")));
 			return false;
 		}
 	}
@@ -311,11 +336,11 @@ bool CSleepTimer::BeginSleep()
 		// 録画中はスリープ実行しない
 		TVTest::RecordStatusInfo RecStat;
 		if (!m_pApp->GetRecordStatus(&RecStat)) {
-			m_pApp->AddLog(L"録画状態を取得できないのでスリープがキャンセルされました。", TVTest::LOG_TYPE_WARNING);
+			m_pApp->AddLog((TVTest::IsHostUiEnglish(m_pApp) ? TEXT("The sleep was cancelled because the recording status could not be read.") : TEXT("録画状態を取得できないのでスリープがキャンセルされました。")), TVTest::LOG_TYPE_WARNING);
 			return false;
 		}
 		if (RecStat.Status != TVTest::RECORD_STATUS_NOTRECORDING) {
-			m_pApp->AddLog(L"録画中なのでスリープがキャンセルされました。");
+			m_pApp->AddLog((TVTest::IsHostUiEnglish(m_pApp) ? TEXT("The sleep was cancelled because a recording is in progress.") : TEXT("録画中なのでスリープがキャンセルされました。")));
 			return false;
 		}
 	}
@@ -396,13 +421,16 @@ bool CSleepTimer::BeginTimer()
 	WCHAR szLog[256];
 
 	if (m_Condition == SleepCondition::Duration) {
-		::wsprintfW(szLog, L"%lu 秒後にスリープします。", (unsigned long)m_SleepDuration);
+		::wsprintfW(szLog, TVTest::IsHostUiEnglish(m_pApp)
+			? L"Sleeping in %lu seconds." : L"%lu 秒後にスリープします。",
+			(unsigned long)m_SleepDuration);
 		m_pApp->AddLog(szLog);
 		Result = ::SetTimer(m_hwnd, TIMER_ID_SLEEP, m_SleepDuration * 1000, nullptr);
 	} else if (m_Condition == SleepCondition::DateTime || m_Condition == SleepCondition::EventEnd) {
 		if (m_Condition == SleepCondition::DateTime) {
 			::wsprintfW(
-				szLog, L"%d/%d/%d %02d:%02d:%02d (UTC) にスリープします。",
+				szLog, TVTest::IsHostUiEnglish(m_pApp)
+					? L"Sleeping at %d/%d/%d %02d:%02d:%02d (UTC)." : L"%d/%d/%d %02d:%02d:%02d (UTC) にスリープします。",
 				m_SleepDateTime.wYear, m_SleepDateTime.wMonth, m_SleepDateTime.wDay,
 				m_SleepDateTime.wHour, m_SleepDateTime.wMinute, m_SleepDateTime.wSecond);
 			m_pApp->AddLog(szLog);
@@ -432,7 +460,7 @@ bool CSleepTimer::ShowSettingsDialog(HWND hwndOwner)
 	TVTest::ShowDialogInfo Info;
 
 	Info.Flags = 0;
-	Info.hinst = g_hinstDLL;
+	Info.hinst = g_hRes;
 	Info.pszTemplate = MAKEINTRESOURCE(IDD_SETTINGS);
 	Info.pMessageFunc = SettingsDlgProc;
 	Info.pClientData = this;
@@ -537,7 +565,7 @@ LRESULT CALLBACK CSleepTimer::WndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARA
 
 							if (fSet) {
 								pThis->m_EventID = Info.EventID;
-								pThis->m_pApp->AddLog(L"この番組が終了したらスリープします。");
+								pThis->m_pApp->AddLog((TVTest::IsHostUiEnglish(pThis->m_pApp) ? TEXT("Sleeping when this programme ends.") : TEXT("この番組が終了したらスリープします。")));
 								pThis->m_pApp->AddLog(szEventName);
 							}
 						} else if (pThis->m_EventID != Info.EventID) {
@@ -596,8 +624,8 @@ INT_PTR CALLBACK CSleepTimer::SettingsDlgProc(HWND hDlg, UINT uMsg, WPARAM wPara
 			::GetLocalTime(&st);
 			DateTime_SetSystemtime(hwndDateTime, GDT_VALID, &st);
 
-			for (int i = 0; i < sizeof(m_ModeTextList) / sizeof(LPCTSTR); i++)
-				::SendDlgItemMessage(hDlg, IDC_SETTINGS_MODE, CB_ADDSTRING, 0, (LPARAM)m_ModeTextList[i]);
+			for (int i = 0; i < CSleepTimer::MODE_COUNT; i++)
+				::SendDlgItemMessage(hDlg, IDC_SETTINGS_MODE, CB_ADDSTRING, 0, (LPARAM)pThis->GetModeText(i));
 			::SendDlgItemMessage(hDlg, IDC_SETTINGS_MODE, CB_SETCURSEL, (WPARAM)pThis->m_Mode, 0);
 
 			::CheckDlgButton(hDlg, IDC_SETTINGS_FORCE, pThis->m_fForce ? BST_CHECKED : BST_UNCHECKED);
@@ -646,7 +674,7 @@ INT_PTR CALLBACK CSleepTimer::SettingsDlgProc(HWND hDlg, UINT uMsg, WPARAM wPara
 				} else if (::IsDlgButtonChecked(hDlg, IDC_SETTINGS_CONDITION_EVENTEND)) {
 					Condition = SleepCondition::EventEnd;
 				} else {
-					::MessageBox(hDlg, TEXT("スリープする条件を選択してください。"), nullptr, MB_OK | MB_ICONEXCLAMATION);
+					::MessageBox(hDlg, TVTest::IsHostUiEnglish(pThis->m_pApp) ? TEXT("Select the sleep condition.") : TEXT("スリープする条件を選択してください。"), nullptr, MB_OK | MB_ICONEXCLAMATION);
 					return TRUE;
 				}
 
@@ -656,11 +684,11 @@ INT_PTR CALLBACK CSleepTimer::SettingsDlgProc(HWND hDlg, UINT uMsg, WPARAM wPara
 					(ULONGLONG)::GetDlgItemInt(hDlg, IDC_SETTINGS_DURATION_SECONDS, nullptr, FALSE);
 				if (Condition == SleepCondition::Duration) {
 					if (Duration * 1000 > USER_TIMER_MAXIMUM) {
-						::MessageBox(hDlg, TEXT("スリープまでの時間が長すぎます。"), nullptr, MB_OK | MB_ICONEXCLAMATION);
+						::MessageBox(hDlg, TVTest::IsHostUiEnglish(pThis->m_pApp) ? TEXT("The sleep time is too long.") : TEXT("スリープまでの時間が長すぎます。"), nullptr, MB_OK | MB_ICONEXCLAMATION);
 						return TRUE;
 					}
 					if (Duration == 0) {
-						::MessageBox(hDlg, TEXT("時間の指定が正しくありません。"), nullptr, MB_OK | MB_ICONEXCLAMATION);
+						::MessageBox(hDlg, TVTest::IsHostUiEnglish(pThis->m_pApp) ? TEXT("The time given is not valid.") : TEXT("時間の指定が正しくありません。"), nullptr, MB_OK | MB_ICONEXCLAMATION);
 						return TRUE;
 					}
 				}
@@ -669,7 +697,7 @@ INT_PTR CALLBACK CSleepTimer::SettingsDlgProc(HWND hDlg, UINT uMsg, WPARAM wPara
 				DWORD Result = DateTime_GetSystemtime(::GetDlgItem(hDlg, IDC_SETTINGS_DATETIME), &DateTime);
 				if (Condition == SleepCondition::DateTime) {
 					if (Result != GDT_VALID) {
-						::MessageBox(hDlg, TEXT("時刻を指定してください。"), nullptr, MB_OK | MB_ICONEXCLAMATION);
+						::MessageBox(hDlg, TVTest::IsHostUiEnglish(pThis->m_pApp) ? TEXT("Please specify a time.") : TEXT("時刻を指定してください。"), nullptr, MB_OK | MB_ICONEXCLAMATION);
 						return TRUE;
 					}
 					SYSTEMTIME UTCTime;
@@ -678,7 +706,7 @@ INT_PTR CALLBACK CSleepTimer::SettingsDlgProc(HWND hDlg, UINT uMsg, WPARAM wPara
 					SYSTEMTIME CurTime;
 					::GetSystemTime(&CurTime);
 					if (DiffSystemTime(DateTime, CurTime) <= 0) {
-						::MessageBox(hDlg, TEXT("指定された時刻を既に過ぎています。"), nullptr, MB_OK | MB_ICONEXCLAMATION);
+						::MessageBox(hDlg, TVTest::IsHostUiEnglish(pThis->m_pApp) ? TEXT("The time given has already passed.") : TEXT("指定された時刻を既に過ぎています。"), nullptr, MB_OK | MB_ICONEXCLAMATION);
 						return TRUE;
 					}
 				}
@@ -735,7 +763,7 @@ INT_PTR CALLBACK CSleepTimer::ConfirmDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam
 			CSleepTimer *pThis = static_cast<CSleepTimer *>(pClientData);
 
 			TCHAR szText[64];
-			::wsprintf(szText, TEXT("%sしますか？"), m_ModeTextList[static_cast<int>(pThis->m_Mode)]);
+			::wsprintf(szText, TVTest::IsHostUiEnglish(pThis->m_pApp) ? TEXT("%s?") : TEXT("%sしますか？"), pThis->GetModeText(static_cast<int>(pThis->m_Mode)));
 			::SetDlgItemText(hDlg, IDC_CONFIRM_MODE, szText);
 
 			if (pThis->m_ConfirmTimeout > 0) {

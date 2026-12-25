@@ -25,11 +25,24 @@
 #include <vector>
 
 
+namespace LibISDB
+{
+	class DateTime;
+}
+
+
 namespace TVTest
 {
 
 	bool IsTVTestWindow(HWND hwnd);
 	bool EnumTVTestWindows(WNDENUMPROC pEnumFunc, LPARAM Param = 0);
+
+	// Adds the Philippine local time offset: descriptor gives magnitude, profile the sign; on-air polarity bit unreliable.
+	void ApplyTOTLocalTime(LibISDB::DateTime *pTime);
+
+	String RepairMangledDriverName(LPCTSTR pszName);
+
+	void ReportRepairedDriverNames(int Count, const String &FirstRepaired);
 
 	class CAppMutex
 	{

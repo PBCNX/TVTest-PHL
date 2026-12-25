@@ -1,0 +1,95 @@
+﻿// English translation of DBCTRADO's TVTest sdk/Samples/MemoryCapture/MemoryCapture.rc (GPL-2.0-or-later).
+// Translation Copyright (C) 2026 PBCNX. SPDX-License-Identifier: GPL-2.0-or-later
+#include <windows.h>
+#include "resource.h"
+
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+
+
+IDM_CONTEXT_MENU MENU
+BEGIN
+	POPUP ""
+	BEGIN
+		MENUITEM "Capture(&P)", CM_CAPTURE
+		MENUITEM "Capture another(&T)", CM_CAPTURE_ADD
+		MENUITEM SEPARATOR
+		MENUITEM "Save(&S)", CM_SAVE
+		MENUITEM "Save as(&A)...", CM_SAVE_AS
+		MENUITEM "Save all(&L)", CM_SAVE_ALL
+		MENUITEM SEPARATOR
+		MENUITEM "Copy(&C)", CM_COPY
+		MENUITEM SEPARATOR
+		POPUP "Capture size(&I)"
+		BEGIN
+			MENUITEM SEPARATOR	// Dummy
+		END
+		POPUP "Resampling(&R)"
+		BEGIN
+			MENUITEM "Nearest neighbour(&N)", CM_RESAMPLE_NEAREST
+			MENUITEM "Bilinear(&B)", CM_RESAMPLE_BILINEAR
+			MENUITEM "Area averaging(&A)", CM_RESAMPLE_AVERAGING
+			MENUITEM "Lanczos2(&2)", CM_RESAMPLE_LANCZOS2
+			MENUITEM "Lanczos3(&3)", CM_RESAMPLE_LANCZOS3
+		END
+		POPUP "Deinterlace(&D)"
+		BEGIN
+			MENUITEM "Weave(&W)", CM_DEINTERLACE_WEAVE
+			MENUITEM "Blend(&B)", CM_DEINTERLACE_BLEND
+			MENUITEM "Bob(&O)", CM_DEINTERLACE_BOB
+			MENUITEM "ELA(&E)", CM_DEINTERLACE_ELA
+			MENUITEM "Yadif(&Y)", CM_DEINTERLACE_YADIF
+			MENUITEM "Yadif Bob(&A)", CM_DEINTERLACE_YADIF_BOB
+		END
+		MENUITEM SEPARATOR
+		POPUP "Zoom(&Z)"
+		BEGIN
+			MENUITEM "Fit to window(&F)", CM_FIT_IMAGE_TO_WINDOW
+			MENUITEM "25%", CM_ZOOM_25
+			MENUITEM "33%", CM_ZOOM_33
+			MENUITEM "50%", CM_ZOOM_50
+			MENUITEM "66%", CM_ZOOM_66
+			MENUITEM "75%", CM_ZOOM_75
+			MENUITEM "100%", CM_ZOOM_100
+			MENUITEM "150%", CM_ZOOM_150
+			MENUITEM "200%", CM_ZOOM_200
+		END
+		MENUITEM "Fit the window to the image(&W)", CM_FIT_WINDOW_TO_IMAGE
+		MENUITEM SEPARATOR
+		MENUITEM "Settings(&E)...", CM_SETTINGS
+	END
+END
+
+STRINGTABLE
+BEGIN
+	CM_CAPTURE,             "Capture"
+	CM_CAPTURE_ADD,         "Capture another"
+	CM_SAVE,                "Save"
+	CM_COPY,                "Copy"
+	CM_PREV_FRAME,          "Previous frame"
+	CM_NEXT_FRAME,          "Next frame"
+	CM_FIRST_FRAME,         "First frame"
+	CM_LAST_FRAME,          "Last frame"
+	CM_SKIP_BACKWARD_FRAME, "Skip backward"
+	CM_SKIP_FORWARD_FRAME,  "Skip forward"
+END
+
+IDD_SETTINGS DIALOG 0, 0, 232, 90
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Memory Capture settings"
+FONT 9, "Segoe UI"
+BEGIN
+	DEFPUSHBUTTON "OK", IDOK, 124, 68, 48, 14
+	PUSHBUTTON "Cancel", IDCANCEL, 176, 68, 48, 14
+
+	LTEXT "Video memory size(&M):", -1, 8, 10, 100, 8
+	EDITTEXT IDC_SETTINGS_MEMORY_SIZE, 112, 8, 32, 12, ES_NUMBER | ES_AUTOHSCROLL
+	LTEXT "MB (1-40)", -1, 148, 10, 60, 8
+
+	LTEXT "Estimated image memory use:", -1, 8, 24, 120, 8
+	LTEXT "", IDC_SETTINGS_ESTIMATE_MEMORY_USAGE, 132, 24, 40, 8
+
+	AUTOCHECKBOX "Accumulate data even while the window is hidden(&A)", IDC_SETTINGS_ACCUMULATE_ALWAYS, 8, 36, 216, 9
+
+	LTEXT "Frames skipped at a time(&S):", -1, 8, 50, 150, 8
+	EDITTEXT IDC_SETTINGS_SKIP_FRAMES, 168, 48, 32, 12, ES_NUMBER | ES_AUTOHSCROLL
+END

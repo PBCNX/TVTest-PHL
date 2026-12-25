@@ -22,6 +22,10 @@
 #include "resource.h"
 
 
+// The dialog comes from TSInfo.en-US.dll beside the plugin when the host is English.
+static HINSTANCE g_hRes = g_hinstDLL;
+
+
 // プラグインクラス
 class CTSInfo : public TVTest::CTVTestPlugin
 {
@@ -52,9 +56,13 @@ bool CTSInfo::GetPluginInfo(TVTest::PluginInfo *pInfo)
 {
 	pInfo->Type           = TVTest::PLUGIN_TYPE_NORMAL;
 	pInfo->Flags          = 0;
-	pInfo->pszPluginName  = L"チャンネルの情報";
+	pInfo->pszPluginName  = TVTest::IsHostUiEnglishFromIni()
+		? L"Channel Information"
+		: L"チャンネルの情報";
 	pInfo->pszCopyright   = L"Public Domain";
-	pInfo->pszDescription = L"チャンネルの情報を表示します。";
+	pInfo->pszDescription = TVTest::IsHostUiEnglishFromIni()
+		? L"Shows information about the channel and the stream."
+		: L"チャンネルの情報を表示します。";
 	return true;
 }
 
@@ -62,6 +70,10 @@ bool CTSInfo::GetPluginInfo(TVTest::PluginInfo *pInfo)
 // 初期化処理
 bool CTSInfo::Initialize()
 {
+
+	g_hRes = TVTest::LoadLanguageResources(
+		g_hinstDLL, TEXT("TSInfo"), TVTest::IsHostUiEnglish(m_pApp));
+
 	// イベントコールバック関数を登録
 	m_pApp->SetEventCallback(EventCallback, this);
 
@@ -97,7 +109,7 @@ LRESULT CALLBACK CTSInfo::EventCallback(UINT Event, LPARAM lParam1, LPARAM lPara
 					TVTest::ShowDialogInfo Info;
 
 					Info.Flags = TVTest::SHOW_DIALOG_FLAG_MODELESS;
-					Info.hinst = g_hinstDLL;
+					Info.hinst = g_hRes;
 					Info.pszTemplate = MAKEINTRESOURCE(IDD_MAIN);
 					Info.pMessageFunc = DlgProc;
 					Info.pClientData = pThis;

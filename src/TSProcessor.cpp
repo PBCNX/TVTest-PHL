@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "TSProcessor.h"
 #include <OleCtl.h>
@@ -347,7 +348,7 @@ bool CTSProcessor::GetModuleList(std::vector<String> *pList) const
 bool CTSProcessor::LoadModule(LPCWSTR pszName)
 {
 	if (m_pFilterModule == nullptr) {
-		SetHRESULTError(E_NOTIMPL, TEXT("モジュールは利用できません。"));
+		SetHRESULTError(E_NOTIMPL, GetUIStringCached(60944, TEXT("モジュールは利用できません。")));
 		return false;
 	}
 
@@ -704,7 +705,7 @@ bool CTSProcessor::OpenFilter(int Device, LPCWSTR pszName)
 	}
 
 	if (m_pFilterModule == nullptr) {
-		SetHRESULTError(E_NOTIMPL, TEXT("フィルターは利用できません。"));
+		SetHRESULTError(E_NOTIMPL, GetUIStringCached(60945, TEXT("フィルターは利用できません。")));
 		return false;
 	}
 

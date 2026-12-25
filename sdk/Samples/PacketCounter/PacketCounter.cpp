@@ -48,9 +48,12 @@ bool CPacketCounter::GetPluginInfo(TVTest::PluginInfo *pInfo)
 	// プラグインの情報を返す
 	pInfo->Type           = TVTest::PLUGIN_TYPE_NORMAL;
 	pInfo->Flags          = 0;
-	pInfo->pszPluginName  = L"パケットカウンター";
+	const bool fEnglish = TVTest::IsHostUiEnglishFromIni();
+	pInfo->pszPluginName  = fEnglish ? L"Packet counter" : L"パケットカウンター";
 	pInfo->pszCopyright   = L"Public Domain";
-	pInfo->pszDescription = L"ステータスバーにパケットを数える項目を追加します。";
+	pInfo->pszDescription = fEnglish
+		? L"Adds an item to the status bar that counts packets."
+		: L"ステータスバーにパケットを数える項目を追加します。";
 	return true;
 }
 
@@ -66,13 +69,17 @@ bool CPacketCounter::Initialize()
 	Item.Style        = 0;
 	Item.ID           = STATUS_ITEM_ID;
 	Item.pszIDText    = L"PacketCounter";
-	Item.pszName      = L"パケットカウンター";
+	Item.pszName      = TVTest::IsHostUiEnglish(m_pApp)
+		? L"Packet counter" : L"パケットカウンター";
 	Item.MinWidth     = 0;
 	Item.MaxWidth     = -1;
 	Item.DefaultWidth = TVTest::StatusItemWidthByFontSize(6);
 	Item.MinHeight    = 0;
 	if (!m_pApp->RegisterStatusItem(&Item)) {
-		m_pApp->AddLog(L"ステータス項目を登録できません。", TVTest::LOG_TYPE_ERROR);
+		m_pApp->AddLog(
+			TVTest::IsHostUiEnglish(m_pApp)
+				? L"Cannot register the status item." : L"ステータス項目を登録できません。",
+			TVTest::LOG_TYPE_ERROR);
 		return false;
 	}
 

@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "AppMain.h"
 #include "EpgCapture.h"
@@ -41,16 +42,16 @@ bool CEpgCaptureManager::BeginCapture(
 	if (App.CmdLineOptions.m_fNoEpg) {
 		if (!fNoUI) {
 			App.UICore.GetSkin()->ShowMessage(
-				TEXT("コマンドラインオプションでEPG情報を取得しないように指定されているため、\n番組表の取得ができません。"),
-				TEXT("お知らせ"), MB_OK | MB_ICONINFORMATION);
+				GetUIStringCached(60793, TEXT("コマンドラインオプションでEPG情報を取得しないように指定されているため、\n番組表の取得ができません。")),
+				GetUIStringCached(60423, TEXT("お知らせ")), MB_OK | MB_ICONINFORMATION);
 		}
 		return false;
 	}
 	if (App.RecordManager.IsRecording()) {
 		if (!fNoUI) {
 			App.UICore.GetSkin()->ShowMessage(
-				TEXT("録画中は番組表の取得を行えません。"),
-				TEXT("お知らせ"), MB_OK | MB_ICONINFORMATION);
+				GetUIStringCached(60794, TEXT("録画中は番組表の取得を行えません。")),
+				GetUIStringCached(60423, TEXT("お知らせ")), MB_OK | MB_ICONINFORMATION);
 		}
 		return false;
 	}
@@ -62,8 +63,8 @@ bool CEpgCaptureManager::BeginCapture(
 					 CDriverManager::TunerSpec::Flag::File))) {
 			if (!fNoUI) {
 				App.UICore.GetSkin()->ShowMessage(
-					TEXT("ネットワーク再生及びファイル再生では番組表の取得はできません。"),
-					TEXT("お知らせ"), MB_OK | MB_ICONINFORMATION);
+					GetUIStringCached(60795, TEXT("ネットワーク再生及びファイル再生では番組表の取得はできません。")),
+					GetUIStringCached(60423, TEXT("お知らせ")), MB_OK | MB_ICONINFORMATION);
 			}
 			return false;
 		}
@@ -138,7 +139,7 @@ bool CEpgCaptureManager::BeginCapture(
 	m_fCapturing = true;
 	m_CurChannel = -1;
 
-	App.AddLog(TEXT("番組表の取得を開始します。"));
+	App.AddLog(GetUIStringCached(60796, TEXT("番組表の取得を開始します。")));
 
 	if (m_pEventHandler != nullptr)
 		m_pEventHandler->OnBeginCapture(Flags, Status);
@@ -156,7 +157,7 @@ void CEpgCaptureManager::EndCapture(EndFlag Flags)
 
 	CAppMain &App = GetAppClass();
 
-	App.AddLog(TEXT("番組表の取得を終了します。"));
+	App.AddLog(GetUIStringCached(60797, TEXT("番組表の取得を終了します。")));
 
 	m_fCapturing = false;
 	m_CurChannel = -1;

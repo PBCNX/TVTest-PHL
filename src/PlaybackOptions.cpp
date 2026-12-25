@@ -23,6 +23,7 @@
 #include "AppMain.h"
 #include "PlaybackOptions.h"
 #include "DialogUtil.h"
+#include "Localization.h"
 #include "resource.h"
 #include "Common/DebugDef.h"
 
@@ -171,13 +172,14 @@ INT_PTR CPlaybackOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lP
 				m_PacketBufferPoolPercentage, TRUE);
 			DlgUpDown_SetRange(hDlg, IDC_OPTIONS_BUFFERPOOLPERCENTAGE_UD, 0, 100);
 
-			static const LPCTSTR ThreadPriorityList[] = {
-				TEXT("通常 (再生優先)"),
-				TEXT("高め"),
-				TEXT("最高 (録画優先)"),
+			// Strings first: c_str() pointers to the GetUIString() temporaries would dangle when the combo is filled.
+			const String ThreadPriorityList[] = {
+				GetUIString(IDS_UI_PRIORITY_NORMAL, TEXT("通常 (再生優先)")),
+				GetUIString(IDS_UI_PRIORITY_HIGH, TEXT("高め")),
+				GetUIString(IDS_UI_PRIORITY_HIGHEST, TEXT("最高 (録画優先)")),
 			};
-			for (const LPCTSTR pszText : ThreadPriorityList)
-				DlgComboBox_AddString(hDlg, IDC_OPTIONS_STREAMTHREADPRIORITY, pszText);
+			for (const String &Text : ThreadPriorityList)
+				DlgComboBox_AddString(hDlg, IDC_OPTIONS_STREAMTHREADPRIORITY, Text.c_str());
 			DlgComboBox_SetCurSel(hDlg, IDC_OPTIONS_STREAMTHREADPRIORITY, m_StreamThreadPriority);
 
 			DlgCheckBox_Check(hDlg, IDC_OPTIONS_ADJUSTFRAMERATE, m_fAdjust1SegFrameRate);

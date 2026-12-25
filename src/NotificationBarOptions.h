@@ -36,6 +36,7 @@ namespace TVTest
 		enum {
 			NOTIFY_EVENTNAME        = 0x00000001,
 			NOTIFY_TSPROCESSORERROR = 0x00000002,
+			NOTIFY_EWBS             = 0x00000004,
 		};
 
 		CNotificationBarOptions();
@@ -62,7 +63,7 @@ namespace TVTest
 
 		bool m_fEnableNotificationBar = true;
 		int m_NotificationBarDuration = 3000;
-		unsigned int m_NotificationBarFlags = NOTIFY_EVENTNAME | NOTIFY_TSPROCESSORERROR;
+		unsigned int m_NotificationBarFlags = NOTIFY_EVENTNAME | NOTIFY_TSPROCESSORERROR | NOTIFY_EWBS;
 		Style::Font m_NotificationBarFont;
 		Style::Font m_CurNotificationBarFont;
 	};

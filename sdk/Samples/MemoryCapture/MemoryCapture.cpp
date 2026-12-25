@@ -46,7 +46,15 @@
 #pragma comment(lib, "shlwapi.lib")
 
 
-#define TITLE_TEXT TEXT("メモリーキャプチャー")
+inline LPCWSTR GetTitleText(TVTest::CTVTestApp *pApp)
+{
+	return TVTest::IsHostUiEnglish(pApp)
+		? TEXT("Memory Capture") : TEXT("メモリーキャプチャー");
+}
+
+
+// English UI: the menu and the settings dialog come from MemoryCapture.en-US.dll beside the plugin
+static HINSTANCE g_hRes = g_hinstDLL;
 
 
 // 排他制御用クラス
@@ -310,9 +318,12 @@ bool CMemoryCapture::GetPluginInfo(TVTest::PluginInfo *pInfo)
 {
 	pInfo->Type           = TVTest::PLUGIN_TYPE_NORMAL;
 	pInfo->Flags          = TVTest::PLUGIN_FLAG_HASSETTINGS; // 設定ダイアログあり
-	pInfo->pszPluginName  = L"メモリーキャプチャー";
+	const bool fEnglish = TVTest::IsHostUiEnglishFromIni();
+	pInfo->pszPluginName  = fEnglish ? L"Memory Capture" : L"メモリーキャプチャー";
 	pInfo->pszCopyright   = L"Public Domain";
-	pInfo->pszDescription = L"画像をキャプチャします。";
+	pInfo->pszDescription = fEnglish
+		? L"Captures images from the video."
+		: L"画像をキャプチャします。";
 	return true;
 }
 
@@ -320,14 +331,17 @@ bool CMemoryCapture::GetPluginInfo(TVTest::PluginInfo *pInfo)
 // 初期化処理
 bool CMemoryCapture::Initialize()
 {
+	g_hRes = TVTest::LoadLanguageResources(
+		g_hinstDLL, TEXT("MemoryCapture"), TVTest::IsHostUiEnglish(m_pApp));
+
 	// アイコンを登録
 	m_pApp->RegisterPluginIconFromResource(g_hinstDLL, MAKEINTRESOURCE(IDB_ICON));
 
 	// コマンドを登録
-	RegisterCommand(COMMAND_CAPTURE, L"Capture", L"取り込み", L"画像の取り込みを行います。", IDB_CAPTURE);
-	RegisterCommand(COMMAND_CAPTURE_ADD, L"CaptureAdd", L"追加取り込み", L"画像を追加で取り込みます。", IDB_CAPTURE_ADD);
-	RegisterCommand(COMMAND_SAVE, L"Save", L"保存", L"現在の画像を保存します。");
-	RegisterCommand(COMMAND_COPY, L"Copy", L"コピー", L"現在の画像をコピーします。");
+	RegisterCommand(COMMAND_CAPTURE, L"Capture", L"取り込み", IsHostUiEnglish(m_pApp) ? L"Captures an image." : L"画像の取り込みを行います。", IDB_CAPTURE);
+	RegisterCommand(COMMAND_CAPTURE_ADD, L"CaptureAdd", L"追加取り込み", IsHostUiEnglish(m_pApp) ? L"Captures another image in addition." : L"画像を追加で取り込みます。", IDB_CAPTURE_ADD);
+	RegisterCommand(COMMAND_SAVE, L"Save", L"保存", IsHostUiEnglish(m_pApp) ? L"Saves the current image." : L"現在の画像を保存します。");
+	RegisterCommand(COMMAND_COPY, L"Copy", L"コピー", IsHostUiEnglish(m_pApp) ? L"Copies the current image." : L"現在の画像をコピーします。");
 
 	// イベントコールバック関数を登録
 	m_pApp->SetEventCallback(EventCallback, this);
@@ -443,7 +457,7 @@ bool CMemoryCapture::EnablePlugin(bool fEnable)
 
 			// ウィンドウの作成
 			if (::CreateWindowEx(
-					ExStyle, m_WindowClassName, TITLE_TEXT, Style,
+					ExStyle, m_WindowClassName, GetTitleText(m_pApp), Style,
 					0, 0, m_WindowPosition.Width, m_WindowPosition.Height,
 					/*m_pApp->GetAppWindow()*/nullptr, nullptr, g_hinstDLL, this) == nullptr)
 				return false;
@@ -765,7 +779,7 @@ bool CMemoryCapture::StartCapture(bool fAdd)
 	if (!m_Decoder.Initialize()) {
 		::MessageBox(
 			GetOwnerWindow(),
-			TEXT("デコーダーを初期化できません。"),
+			(TVTest::IsHostUiEnglish(m_pApp) ? TEXT("Cannot initialise the decoder.") : TEXT("デコーダーを初期化できません。")),
 			nullptr,
 			MB_OK | MB_ICONEXCLAMATION);
 		return false;
@@ -790,7 +804,7 @@ bool CMemoryCapture::StartCapture(bool fAdd)
 		if (m_pDecodeBuffer == nullptr) {
 			::MessageBox(
 				GetOwnerWindow(),
-				TEXT("メモリーを確保できません。"),
+				(TVTest::IsHostUiEnglish(m_pApp) ? TEXT("Cannot allocate memory.") : TEXT("メモリーを確保できません。")),
 				nullptr,
 				MB_OK | MB_ICONEXCLAMATION);
 			return false;
@@ -1019,7 +1033,8 @@ void CMemoryCapture::SetCaption()
 
 			::StringCchPrintf(
 				szText, _countof(szText),
-				TITLE_TEXT TEXT(" - %d/%d [%dx%d (%d:%d)] %s"),
+				TEXT("%s - %d/%d [%dx%d (%d:%d)] %s"),
+				GetTitleText(m_pApp),
 				m_CurFrame + 1, (int)m_ImageList.size(),
 				pImage->GetWidth(), pImage->GetHeight(),
 				pImage->GetAspectRatioX(), pImage->GetAspectRatioY(),
@@ -1028,7 +1043,7 @@ void CMemoryCapture::SetCaption()
 				(FrameFlags & CVideoDecoder::FrameFlag_BFrame) ? TEXT("B") : TEXT(""));
 			::SetWindowText(m_hwnd, szText);
 		} else {
-			::SetWindowText(m_hwnd, TITLE_TEXT);
+			::SetWindowText(m_hwnd, GetTitleText(m_pApp));
 		}
 	}
 }
@@ -1138,7 +1153,7 @@ bool CMemoryCapture::GetSaveFolder(LPWSTR pszFolder)
 {
 	// 設定を取得する
 	if (m_pApp->GetSetting(L"CaptureFolder", pszFolder, MAX_PATH) < 1) {
-		::MessageBox(GetOwnerWindow(), TEXT("保存先フォルダを取得できません。"), nullptr, MB_OK | MB_ICONEXCLAMATION);
+		::MessageBox(GetOwnerWindow(), (TVTest::IsHostUiEnglish(m_pApp) ? TEXT("Cannot get the save folder.") : TEXT("保存先フォルダを取得できません。")), nullptr, MB_OK | MB_ICONEXCLAMATION);
 		return false;
 	}
 
@@ -1150,7 +1165,7 @@ bool CMemoryCapture::GetSaveFolder(LPWSTR pszFolder)
 				|| !::PathRemoveFileSpecW(szBaseFolder)
 				|| !::PathAppendW(szBaseFolder, pszFolder)
 				|| !::PathCanonicalizeW(pszFolder, szBaseFolder)) {
-			::MessageBox(GetOwnerWindow(), TEXT("相対パスを変換できません。"), nullptr, MB_OK | MB_ICONEXCLAMATION);
+			::MessageBox(GetOwnerWindow(), (TVTest::IsHostUiEnglish(m_pApp) ? TEXT("Cannot convert the relative path.") : TEXT("相対パスを変換できません。")), nullptr, MB_OK | MB_ICONEXCLAMATION);
 			return false;
 		}
 	}
@@ -1167,7 +1182,7 @@ bool CMemoryCapture::GetSaveFileName(
 	// 設定を取得する
 	WCHAR szFileName[1024];
 	if (m_pApp->GetSetting(L"CaptureFileName", szFileName, _countof(szFileName)) < 1) {
-		::MessageBox(GetOwnerWindow(), TEXT("保存ファイル名を取得できません。"), nullptr, MB_OK | MB_ICONEXCLAMATION);
+		::MessageBox(GetOwnerWindow(), (TVTest::IsHostUiEnglish(m_pApp) ? TEXT("Cannot get the save file name.") : TEXT("保存ファイル名を取得できません。")), nullptr, MB_OK | MB_ICONEXCLAMATION);
 		return false;
 	}
 
@@ -1214,12 +1229,12 @@ bool CMemoryCapture::GetSaveFileName(
 	Info.pszResult = nullptr;
 
 	if (!m_pApp->FormatVarString(&Info)) {
-		::MessageBox(GetOwnerWindow(), TEXT("保存ファイル名を生成できません。"), nullptr, MB_OK | MB_ICONEXCLAMATION);
+		::MessageBox(GetOwnerWindow(), (TVTest::IsHostUiEnglish(m_pApp) ? TEXT("Cannot generate the save file name.") : TEXT("保存ファイル名を生成できません。")), nullptr, MB_OK | MB_ICONEXCLAMATION);
 		return false;
 	}
 
 	if (::lstrlenW(pszFolder) + 1 + ::lstrlenW(Info.pszResult) + 4 >= MAX_PATH) {
-		::MessageBox(GetOwnerWindow(), TEXT("パスが長すぎます。"), nullptr, MB_OK | MB_ICONEXCLAMATION);
+		::MessageBox(GetOwnerWindow(), (TVTest::IsHostUiEnglish(m_pApp) ? TEXT("The path is too long.") : TEXT("パスが長すぎます。")), nullptr, MB_OK | MB_ICONEXCLAMATION);
 		return false;
 	}
 	WCHAR szPath[MAX_PATH];
@@ -1234,7 +1249,7 @@ bool CMemoryCapture::GetSaveFileName(
 	if (!::PathIsDirectoryW(szFolder)) {
 		int Result = ::SHCreateDirectory(nullptr, szFolder);
 		if (Result != ERROR_SUCCESS && Result != ERROR_ALREADY_EXISTS) {
-			::MessageBox(GetOwnerWindow(), TEXT("フォルダを作成できません。"), nullptr, MB_OK | MB_ICONEXCLAMATION);
+			::MessageBox(GetOwnerWindow(), (TVTest::IsHostUiEnglish(m_pApp) ? TEXT("Cannot create the folder.") : TEXT("フォルダを作成できません。")), nullptr, MB_OK | MB_ICONEXCLAMATION);
 			return false;
 		}
 	}
@@ -1248,7 +1263,7 @@ bool CMemoryCapture::GetSaveFileName(
 			::PathCombineW(szPath, pszFolder, Info.pszResult);
 			if (FAILED(::StringCchCatW(szPath, _countof(szPath), szNum))
 					|| FAILED(::StringCchCatW(szPath, _countof(szPath), m_Codec.GetFormatExtensions(m_SaveFormat)))) {
-				::MessageBox(GetOwnerWindow(), TEXT("パスが長すぎます。"), nullptr, MB_OK | MB_ICONEXCLAMATION);
+				::MessageBox(GetOwnerWindow(), (TVTest::IsHostUiEnglish(m_pApp) ? TEXT("The path is too long.") : TEXT("パスが長すぎます。")), nullptr, MB_OK | MB_ICONEXCLAMATION);
 				return false;
 			}
 			if (!::PathFileExistsW(szPath)) {
@@ -1259,7 +1274,7 @@ bool CMemoryCapture::GetSaveFileName(
 			}
 		}
 		if (!fOK) {
-			::MessageBox(GetOwnerWindow(), TEXT("ユニークなファイル名を生成できません。"), nullptr, MB_OK | MB_ICONEXCLAMATION);
+			::MessageBox(GetOwnerWindow(), (TVTest::IsHostUiEnglish(m_pApp) ? TEXT("Cannot generate a unique file name.") : TEXT("ユニークなファイル名を生成できません。")), nullptr, MB_OK | MB_ICONEXCLAMATION);
 			return false;
 		}
 	}
@@ -1287,7 +1302,7 @@ bool CMemoryCapture::SaveCurrent()
 		return false;
 
 	if (!SaveImageToFile(pImage, szFileName, m_SaveFormat)) {
-		::MessageBox(GetOwnerWindow(), TEXT("保存ができません。"), nullptr, MB_OK | MB_ICONEXCLAMATION);
+		::MessageBox(GetOwnerWindow(), (TVTest::IsHostUiEnglish(m_pApp) ? TEXT("Cannot save.") : TEXT("保存ができません。")), nullptr, MB_OK | MB_ICONEXCLAMATION);
 		return false;
 	}
 
@@ -1307,9 +1322,11 @@ bool CMemoryCapture::SaveAs()
 	ofn.lStructSize = sizeof(OPENFILENAME);
 	ofn.hwndOwner = m_hwnd;
 	ofn.lpstrFilter =
-		TEXT("BMP ファイル (*.bmp)\0*.bmp\0")
-		TEXT("JPEG ファイル (*.jpg;*.jpeg;*.jpe)\0*.jpg;*.jpeg;*.jpe\0")
-		TEXT("PNG ファイル (*.png)\0*.png\0");
+		TVTest::IsHostUiEnglish(m_pApp)
+			? TEXT("BMP file (*.bmp)\0*.bmp\0JPEG file (*.jpg;*.jpeg;*.jpe)\0*.jpg;*.jpeg;*.jpe\0")
+				TEXT("PNG file (*.png)\0*.png\0")
+			: TEXT("BMP ファイル (*.bmp)\0*.bmp\0JPEG ファイル (*.jpg;*.jpeg;*.jpe)\0*.jpg;*.jpeg;*.jpe\0")
+				TEXT("PNG ファイル (*.png)\0*.png\0");
 	ofn.nFilterIndex = static_cast<int>(m_LastSaveFormat) + 1;
 	if (!m_LastSaveFileName.empty())
 		::lstrcpyn(szFileName, m_LastSaveFileName.c_str(), _countof(szFileName));
@@ -1351,7 +1368,7 @@ bool CMemoryCapture::SaveAs()
 
 	bool fResult = SaveImageToFile(GetCurImage(), szFileName, Format);
 	if (!fResult)
-		::MessageBox(GetOwnerWindow(), TEXT("保存ができません。"), nullptr, MB_OK | MB_ICONEXCLAMATION);
+		::MessageBox(GetOwnerWindow(), (TVTest::IsHostUiEnglish(m_pApp) ? TEXT("Cannot save.") : TEXT("保存ができません。")), nullptr, MB_OK | MB_ICONEXCLAMATION);
 
 	::PathRemoveFileSpec(szFileName);
 	m_LastSaveFolder = szFileName;
@@ -1386,7 +1403,7 @@ bool CMemoryCapture::SaveAll()
 			return false;
 
 		if (!SaveImageToFile(pImage, szFileName, m_SaveFormat)) {
-			::MessageBox(GetOwnerWindow(), TEXT("保存ができません。"), nullptr, MB_OK | MB_ICONEXCLAMATION);
+			::MessageBox(GetOwnerWindow(), (TVTest::IsHostUiEnglish(m_pApp) ? TEXT("Cannot save.") : TEXT("保存ができません。")), nullptr, MB_OK | MB_ICONEXCLAMATION);
 			return false;
 		}
 
@@ -1635,7 +1652,7 @@ bool CMemoryCapture::OnPluginCommand(int Command)
 // コンテキストメニューを表示する
 void CMemoryCapture::ShowContextMenu(int x, int y)
 {
-	HMENU hmenu = ::LoadMenu(g_hinstDLL, MAKEINTRESOURCE(IDM_CONTEXT_MENU));
+	HMENU hmenu = ::LoadMenu(g_hRes, MAKEINTRESOURCE(IDM_CONTEXT_MENU));
 	HMENU hmenuPopup = ::GetSubMenu(hmenu, 0);
 	bool fImage = GetCurImage() != nullptr;
 
@@ -1702,7 +1719,7 @@ bool CMemoryCapture::SettingsDialog(HWND hwndOwner)
 	TVTest::ShowDialogInfo Info;
 
 	Info.Flags = 0;
-	Info.hinst = g_hinstDLL;
+	Info.hinst = g_hRes;
 	Info.pszTemplate = MAKEINTRESOURCE(IDD_SETTINGS);
 	Info.pMessageFunc = SettingsDlgProc;
 	Info.pClientData = this;
@@ -2065,7 +2082,8 @@ LRESULT CALLBACK CMemoryCapture::WndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LP
 
 	case WM_APP_DECODE_START:
 		// デコード開始の通知
-		::SetWindowText(hwnd, TITLE_TEXT TEXT(" - デコード中..."));
+		::SetWindowText(hwnd, TVTest::IsHostUiEnglish(GetThis(hwnd)->m_pApp)
+			? TEXT("Memory Capture - Decoding...") : TEXT("メモリーキャプチャー - デコード中..."));
 		return 0;
 
 	case WM_APP_DECODE_END:

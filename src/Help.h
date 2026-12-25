@@ -24,6 +24,8 @@
 
 #include "Help/HelpID.h"
 
+#define TVTEST_HELP_URL TEXT("https://pbcnx.github.io/TVTest-PHL/")
+
 
 namespace TVTest
 {
@@ -50,6 +52,10 @@ namespace TVTest
 		bool ShowContent(int ID);
 		bool PreTranslateMessage(MSG *pmsg);
 	};
+
+	bool OpenURLInBrowser(LPCTSTR pszURL, HWND hwndOwner);
+	void ShowURLOpenError(HWND hwndOwner, LPCTSTR pszTitle, LPCTSTR pszURL);
+
 
 } // namespace TVTest
 

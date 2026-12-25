@@ -68,6 +68,9 @@ public:
 
 const LPCTSTR CDiskRelay::DISKRELAY_WINDOW_CLASS = TEXT("TVTest DiskRelay Window");
 
+// English UI: the dialog comes from DiskRelay.en-US.dll beside the plugin, when it exists
+static HINSTANCE g_hRes = g_hinstDLL;
+
 
 CDiskRelay::CDiskRelay()
 {
@@ -81,9 +84,12 @@ bool CDiskRelay::GetPluginInfo(TVTest::PluginInfo *pInfo)
 	// プラグインの情報を返す
 	pInfo->Type           = TVTest::PLUGIN_TYPE_NORMAL;
 	pInfo->Flags          = TVTest::PLUGIN_FLAG_HASSETTINGS;
-	pInfo->pszPluginName  = L"予備の録画先";
+	const bool fEnglish = TVTest::IsHostUiEnglishFromIni();
+	pInfo->pszPluginName  = fEnglish ? L"Spare recording folder" : L"予備の録画先";
 	pInfo->pszCopyright   = L"Public Domain";
-	pInfo->pszDescription = L"空き容量が少なくなった時、予備の録画先に録画します。";
+	pInfo->pszDescription = fEnglish
+		? L"Records to a spare folder when free space runs low."
+		: L"空き容量が少なくなった時、予備の録画先に録画します。";
 	return true;
 }
 
@@ -91,12 +97,17 @@ bool CDiskRelay::GetPluginInfo(TVTest::PluginInfo *pInfo)
 // 初期化処理
 bool CDiskRelay::Initialize()
 {
+	g_hRes = TVTest::LoadLanguageResources(
+		g_hinstDLL, TEXT("DiskRelay"), TVTest::IsHostUiEnglish(m_pApp));
+
 	// 対応状況をチェックする
 	TVTest::HostInfo HostInfo;
 	if (!m_pApp->GetHostInfo(&HostInfo)
 			|| HostInfo.SupportedPluginVersion < TVTEST_PLUGIN_VERSION_(0, 0, 10)
 			|| !m_pApp->QueryMessage(TVTest::MESSAGE_RELAYRECORD)) {
-		m_pApp->AddLog(L"このバージョンでは利用できません。", TVTest::LOG_TYPE_ERROR);
+		m_pApp->AddLog(
+			TVTest::IsHostUiEnglish(m_pApp) ? L"This version is not supported."
+				: L"このバージョンでは利用できません。", TVTest::LOG_TYPE_ERROR);
 		return false;
 	}
 
@@ -183,7 +194,7 @@ bool CDiskRelay::CheckFreeSpace()
 		if (::GetDiskFreeSpaceEx(szPath, &FreeSpace, nullptr, nullptr)
 				&& FreeSpace.QuadPart <= (ULONGLONG)m_LowFreeSpace * 0x100000) {
 			m_pApp->AddLog(
-				TEXT("空き容量が少ないため続きを予備のフォルダに録画します。"),
+				(TVTest::IsHostUiEnglish(m_pApp) ? TEXT("Free space is low, so the rest is recorded in the spare folder.") : TEXT("空き容量が少ないため続きを予備のフォルダに録画します。")),
 				TVTest::LOG_TYPE_WARNING);
 			for (; m_NextFolder < NUM_SPARE_FOLDERS; m_NextFolder++) {
 				if (m_szSpareFolder[m_NextFolder][0] != '\0'
@@ -202,7 +213,7 @@ bool CDiskRelay::CheckFreeSpace()
 					}
 				}
 			}
-			m_pApp->AddLog(TEXT("空き容量のあるフォルダがありません。"), TVTest::LOG_TYPE_ERROR);
+			m_pApp->AddLog(TVTest::IsHostUiEnglish(m_pApp) ? TEXT("No folder with free space was found.") : TEXT("空き容量のあるフォルダがありません。"), TVTest::LOG_TYPE_ERROR);
 		}
 	}
 	return false;
@@ -277,7 +288,7 @@ bool CDiskRelay::SettingsDialog(HWND hwndOwner)
 	TVTest::ShowDialogInfo Info;
 
 	Info.Flags = 0;
-	Info.hinst = g_hinstDLL;
+	Info.hinst = g_hRes;
 	Info.pszTemplate = MAKEINTRESOURCE(IDD_SETTINGS);
 	Info.pMessageFunc = SettingsDlgProc;
 	Info.pClientData = this;
@@ -413,7 +424,7 @@ INT_PTR CALLBACK CDiskRelay::SettingsDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam
 				TCHAR szFolder[MAX_PATH];
 
 				::GetDlgItemText(hDlg, EditID, szFolder, MAX_PATH);
-				if (BrowseFolderDialog(hDlg, szFolder, TEXT("予備のフォルダを選択してください"))) {
+				if (BrowseFolderDialog(hDlg, szFolder, TVTest::IsHostUiEnglish(static_cast<CDiskRelay *>(pClientData)->m_pApp) ? TEXT("Select the spare folder") : TEXT("予備のフォルダを選択してください"))) {
 					::SetDlgItemText(hDlg, EditID, szFolder);
 				}
 			}
@@ -429,14 +440,18 @@ INT_PTR CALLBACK CDiskRelay::SettingsDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam
 					::GetDlgItemText(hDlg, IDC_SETTINGS_FOLDER1 + i * 3, szFolder, MAX_PATH);
 					if (szFolder[0] != '\0' && !::PathIsDirectory(szFolder)) {
 						TCHAR szMessage[MAX_PATH + 80];
-						::wsprintf(szMessage, TEXT("フォルダ \"%s\" がありません。\n作成しますか?"), szFolder);
-						switch (::MessageBox(hDlg, szMessage, TEXT("フォルダ作成の確認"), MB_YESNOCANCEL | MB_ICONQUESTION)) {
+						::wsprintf(szMessage, TVTest::IsHostUiEnglish(static_cast<CDiskRelay *>(pClientData)->m_pApp)
+							? TEXT("フォルダ \"%s\" がありません。\n作成しますか?")
+							: TEXT("The folder \"%s\" does not exist.\nCreate it?"), szFolder);
+						switch (::MessageBox(hDlg, szMessage, TVTest::IsHostUiEnglish(static_cast<CDiskRelay *>(pClientData)->m_pApp) ? TEXT("Confirm folder creation") : TEXT("フォルダ作成の確認"), MB_YESNOCANCEL | MB_ICONQUESTION)) {
 						case IDYES:
 							{
 								int Result = ::SHCreateDirectoryEx(hDlg, szFolder, nullptr);
 								if (Result != ERROR_SUCCESS
 										&& Result != ERROR_ALREADY_EXISTS) {
-									::wsprintf(szMessage, TEXT("フォルダ \"%s\" が作成できません。"), szFolder);
+									::wsprintf(szMessage, TVTest::IsHostUiEnglish(static_cast<CDiskRelay *>(pClientData)->m_pApp)
+									? TEXT("フォルダ \"%s\" が作成できません。")
+									: TEXT("Cannot create the folder \"%s\"."), szFolder);
 									::MessageBox(hDlg, szMessage, nullptr, MB_OK | MB_ICONEXCLAMATION);
 									return TRUE;
 								}

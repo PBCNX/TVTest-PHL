@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "AppCommand.h"
 #include "AppMain.h"
@@ -361,7 +362,7 @@ void CAppCommand::RegisterDynamicCommands()
 		LPCTSTR pszFileName = ::PathFindFileName(pDriverInfo->GetFileName());
 		TCHAR szText[CCommandManager::MAX_COMMAND_TEXT];
 
-		StringFormat(szText, TEXT("BonDriver切替 : {}"), pszFileName);
+		StringVFormat(szText, GetUIStringCached(60713, TEXT("BonDriver切替 : {}")), pszFileName);
 		m_App.CommandManager.RegisterCommand(
 			CM_DRIVER_FIRST + i, pszFileName,
 			CCommandManager::BindHandler(&CAppCommand::SelectDriver, this),
@@ -373,14 +374,14 @@ void CAppCommand::RegisterDynamicCommands()
 		const CPlugin *pPlugin = m_App.PluginManager.GetPlugin(i);
 		TCHAR szText[CCommandManager::MAX_COMMAND_TEXT];
 
-		StringFormat(
+		StringVFormat(
 			szText,
-			TEXT("プラグイン有効/無効 : {}"), pPlugin->GetPluginName());
+			GetUIStringCached(60714, TEXT("プラグイン有効/無効 : {}")), pPlugin->GetPluginName());
 		/*
 		TCHAR szShortText[CCommandManager::MAX_COMMAND_TEXT];
-		StringFormat(
+		StringVFormat(
 			szShortText,
-			TEXT("{} 有効/無効"), pPlugin->GetPluginName());
+			GetUIStringCached(60715, TEXT("{} 有効/無効")), pPlugin->GetPluginName());
 		*/
 		m_App.CommandManager.RegisterCommand(
 			CM_PLUGIN_FIRST + i,
@@ -782,7 +783,7 @@ bool CAppCommand::CaptureCopySave(CCommandManager::InvokeParameters &Params)
 		m_App.UICore.GetSkin()->ShowMessage(
 			TEXT("現在の画像を取得できません。\n")
 			TEXT("レンダラやデコーダを変えてみてください。"),
-			TEXT("画像キャプチャ"),
+			GetUIStringCached(60716, TEXT("画像キャプチャ")),
 			MB_OK | MB_ICONEXCLAMATION);
 		return true;
 	}
@@ -880,11 +881,11 @@ bool CAppCommand::CaptureCopySave(CCommandManager::InvokeParameters &Params)
 
 	if (Params.ID == CM_COPYIMAGE) {
 		if (!pImage->SetClipboard(m_App.UICore.GetMainWindow())) {
-			m_App.UICore.GetSkin()->ShowErrorMessage(TEXT("クリップボードにデータを設定できません。"));
+			m_App.UICore.GetSkin()->ShowErrorMessage(GetUIStringCached(60717, TEXT("クリップボードにデータを設定できません。")));
 		}
 	} else {
 		if (!m_App.CaptureOptions.SaveImage(pImage)) {
-			m_App.UICore.GetSkin()->ShowErrorMessage(TEXT("画像の保存でエラーが発生しました。"));
+			m_App.UICore.GetSkin()->ShowErrorMessage(GetUIStringCached(60718, TEXT("画像の保存でエラーが発生しました。")));
 		}
 	}
 
@@ -993,7 +994,7 @@ bool CAppCommand::Record(CCommandManager::InvokeParameters &Params)
 						TEXT("既に設定されている録画があります。\n")
 						TEXT("録画を開始すると既存の設定が破棄されます。\n")
 						TEXT("録画を開始してもいいですか?"),
-						TEXT("録画開始の確認"),
+						GetUIStringCached(60712, TEXT("録画開始の確認")),
 						MB_OKCANCEL | MB_ICONEXCLAMATION | MB_DEFBUTTON2) != IDOK) {
 				return true;
 			}
@@ -1090,7 +1091,7 @@ bool CAppCommand::StartTimeShiftRecording(CCommandManager::InvokeParameters &Par
 						TEXT("既に設定されている録画があります。\n")
 						TEXT("録画を開始すると既存の設定が破棄されます。\n")
 						TEXT("録画を開始してもいいですか?"),
-						TEXT("録画開始の確認"),
+						GetUIStringCached(60712, TEXT("録画開始の確認")),
 						MB_OKCANCEL | MB_ICONEXCLAMATION | MB_DEFBUTTON2) != IDOK) {
 				return true;
 			}
@@ -1221,9 +1222,9 @@ bool CAppCommand::UpdateChannelList(CCommandManager::InvokeParameters &Params)
 		CTuningSpaceList TuningSpaceList(*m_App.ChannelManager.GetTuningSpaceList());
 		std::vector<String> MessageList;
 
-		TRACE(TEXT("チャンネルリスト自動更新開始\n"));
+		TRACE(GetUIStringCached(60719, TEXT("チャンネルリスト自動更新開始\n")));
 		if (m_App.ChannelScan.AutoUpdateChannelList(&TuningSpaceList, &MessageList)) {
-			m_App.AddLog(TEXT("チャンネルリストの自動更新を行いました。"));
+			m_App.AddLog(GetUIStringCached(60720, TEXT("チャンネルリストの自動更新を行いました。")));
 			for (const String &e : MessageList)
 				m_App.AddLog(TEXT("{}"), e);
 
@@ -1238,9 +1239,9 @@ bool CAppCommand::UpdateChannelList(CCommandManager::InvokeParameters &Params)
 				::PathRenameExtension(szFileName, CHANNEL_FILE_EXTENSION);
 			}
 			if (TuningSpaceList.SaveToFile(szFileName))
-				m_App.AddLog(TEXT("チャンネルファイルを \"{}\" に保存しました。"), szFileName);
+				m_App.AddLog(GetUIStringCached(60581, TEXT("チャンネルファイルを \"{}\" に保存しました。")), szFileName);
 			else
-				m_App.AddLog(CLogItem::LogType::Error, TEXT("チャンネルファイル \"{}\" を保存できません。"), szFileName);
+				m_App.AddLog(CLogItem::LogType::Error, GetUIStringCached(60582, TEXT("チャンネルファイル \"{}\" を保存できません。")), szFileName);
 		}
 	}
 
@@ -1365,7 +1366,9 @@ bool CAppCommand::ProgramInfoStatus_ShowProgress(CCommandManager::InvokeParamete
 
 bool CAppCommand::AdjustTOTTime(CCommandManager::InvokeParameters &Params)
 {
-	m_App.TotTimeAdjuster.BeginAdjust();
+	// Kept as a successful no-op: plugins and saved command lists still send it. TOT is not
+	// universal time (Japan sends JST, the Philippines UTC), so syncing the clock from it is unsafe.
+	m_App.AddLog(GetUIStringCached(60721, TEXT("TOTによる時刻合わせは無効です。(このビルドはシステム時計を変更しません)")));
 
 	return true;
 }
@@ -1405,7 +1408,7 @@ bool CAppCommand::DriverBrowse(CCommandManager::InvokeParameters &Params)
 	ofn.lpstrFile = szFileName;
 	ofn.nMaxFile = lengthof(szFileName);
 	ofn.lpstrInitialDir = InitDir.c_str();
-	ofn.lpstrTitle = TEXT("BonDriverの選択");
+	ofn.lpstrTitle = GetUIStringCached(60722, TEXT("BonDriverの選択"));
 	ofn.Flags = OFN_HIDEREADONLY | OFN_FILEMUSTEXIST | OFN_EXPLORER;
 
 	if (FileOpenDialog(&ofn)) {

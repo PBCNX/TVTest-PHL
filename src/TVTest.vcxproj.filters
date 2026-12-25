@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <Filter Include="Source Files">
@@ -187,6 +187,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="RecordOptions.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="RegionOptions.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="RichEditUtil.cpp">
@@ -438,6 +441,9 @@
     <ClCompile Include="EventInfoOSD.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="EwbsAlertBus.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="NotificationBarOptions.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -620,6 +626,9 @@
     <ClInclude Include="RecordOptions.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="RegionOptions.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="resource.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -663,9 +672,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="TVTest.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="TVTestPlugin.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="UICore.h">
@@ -882,6 +888,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="EventInfoOSD.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="EwbsAlertBus.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="NotificationBarOptions.h">

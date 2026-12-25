@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include <utility>
 #include <algorithm>
 #include "TVTest.h"
@@ -491,7 +492,7 @@ public:
 
 // CHomeDisplay::CCategory
 	int GetID() const override { return CATEGORY_ID_FAVORITES; }
-	LPCTSTR GetTitle() const override { return TEXT("お気に入り"); }
+	LPCTSTR GetTitle() const override { return GetUIStringCached(60555, TEXT("お気に入り")); }
 	int GetIconIndex() const override { return CATEGORY_ICON_FAVORITES; }
 	bool Create() override;
 	bool OnDecide() override;
@@ -582,7 +583,7 @@ public:
 
 // CHomeDisplay::CCategory
 	int GetID() const override { return CATEGORY_ID_RECENT_CHANNELS; }
-	LPCTSTR GetTitle() const override { return TEXT("最近見たチャンネル"); }
+	LPCTSTR GetTitle() const override { return GetUIStringCached(60843, TEXT("最近見たチャンネル")); }
 	int GetIconIndex() const override { return CATEGORY_ICON_RECENT_CHANNELS; }
 	bool Create() override;
 	void ReadSettings(CSettings &Settings) override;
@@ -667,7 +668,7 @@ public:
 
 // CHomeDisplay::CCategory
 	int GetID() const override { return CATEGORY_ID_FEATURED_EVENTS; }
-	LPCTSTR GetTitle() const override { return TEXT("注目の番組"); }
+	LPCTSTR GetTitle() const override { return GetUIStringCached(60844, TEXT("注目の番組")); }
 	int GetIconIndex() const override { return CATEGORY_ICON_FEATURED_EVENTS; }
 	int GetHeight() const override { return m_Height; }
 	bool Create() override;
@@ -838,9 +839,9 @@ void CFeaturedEventsCategory::Draw(
 	if (m_ItemList.empty()) {
 		LPCTSTR pszText;
 		if (Settings.GetSearchSettingsList().GetCount() == 0) {
-			pszText = TEXT("注目の番組を表示するには、右クリックメニューの [注目の番組の設定] から検索条件を登録します。");
+			pszText = GetUIStringCached(60845, TEXT("注目の番組を表示するには、右クリックメニューの [注目の番組の設定] から検索条件を登録します。"));
 		} else {
-			pszText = TEXT("検索された番組はありません。");
+			pszText = GetUIStringCached(60846, TEXT("検索された番組はありません。"));
 		}
 		RECT rc = ContentRect;
 		Style::Subtract(&rc, Style.ItemMargins);

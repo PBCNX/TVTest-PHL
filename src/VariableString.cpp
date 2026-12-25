@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include <algorithm>
 #include "TVTest.h"
 #include "VariableString.h"
@@ -474,111 +475,111 @@ bool CEventVariableStringMap::GetParameterList(ParameterGroupList *pList) const
 
 	static const ParameterInfo DateTimeParams[] =
 	{
-		{TEXT("date"),                  TEXT("年月日")},
-		{TEXT("year"),                  TEXT("年")},
-		{TEXT("year2"),                 TEXT("年(下2桁)")},
-		{TEXT("month"),                 TEXT("月")},
-		{TEXT("month2"),                TEXT("月(2桁)")},
-		{TEXT("day"),                   TEXT("日")},
-		{TEXT("day2"),                  TEXT("日(2桁)")},
-		{TEXT("time"),                  TEXT("時刻(時+分+秒)")},
-		{TEXT("hour"),                  TEXT("時")},
-		{TEXT("hour2"),                 TEXT("時(2桁)")},
-		{TEXT("minute"),                TEXT("分")},
-		{TEXT("minute2"),               TEXT("分(2桁)")},
-		{TEXT("second"),                TEXT("秒")},
-		{TEXT("second2"),               TEXT("秒(2桁)")},
-		{TEXT("day-of-week"),           TEXT("曜日(漢字)")},
+		{TEXT("date"),                  GetUIStringCached(60366, TEXT("年月日"))},
+		{TEXT("year"),                  GetUIStringCached(60367, TEXT("年"))},
+		{TEXT("year2"),                 GetUIStringCached(60368, TEXT("年(下2桁)"))},
+		{TEXT("month"),                 GetUIStringCached(60369, TEXT("月"))},
+		{TEXT("month2"),                GetUIStringCached(60370, TEXT("月(2桁)"))},
+		{TEXT("day"),                   GetUIStringCached(60371, TEXT("日"))},
+		{TEXT("day2"),                  GetUIStringCached(60372, TEXT("日(2桁)"))},
+		{TEXT("time"),                  GetUIStringCached(60373, TEXT("時刻(時+分+秒)"))},
+		{TEXT("hour"),                  GetUIStringCached(60374, TEXT("時"))},
+		{TEXT("hour2"),                 GetUIStringCached(60375, TEXT("時(2桁)"))},
+		{TEXT("minute"),                GetUIStringCached(60362, TEXT("分"))},
+		{TEXT("minute2"),               GetUIStringCached(60363, TEXT("分(2桁)"))},
+		{TEXT("second"),                GetUIStringCached(60364, TEXT("秒"))},
+		{TEXT("second2"),               GetUIStringCached(60365, TEXT("秒(2桁)"))},
+		{TEXT("day-of-week"),           GetUIStringCached(60376, TEXT("曜日(漢字)"))},
 	};
 
 	static const ParameterInfo StartTimeParams[] =
 	{
-		{TEXT("start-date"),            TEXT("年月日")},
-		{TEXT("start-year"),            TEXT("年")},
-		{TEXT("start-year2"),           TEXT("年(下2桁)")},
-		{TEXT("start-month"),           TEXT("月")},
-		{TEXT("start-month2"),          TEXT("月(2桁)")},
-		{TEXT("start-day"),             TEXT("日")},
-		{TEXT("start-day2"),            TEXT("日(2桁)")},
-		{TEXT("start-time"),            TEXT("時刻(時+分+秒)")},
-		{TEXT("start-hour"),            TEXT("時")},
-		{TEXT("start-hour2"),           TEXT("時(2桁)")},
-		{TEXT("start-minute"),          TEXT("分")},
-		{TEXT("start-minute2"),         TEXT("分(2桁)")},
-		{TEXT("start-second"),          TEXT("秒")},
-		{TEXT("start-second2"),         TEXT("秒(2桁)")},
-		{TEXT("start-day-of-week"),     TEXT("曜日(漢字)")},
+		{TEXT("start-date"),            GetUIStringCached(60366, TEXT("年月日"))},
+		{TEXT("start-year"),            GetUIStringCached(60367, TEXT("年"))},
+		{TEXT("start-year2"),           GetUIStringCached(60368, TEXT("年(下2桁)"))},
+		{TEXT("start-month"),           GetUIStringCached(60369, TEXT("月"))},
+		{TEXT("start-month2"),          GetUIStringCached(60370, TEXT("月(2桁)"))},
+		{TEXT("start-day"),             GetUIStringCached(60371, TEXT("日"))},
+		{TEXT("start-day2"),            GetUIStringCached(60372, TEXT("日(2桁)"))},
+		{TEXT("start-time"),            GetUIStringCached(60373, TEXT("時刻(時+分+秒)"))},
+		{TEXT("start-hour"),            GetUIStringCached(60374, TEXT("時"))},
+		{TEXT("start-hour2"),           GetUIStringCached(60375, TEXT("時(2桁)"))},
+		{TEXT("start-minute"),          GetUIStringCached(60362, TEXT("分"))},
+		{TEXT("start-minute2"),         GetUIStringCached(60363, TEXT("分(2桁)"))},
+		{TEXT("start-second"),          GetUIStringCached(60364, TEXT("秒"))},
+		{TEXT("start-second2"),         GetUIStringCached(60365, TEXT("秒(2桁)"))},
+		{TEXT("start-day-of-week"),     GetUIStringCached(60376, TEXT("曜日(漢字)"))},
 	};
 
 	static const ParameterInfo EndTimeParams[] =
 	{
-		{TEXT("end-date"),              TEXT("年月日")},
-		{TEXT("end-year"),              TEXT("年")},
-		{TEXT("end-year2"),             TEXT("年(下2桁)")},
-		{TEXT("end-month"),             TEXT("月")},
-		{TEXT("end-month2"),            TEXT("月(2桁)")},
-		{TEXT("end-day"),               TEXT("日")},
-		{TEXT("end-day2"),              TEXT("日(2桁)")},
-		{TEXT("end-time"),              TEXT("時刻(時+分+秒)")},
-		{TEXT("end-hour"),              TEXT("時")},
-		{TEXT("end-hour2"),             TEXT("時(2桁)")},
-		{TEXT("end-minute"),            TEXT("分")},
-		{TEXT("end-minute2"),           TEXT("分(2桁)")},
-		{TEXT("end-second"),            TEXT("秒")},
-		{TEXT("end-second2"),           TEXT("秒(2桁)")},
-		{TEXT("end-day-of-week"),       TEXT("曜日(漢字)")},
+		{TEXT("end-date"),              GetUIStringCached(60366, TEXT("年月日"))},
+		{TEXT("end-year"),              GetUIStringCached(60367, TEXT("年"))},
+		{TEXT("end-year2"),             GetUIStringCached(60368, TEXT("年(下2桁)"))},
+		{TEXT("end-month"),             GetUIStringCached(60369, TEXT("月"))},
+		{TEXT("end-month2"),            GetUIStringCached(60370, TEXT("月(2桁)"))},
+		{TEXT("end-day"),               GetUIStringCached(60371, TEXT("日"))},
+		{TEXT("end-day2"),              GetUIStringCached(60372, TEXT("日(2桁)"))},
+		{TEXT("end-time"),              GetUIStringCached(60373, TEXT("時刻(時+分+秒)"))},
+		{TEXT("end-hour"),              GetUIStringCached(60374, TEXT("時"))},
+		{TEXT("end-hour2"),             GetUIStringCached(60375, TEXT("時(2桁)"))},
+		{TEXT("end-minute"),            GetUIStringCached(60362, TEXT("分"))},
+		{TEXT("end-minute2"),           GetUIStringCached(60363, TEXT("分(2桁)"))},
+		{TEXT("end-second"),            GetUIStringCached(60364, TEXT("秒"))},
+		{TEXT("end-second2"),           GetUIStringCached(60365, TEXT("秒(2桁)"))},
+		{TEXT("end-day-of-week"),       GetUIStringCached(60376, TEXT("曜日(漢字)"))},
 	};
 
 	static const ParameterInfo TotTimeParams[] =
 	{
-		{TEXT("tot-date"),              TEXT("年月日")},
-		{TEXT("tot-year"),              TEXT("年")},
-		{TEXT("tot-year2"),             TEXT("年(下2桁)")},
-		{TEXT("tot-month"),             TEXT("月")},
-		{TEXT("tot-month2"),            TEXT("月(2桁)")},
-		{TEXT("tot-day"),               TEXT("日")},
-		{TEXT("tot-day2"),              TEXT("日(2桁)")},
-		{TEXT("tot-time"),              TEXT("時刻(時+分+秒)")},
-		{TEXT("tot-hour"),              TEXT("時")},
-		{TEXT("tot-hour2"),             TEXT("時(2桁)")},
-		{TEXT("tot-minute"),            TEXT("分")},
-		{TEXT("tot-minute2"),           TEXT("分(2桁)")},
-		{TEXT("tot-second"),            TEXT("秒")},
-		{TEXT("tot-second2"),           TEXT("秒(2桁)")},
-		{TEXT("tot-day-of-week"),       TEXT("曜日(漢字)")},
+		{TEXT("tot-date"),              GetUIStringCached(60366, TEXT("年月日"))},
+		{TEXT("tot-year"),              GetUIStringCached(60367, TEXT("年"))},
+		{TEXT("tot-year2"),             GetUIStringCached(60368, TEXT("年(下2桁)"))},
+		{TEXT("tot-month"),             GetUIStringCached(60369, TEXT("月"))},
+		{TEXT("tot-month2"),            GetUIStringCached(60370, TEXT("月(2桁)"))},
+		{TEXT("tot-day"),               GetUIStringCached(60371, TEXT("日"))},
+		{TEXT("tot-day2"),              GetUIStringCached(60372, TEXT("日(2桁)"))},
+		{TEXT("tot-time"),              GetUIStringCached(60373, TEXT("時刻(時+分+秒)"))},
+		{TEXT("tot-hour"),              GetUIStringCached(60374, TEXT("時"))},
+		{TEXT("tot-hour2"),             GetUIStringCached(60375, TEXT("時(2桁)"))},
+		{TEXT("tot-minute"),            GetUIStringCached(60362, TEXT("分"))},
+		{TEXT("tot-minute2"),           GetUIStringCached(60363, TEXT("分(2桁)"))},
+		{TEXT("tot-second"),            GetUIStringCached(60364, TEXT("秒"))},
+		{TEXT("tot-second2"),           GetUIStringCached(60365, TEXT("秒(2桁)"))},
+		{TEXT("tot-day-of-week"),       GetUIStringCached(60376, TEXT("曜日(漢字)"))},
 	};
 
 	static const ParameterInfo EventDurationParams[] =
 	{
-		{TEXT("event-duration-hour"),   TEXT("時間")},
-		{TEXT("event-duration-hour2"),  TEXT("時間(2桁)")},
-		{TEXT("event-duration-min"),    TEXT("分")},
-		{TEXT("event-duration-min2"),   TEXT("分(2桁)")},
-		{TEXT("event-duration-sec"),    TEXT("秒")},
-		{TEXT("event-duration-sec2"),   TEXT("秒(2桁)")},
+		{TEXT("event-duration-hour"),   GetUIStringCached(60377, TEXT("時間"))},
+		{TEXT("event-duration-hour2"),  GetUIStringCached(60378, TEXT("時間(2桁)"))},
+		{TEXT("event-duration-min"),    GetUIStringCached(60362, TEXT("分"))},
+		{TEXT("event-duration-min2"),   GetUIStringCached(60363, TEXT("分(2桁)"))},
+		{TEXT("event-duration-sec"),    GetUIStringCached(60364, TEXT("秒"))},
+		{TEXT("event-duration-sec2"),   GetUIStringCached(60365, TEXT("秒(2桁)"))},
 	};
 
 	static const ParameterInfo EventParams[] =
 	{
-		{TEXT("channel-name"),          TEXT("チャンネル名")},
-		{TEXT("channel-no"),            TEXT("チャンネル番号")},
-		{TEXT("channel-no2"),           TEXT("チャンネル番号(2桁)")},
-		{TEXT("channel-no3"),           TEXT("チャンネル番号(3桁)")},
-		{TEXT("event-name"),            TEXT("番組名")},
-		{TEXT("event-title"),           TEXT("番組タイトル")},
-		{TEXT("event-mark"),            TEXT("番組情報マーク")},
-		{TEXT("event-id"),              TEXT("イベントID")},
-		{TEXT("service-name"),          TEXT("サービス名")},
-		{TEXT("service-id"),            TEXT("サービスID")},
-		{TEXT("tuner-filename"),        TEXT("チューナーファイル名")},
-		{TEXT("tuner-name"),            TEXT("チューナー名")},
+		{TEXT("channel-name"),          GetUIStringCached(60379, TEXT("チャンネル名"))},
+		{TEXT("channel-no"),            GetUIStringCached(60380, TEXT("チャンネル番号"))},
+		{TEXT("channel-no2"),           GetUIStringCached(60381, TEXT("チャンネル番号(2桁)"))},
+		{TEXT("channel-no3"),           GetUIStringCached(60382, TEXT("チャンネル番号(3桁)"))},
+		{TEXT("event-name"),            GetUIStringCached(60383, TEXT("番組名"))},
+		{TEXT("event-title"),           GetUIStringCached(60384, TEXT("番組タイトル"))},
+		{TEXT("event-mark"),            GetUIStringCached(60385, TEXT("番組情報マーク"))},
+		{TEXT("event-id"),              GetUIStringCached(60386, TEXT("イベントID"))},
+		{TEXT("service-name"),          GetUIStringCached(60387, TEXT("サービス名"))},
+		{TEXT("service-id"),            GetUIStringCached(60388, TEXT("サービスID"))},
+		{TEXT("tuner-filename"),        GetUIStringCached(60389, TEXT("チューナーファイル名"))},
+		{TEXT("tuner-name"),            GetUIStringCached(60390, TEXT("チューナー名"))},
 	};
 
 	static const ParameterInfo SeparatorParams[] =
 	{
-		{TEXT("sep-hyphen"),            TEXT("-(ハイフン)区切り")},
-		{TEXT("sep-slash"),             TEXT("/(スラッシュ)区切り")},
-		{TEXT("sep-backslash"),         TEXT("\\(バックスラッシュ)区切り")},
+		{TEXT("sep-hyphen"),            GetUIStringCached(60391, TEXT("-(ハイフン)区切り"))},
+		{TEXT("sep-slash"),             GetUIStringCached(60392, TEXT("/(スラッシュ)区切り"))},
+		{TEXT("sep-backslash"),         GetUIStringCached(60393, TEXT("\\(バックスラッシュ)区切り"))},
 	};
 
 	static const struct {
@@ -587,12 +588,12 @@ bool CEventVariableStringMap::GetParameterList(ParameterGroupList *pList) const
 		int ListLength;
 		Flag Flags;
 	} GroupList[] = {
-		{TEXT("現在日時"),     DateTimeParams,      lengthof(DateTimeParams),      Flag::NoCurrentTime},
-		{TEXT("番組開始日時"), StartTimeParams,     lengthof(StartTimeParams),     Flag::None},
-		{TEXT("番組終了日時"), EndTimeParams,       lengthof(EndTimeParams),       Flag::None},
-		{TEXT("TOT日時"),      TotTimeParams,       lengthof(TotTimeParams),       Flag::NoTOTTime},
-		{TEXT("番組の長さ"),   EventDurationParams, lengthof(EventDurationParams), Flag::None},
-		{TEXT("区切り"),       SeparatorParams,     lengthof(SeparatorParams),     Flag::NoSeparator},
+		{GetUIStringCached(60394, TEXT("現在日時")),     DateTimeParams,      lengthof(DateTimeParams),      Flag::NoCurrentTime},
+		{GetUIStringCached(60395, TEXT("番組開始日時")), StartTimeParams,     lengthof(StartTimeParams),     Flag::None},
+		{GetUIStringCached(60396, TEXT("番組終了日時")), EndTimeParams,       lengthof(EndTimeParams),       Flag::None},
+		{GetUIStringCached(60397, TEXT("TOT日時")),      TotTimeParams,       lengthof(TotTimeParams),       Flag::NoTOTTime},
+		{GetUIStringCached(60398, TEXT("番組の長さ")),   EventDurationParams, lengthof(EventDurationParams), Flag::None},
+		{GetUIStringCached(60399, TEXT("区切り")),       SeparatorParams,     lengthof(SeparatorParams),     Flag::NoSeparator},
 		{nullptr,              EventParams,         lengthof(EventParams),         Flag::None},
 	};
 
@@ -645,19 +646,19 @@ bool CEventVariableStringMap::GetSampleEventInfo(EventInfo *pInfo)
 	pInfo->Channel.SetSpace(0);
 	pInfo->Channel.SetChannelIndex(8);
 	pInfo->Channel.SetChannelNo(13);
-	pInfo->Channel.SetName(TEXT("アフリカ中央テレビ"));
+	pInfo->Channel.SetName(GetUIStringCached(60400, TEXT("アフリカ中央テレビ")));
 	pInfo->Channel.SetNetworkID(0x1234);
 	pInfo->Channel.SetTransportStreamID(0x1234);
 	pInfo->Channel.SetServiceID(123);
 	pInfo->Channel.SetTunerName(TEXT("BonDriver_TV.dll"));
-	pInfo->ServiceName = TEXT("アフテレ1");
+	pInfo->ServiceName = GetUIStringCached(60401, TEXT("アフテレ1"));
 	pInfo->TOTTime = Time;
 	pInfo->Event.NetworkID = 0x1234;
 	pInfo->Event.TransportStreamID = 0x1234;
 	pInfo->Event.ServiceID = 123;
 	pInfo->Event.EventID = 0xABCD;
-	pInfo->Event.EventName = TEXT("[二][字]今日のニュース");
-	pInfo->Event.EventText = TEXT("本日のニュースをお伝えします。");
+	pInfo->Event.EventName = GetUIStringCached(60402, TEXT("[二][字]今日のニュース"));
+	pInfo->Event.EventText = GetUIStringCached(60403, TEXT("本日のニュースをお伝えします。"));
 	Time.OffsetMinutes(5);
 	Time.Minute = Time.Minute / 5 * 5;
 	Time.Second = 0;

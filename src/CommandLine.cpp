@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "CommandLine.h"
 //#include "AppMain.h"
@@ -508,6 +509,7 @@ void CCommandLineOptions::Parse(LPCWSTR pszCmdLine)
 					&& !Args.GetOption(TEXT("tray"), &m_fTray)
 					&& !Args.GetOption(TEXT("tsid"), &m_TransportStreamID)
 					&& !Args.GetOption(TEXT("volume"), &m_Volume)
+					&& !Args.GetOption(TEXT("waitpid"), &m_RestartWaitProcessId)
 					&& !Args.GetOption(TEXT("width"), &m_WindowWidth)) {
 				if (Args.IsOption(TEXT("inikey"))) {
 					if (Args.Next()) {
@@ -535,7 +537,7 @@ void CCommandLineOptions::Parse(LPCWSTR pszCmdLine)
 				else {
 					TRACE(TEXT("Unknown command line option {}\n"), Args.GetText());
 					// プラグインで解釈するオプションもあるので…
-					//GetAppClass().AddLong(TEXT("不明なコマンドラインオプション {} を無視します。"), Args.GetText());
+					//GetAppClass().AddLong(GetUIStringCached(60780, TEXT("不明なコマンドラインオプション {} を無視します。")), Args.GetText());
 				}
 #endif
 			}

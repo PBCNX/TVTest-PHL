@@ -153,7 +153,9 @@ bool CSpectrumAnalyzer::GetPluginInfo(TVTest::PluginInfo *pInfo)
 	pInfo->Flags          = 0;
 	pInfo->pszPluginName  = L"Spectrum Analyzer";
 	pInfo->pszCopyright   = L"Public Domain";
-	pInfo->pszDescription = L"スペクトラム・アナライザー";
+	pInfo->pszDescription = TVTest::IsHostUiEnglishFromIni()
+		? L"Spectrum analyzer"
+		: L"スペクトラム・アナライザー";
 	return true;
 }
 

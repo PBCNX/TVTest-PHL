@@ -99,4 +99,55 @@ bool CHtmlHelp::PreTranslateMessage(MSG *pmsg)
 }
 
 
+
+bool OpenURLInBrowser(LPCTSTR pszURL, HWND hwndOwner)
+{
+	SHELLEXECUTEINFO sei = {};
+	sei.cbSize = sizeof(sei);
+	sei.fMask = SEE_MASK_NOASYNC | SEE_MASK_FLAG_NO_UI;
+	sei.hwnd = hwndOwner;
+	sei.lpVerb = TEXT("open");
+	sei.lpFile = pszURL;
+	sei.nShow = SW_SHOWNORMAL;
+
+	if (!::ShellExecuteEx(&sei))
+		return false;
+	return reinterpret_cast<INT_PTR>(sei.hInstApp) > 32;
+}
+
+static void CopyAddressToClipboard(HWND hwndOwner, LPCTSTR pszURL)
+{
+	if (!::OpenClipboard(hwndOwner))
+		return;
+	::EmptyClipboard();
+	const size_t Length = ::_tcslen(pszURL) + 1;
+	const HGLOBAL hMem = ::GlobalAlloc(GMEM_MOVEABLE, Length * sizeof(TCHAR));
+	if (hMem != nullptr) {
+		void *p = ::GlobalLock(hMem);
+		if (p != nullptr) {
+			::memcpy(p, pszURL, Length * sizeof(TCHAR));
+			::GlobalUnlock(hMem);
+			if (::SetClipboardData(CF_UNICODETEXT, hMem) != nullptr) {
+				::CloseClipboard();
+				return;
+			}
+		}
+		::GlobalFree(hMem);
+	}
+	::CloseClipboard();
+}
+
+void ShowURLOpenError(HWND hwndOwner, LPCTSTR pszTitle, LPCTSTR pszURL)
+{
+	CopyAddressToClipboard(hwndOwner, pszURL);
+
+	TCHAR szMessage[512];
+	::_sntprintf_s(
+		szMessage, lengthof(szMessage), _TRUNCATE,
+		TEXT("Could not open the address in your browser.\n%s\n\nThe address is on the clipboard: paste it into your browser."),
+		pszURL);
+	::MessageBox(hwndOwner, szMessage, pszTitle, MB_OK | MB_ICONWARNING);
+}
+
+
 } // namespace TVTest

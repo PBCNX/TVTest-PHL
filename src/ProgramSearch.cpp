@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "AppMain.h"
 #include "ProgramSearch.h"
@@ -1300,9 +1301,9 @@ INT_PTR CEventSearchSettingsDialog::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam,
 		// キーワード検索対象
 		{
 			static const LPCTSTR KeywordTargetList[] = {
-				TEXT("番組名と番組情報"),
-				TEXT("番組名"),
-				TEXT("番組情報"),
+				GetUIStringCached(60901, TEXT("番組名と番組情報")),
+				GetUIStringCached(60383, TEXT("番組名")),
+				GetUIStringCached(60902, TEXT("番組情報")),
 			};
 
 			for (const LPCTSTR pszText : KeywordTargetList)
@@ -1354,8 +1355,8 @@ INT_PTR CEventSearchSettingsDialog::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam,
 		// CA
 		{
 			static const LPCTSTR pszCAList[] = {
-				TEXT("無料"),
-				TEXT("有料"),
+				GetUIStringCached(60903, TEXT("無料")),
+				GetUIStringCached(60904, TEXT("有料")),
 			};
 
 			for (const LPCTSTR pszText : pszCAList)
@@ -1385,7 +1386,7 @@ INT_PTR CEventSearchSettingsDialog::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam,
 					pSettings->Name.c_str());
 			}
 
-			DlgComboBox_SetCueBanner(hDlg, IDC_EVENTSEARCH_SETTINGSLIST, TEXT("設定名"));
+			DlgComboBox_SetCueBanner(hDlg, IDC_EVENTSEARCH_SETTINGSLIST, GetUIStringCached(60905, TEXT("設定名")));
 		}
 
 		// 検索対象
@@ -1496,7 +1497,7 @@ INT_PTR CEventSearchSettingsDialog::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam,
 				TCHAR szName[CEventSearchSettings::MAX_NAME_LENGTH];
 
 				if (::GetWindowText(hwndComboBox, szName, lengthof(szName)) < 1) {
-					::MessageBox(hDlg, TEXT("名前を入力してください。"), TEXT("設定の保存"), MB_OK | MB_ICONEXCLAMATION);
+					::MessageBox(hDlg, GetUIStringCached(60584, TEXT("名前を入力してください。")), GetUIStringCached(60746, TEXT("設定の保存")), MB_OK | MB_ICONEXCLAMATION);
 					SetDlgItemFocus(hDlg, IDC_EVENTSEARCH_SETTINGSLIST);
 					return TRUE;
 				}
@@ -1517,10 +1518,10 @@ INT_PTR CEventSearchSettingsDialog::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam,
 				}
 
 				TCHAR szText[lengthof(szName) + 64];
-				StringFormat(
-					szText, TEXT("設定 \"{}\" を{}しました。"),
-					szName, pSettings == nullptr ? TEXT("保存") : TEXT("上書き"));
-				::MessageBox(hDlg, szText, TEXT("設定の保存"), MB_OK | MB_ICONINFORMATION);
+				StringVFormat(
+					szText, GetUIStringCached(60906, TEXT("設定 \"{}\" を{}しました。")),
+					szName, pSettings == nullptr ? GetUIStringCached(60560, TEXT("保存")) : TEXT("上書き"));
+				::MessageBox(hDlg, szText, GetUIStringCached(60746, TEXT("設定の保存")), MB_OK | MB_ICONINFORMATION);
 			}
 			return TRUE;
 
@@ -1540,8 +1541,8 @@ INT_PTR CEventSearchSettingsDialog::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam,
 						ComboBox_DeleteString(hwndComboBox, Index);
 
 						TCHAR szText[lengthof(szName) + 64];
-						StringFormat(szText, TEXT("設定 \"{}\" を削除しました。"), szName);
-						::MessageBox(hDlg, szText, TEXT("設定の削除"), MB_OK | MB_ICONINFORMATION);
+						StringVFormat(szText, GetUIStringCached(60907, TEXT("設定 \"{}\" を削除しました。")), szName);
+						::MessageBox(hDlg, szText, GetUIStringCached(60908, TEXT("設定の削除")), MB_OK | MB_ICONINFORMATION);
 					}
 				}
 			}
@@ -1730,9 +1731,9 @@ void CEventSearchSettingsDialog::SetGenreStatus()
 
 	TCHAR szText[256];
 	if (CheckCount > 0)
-		StringFormat(szText, TEXT("{} 個選択"), CheckCount);
+		StringVFormat(szText, GetUIStringCached(60909, TEXT("{} 個選択")), CheckCount);
 	else
-		StringCopy(szText, TEXT("指定なし"));
+		StringCopy(szText, GetUIStringCached(60728, TEXT("指定なし")));
 	::SetDlgItemText(m_hDlg, IDC_EVENTSEARCH_GENRE_STATUS, szText);
 }
 
@@ -1970,13 +1971,13 @@ INT_PTR CProgramSearchDialog::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 			lvc.mask = LVCF_FMT | LVCF_WIDTH | LVCF_TEXT;
 			lvc.fmt = LVCFMT_LEFT;
 			lvc.cx = m_ColumnWidth[COLUMN_CHANNEL] >= 0 ? m_ColumnWidth[COLUMN_CHANNEL] : 8 * FontSize;
-			lvc.pszText = const_cast<LPTSTR>(TEXT("チャンネル"));
+			lvc.pszText = const_cast<LPTSTR>(GetUIStringCached(60410, TEXT("チャンネル")));
 			ListView_InsertColumn(hwndList, COLUMN_CHANNEL, &lvc);
 			lvc.cx = m_ColumnWidth[COLUMN_TIME] >= 0 ? m_ColumnWidth[COLUMN_TIME] : 12 * FontSize;
-			lvc.pszText = const_cast<LPTSTR>(TEXT("日時"));
+			lvc.pszText = const_cast<LPTSTR>(GetUIStringCached(60525, TEXT("日時")));
 			ListView_InsertColumn(hwndList, COLUMN_TIME, &lvc);
 			lvc.cx = m_ColumnWidth[COLUMN_EVENTNAME] >= 0 ? m_ColumnWidth[COLUMN_EVENTNAME] : 20 * FontSize;
-			lvc.pszText = const_cast<LPTSTR>(TEXT("番組名"));
+			lvc.pszText = const_cast<LPTSTR>(GetUIStringCached(60383, TEXT("番組名")));
 			ListView_InsertColumn(hwndList, COLUMN_EVENTNAME, &lvc);
 
 			m_SortColumn = -1;
@@ -2282,9 +2283,9 @@ bool CProgramSearchDialog::AddSearchResult(CSearchEventInfo *pEventInfo)
 	EpgUtil::EpgTimeToDisplayTime(pEventInfo->StartTime, &Start);
 	pEventInfo->GetEndTime(&End);
 	EpgUtil::EpgTimeToDisplayTime(&End);
-	StringFormat(
+	StringVFormat(
 		szText,
-		TEXT("{:02}/{:02}({}) {:02}:{:02}～{:02}:{:02}"),
+		GetUIStringCached(60910, TEXT("{:02}/{:02}({}) {:02}:{:02}～{:02}:{:02}")),
 		Start.Month, Start.Day,
 		GetDayOfWeekText(Start.DayOfWeek),
 		Start.Hour, Start.Minute,
@@ -2387,9 +2388,9 @@ size_t CProgramSearchDialog::FormatEventTimeText(const LibISDB::EventInfo *pEven
 	TCHAR szEndTime[16];
 	LibISDB::DateTime End;
 	if (pEventInfo->Duration > 0 && pEventInfo->GetEndTime(&End)) {
-		StringFormat(
+		StringVFormat(
 			szEndTime,
-			TEXT("～{}:{:02}"), End.Hour, End.Minute);
+			GetUIStringCached(60745, TEXT("～{}:{:02}")), End.Hour, End.Minute);
 	} else {
 		szEndTime[0] = '\0';
 	}
@@ -2600,7 +2601,7 @@ void CProgramSearchDialog::OnSearch()
 
 		if (Settings.fRegExp) {
 			if (!m_Searcher.InitializeRegExp()) {
-				::MessageBox(m_hDlg, TEXT("正規表現が利用できません。"), nullptr, MB_OK | MB_ICONEXCLAMATION);
+				::MessageBox(m_hDlg, GetUIStringCached(60911, TEXT("正規表現が利用できません。")), nullptr, MB_OK | MB_ICONEXCLAMATION);
 				return;
 			}
 		}
@@ -2622,16 +2623,16 @@ void CProgramSearchDialog::OnSearch()
 	CStaticStringFormatter StatusFormat(szStatus, lengthof(szStatus));
 	if (!m_SearchSettings.Keyword.empty()) {
 		if (m_SearchSettings.fGenre)
-			StatusFormat.Append(TEXT("指定ジャンルから "));
-		StatusFormat.AppendFormat(TEXT("{} に一致する番組"), m_SearchSettings.Keyword);
+			StatusFormat.Append(GetUIStringCached(60987, TEXT("指定ジャンルから ")));
+		StatusFormat.AppendFormat(GetUIStringCached(60913, TEXT("{} に一致する番組")), m_SearchSettings.Keyword);
 	} else {
 		if (m_SearchSettings.fGenre)
-			StatusFormat.Append(TEXT("指定ジャンルの番組"));
+			StatusFormat.Append(GetUIStringCached(60914, TEXT("指定ジャンルの番組")));
 		else
-			StatusFormat.Append(TEXT("すべての番組"));
+			StatusFormat.Append(GetUIStringCached(60915, TEXT("すべての番組")));
 	}
 	StatusFormat.AppendFormat(
-		TEXT(" {} 件 ({}.{:02} 秒)"),
+		GetUIStringCached(60916, TEXT(" {} 件 ({}.{:02} 秒)")),
 		ListView_GetItemCount(::GetDlgItem(m_hDlg, IDC_PROGRAMSEARCH_RESULT)),
 		SearchTime / 1000, SearchTime / 10 % 100);
 	::SetDlgItemText(m_hDlg, IDC_PROGRAMSEARCH_STATUS, StatusFormat.GetString());

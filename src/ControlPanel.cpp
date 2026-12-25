@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "ControlPanel.h"
 #include "resource.h"
@@ -66,7 +67,7 @@ bool CControlPanel::Create(HWND hwndParent, DWORD Style, DWORD ExStyle, int ID)
 {
 	return CreateBasicWindow(
 		hwndParent, Style, ExStyle, ID,
-		m_pszClassName, TEXT("操作"), m_hinst);
+		m_pszClassName, GetUIStringCached(60411, TEXT("操作")), m_hinst);
 }
 
 

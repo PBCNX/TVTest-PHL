@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "Panel.h"
 #include "DrawUtil.h"
@@ -463,9 +464,9 @@ LRESULT CPanel::OnMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 				CPopupMenu Menu;
 
 				Menu.Create();
-				Menu.Append(1, TEXT("閉じる(&C)"));
+				Menu.Append(1, GetUIStringCached(60883, TEXT("閉じる(&C)")));
 				if (m_fEnableFloating)
-					Menu.Append(2, TEXT("切り離す(&F)"));
+					Menu.Append(2, GetUIStringCached(60884, TEXT("切り離す(&F)")));
 				m_pEventHandler->OnMenuPopup(Menu.GetPopupHandle());
 				::ClientToScreen(hwnd, &pt);
 				const int Command = Menu.Show(hwnd, &pt, TPM_RIGHTBUTTON | TPM_RETURNCMD);
@@ -594,7 +595,7 @@ bool CPanelFrame::Create(HWND hwndParent, DWORD Style, DWORD ExStyle, int ID)
 {
 	if (!CreateBasicWindow(
 				hwndParent, Style, ExStyle, ID,
-				PANEL_FRAME_WINDOW_CLASS, TEXT("パネル"), m_hinst))
+				PANEL_FRAME_WINDOW_CLASS, GetUIStringCached(60404, TEXT("パネル")), m_hinst))
 		return false;
 	if (m_Opacity < 255)
 		SetOpacity(m_Opacity);
@@ -812,7 +813,7 @@ LRESULT CPanelFrame::OnMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lPara
 		{
 			m_fDragMoving = false;
 			const HMENU hmenu = GetSystemMenu(hwnd, FALSE);
-			InsertMenu(hmenu, 0, MF_BYPOSITION | MF_STRING | MF_ENABLED, SC_DOCKING, TEXT("ドッキング(&D)"));
+			InsertMenu(hmenu, 0, MF_BYPOSITION | MF_STRING | MF_ENABLED, SC_DOCKING, GetUIStringCached(60885, TEXT("ドッキング(&D)")));
 			InsertMenu(hmenu, 1, MF_BYPOSITION | MF_SEPARATOR, 0, nullptr);
 		}
 		return 0;
@@ -1018,10 +1019,10 @@ enum {
 bool CPanelFrame::OnMenuPopup(HMENU hmenu)
 {
 	::AppendMenu(hmenu, MF_SEPARATOR, 0, nullptr);
-	::AppendMenu(hmenu, MF_STRING | MF_ENABLED, PANEL_MENU_LEFT, TEXT("左へ(&L)"));
-	::AppendMenu(hmenu, MF_STRING | MF_ENABLED, PANEL_MENU_RIGHT, TEXT("右へ(&R)"));
-	::AppendMenu(hmenu, MF_STRING | MF_ENABLED, PANEL_MENU_TOP, TEXT("上へ(&T)"));
-	::AppendMenu(hmenu, MF_STRING | MF_ENABLED, PANEL_MENU_BOTTOM, TEXT("下へ(&B)"));
+	::AppendMenu(hmenu, MF_STRING | MF_ENABLED, PANEL_MENU_LEFT, GetUIStringCached(60444, TEXT("左へ(&L)")));
+	::AppendMenu(hmenu, MF_STRING | MF_ENABLED, PANEL_MENU_RIGHT, GetUIStringCached(60445, TEXT("右へ(&R)")));
+	::AppendMenu(hmenu, MF_STRING | MF_ENABLED, PANEL_MENU_TOP, GetUIStringCached(60446, TEXT("上へ(&T)")));
+	::AppendMenu(hmenu, MF_STRING | MF_ENABLED, PANEL_MENU_BOTTOM, GetUIStringCached(60447, TEXT("下へ(&B)")));
 	const int Index = m_pSplitter->IDToIndex(m_PanelID);
 	::EnableMenuItem(
 		hmenu,

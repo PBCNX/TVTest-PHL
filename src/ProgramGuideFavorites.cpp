@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include <utility>
 #include "TVTest.h"
 #include "AppMain.h"
@@ -106,7 +107,7 @@ void CProgramGuideFavorites::FavoriteInfo::SetDefaultColors()
 	};
 	unsigned int Space = 0;
 
-	if (Label.find(TEXT("地")) != String::npos
+	if (Label.find(GetUIStringCached(60734, TEXT("地"))) != String::npos
 			|| Label.find(TEXT("UHF")) != String::npos
 			|| Label.find(TEXT("VHF")) != String::npos)
 		Space |= SPACE_TERRESTRIAL;
@@ -114,7 +115,7 @@ void CProgramGuideFavorites::FavoriteInfo::SetDefaultColors()
 		Space |= SPACE_BS;
 	if (Label.find(TEXT("CS")) != String::npos)
 		Space |= SPACE_CS;
-	if (Label.find(TEXT("お気に入り")) != String::npos)
+	if (Label.find(GetUIStringCached(60555, TEXT("お気に入り"))) != String::npos)
 		Space |= SPACE_FAVORITES;
 
 	switch (Space) {

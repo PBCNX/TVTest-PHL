@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "AppMain.h"
 #include "resource.h"
@@ -152,7 +153,7 @@ bool CEpg::CChannelProviderManager::CFavoritesChannelProvider::Update()
 {
 	ClearGroupList();
 	AddFavoritesChannels(GetAppClass().FavoritesManager.GetRootFolder(), String());
-	m_GroupList.front()->Name = TEXT("お気に入り");
+	m_GroupList.front()->Name = GetUIStringCached(60555, TEXT("お気に入り"));
 
 	const int NumSpaces = static_cast<int>(m_GroupList.size());
 	m_TuningSpaceList.Clear();
@@ -177,7 +178,7 @@ bool CEpg::CChannelProviderManager::CFavoritesChannelProvider::GetName(
 	if (pszName == nullptr || MaxName < 1)
 		return false;
 
-	StringCopy(pszName, TEXT("お気に入りチャンネル"), MaxName);
+	StringCopy(pszName, GetUIStringCached(60740, TEXT("お気に入りチャンネル")), MaxName);
 
 	return true;
 }

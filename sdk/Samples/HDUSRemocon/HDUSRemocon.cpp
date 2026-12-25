@@ -75,6 +75,57 @@ static const struct {
 #endif
 };
 
+// English host names map by name, not a duplicate table: shared geometry and key bindings; some entries conditional.
+static LPCWSTR EnglishButtonName(LPCWSTR pszName)
+{
+	static const struct {
+		LPCWSTR pszJapanese;
+		LPCWSTR pszEnglish;
+	} Map[] = {
+		{L"画面表示", L"Display"},
+		{L"電源", L"Power"},
+		{L"消音", L"Mute"},
+		{L"チャンネル1", L"Channel 1"},
+		{L"チャンネル2", L"Channel 2"},
+		{L"チャンネル3", L"Channel 3"},
+		{L"チャンネル4", L"Channel 4"},
+		{L"チャンネル5", L"Channel 5"},
+		{L"チャンネル6", L"Channel 6"},
+		{L"チャンネル7", L"Channel 7"},
+		{L"チャンネル8", L"Channel 8"},
+		{L"チャンネル9", L"Channel 9"},
+		{L"チャンネル10", L"Channel 10"},
+		{L"チャンネル11", L"Channel 11"},
+		{L"チャンネル12", L"Channel 12"},
+		{L"メニュー", L"Menu"},
+		{L"全画面表示", L"Full screen"},
+		{L"字幕", L"Captions"},
+		{L"音声切替", L"Audio"},
+		{L"戻る", L"Back"},
+		{L"録画", L"Record"},
+		{L"メモ", L"Memo"},
+		{L"停止", L"Stop"},
+		{L"再生", L"Play"},
+		{L"一時停止", L"Pause"},
+		{L"しおり", L"Bookmark"},
+		{L"ジャンプ", L"Jump"},
+		{L"A (青)", L"A (blue)"},
+		{L"B (赤)", L"B (red)"},
+		{L"C (緑)", L"C (green)"},
+		{L"D (黄)", L"D (yellow)"},
+		{L"音量 +", L"Volume +"},
+		{L"音量 -", L"Volume -"},
+		{L"チャンネル +", L"Channel +"},
+		{L"チャンネル -", L"Channel -"},
+	};
+
+	for (const auto &Entry : Map) {
+		if (::lstrcmpW(pszName, Entry.pszJapanese) == 0)
+			return Entry.pszEnglish;
+	}
+	return pszName;
+}
+
 
 // プラグインクラス
 class CHDUSRemocon : public TVTest::CTVTestPlugin
@@ -118,9 +169,13 @@ bool CHDUSRemocon::GetPluginInfo(TVTest::PluginInfo *pInfo)
 	// プラグインの情報を返す
 	pInfo->Type           = TVTest::PLUGIN_TYPE_NORMAL;
 	pInfo->Flags          = 0;
-	pInfo->pszPluginName  = L"HDUSリモコン";
+	pInfo->pszPluginName  = TVTest::IsHostUiEnglishFromIni()
+		? L"HDUS remote"
+		: L"HDUSリモコン";
 	pInfo->pszCopyright   = L"Public Domain";
-	pInfo->pszDescription = L"HDUSのリモコンに対応します。";
+	pInfo->pszDescription = TVTest::IsHostUiEnglishFromIni()
+		? L"Supports the remote control of an HDUS unit."
+		: L"HDUSのリモコンに対応します。";
 	return true;
 }
 
@@ -129,16 +184,21 @@ bool CHDUSRemocon::Initialize()
 {
 	// 初期化処理
 
+	const bool fEnglish = TVTest::IsHostUiEnglish(m_pApp);
+
 	// ボタンのリストを作成
 	TVTest::ControllerButtonInfo ButtonList[NUM_BUTTONS];
-	for (int i = 0; i < NUM_BUTTONS; i++)
+	for (int i = 0; i < NUM_BUTTONS; i++) {
 		ButtonList[i] = g_ButtonList[i].Info;
+		if (fEnglish)
+			ButtonList[i].pszName = EnglishButtonName(ButtonList[i].pszName);
+	}
 
 	// コントローラの登録
 	TVTest::ControllerInfo Info;
 	Info.Flags             = 0;
 	Info.pszName           = HDUS_REMOCON_NAME;
-	Info.pszText           = L"HDUSリモコン";
+	Info.pszText           = fEnglish ? L"HDUS remote" : L"HDUSリモコン";
 	Info.NumButtons        = NUM_BUTTONS;
 	Info.pButtonList       = ButtonList;
 	Info.pszIniFileName    = nullptr;
@@ -148,7 +208,9 @@ bool CHDUSRemocon::Initialize()
 	Info.pTranslateMessage = TranslateMessageCallback;
 	Info.pClientData       = this;
 	if (!m_pApp->RegisterController(&Info)) {
-		m_pApp->AddLog(L"コントローラを登録できません。", TVTest::LOG_TYPE_ERROR);
+		m_pApp->AddLog(fEnglish
+			? L"The controller could not be registered."
+			: L"コントローラを登録できません。", TVTest::LOG_TYPE_ERROR);
 		return false;
 	}
 
@@ -256,7 +318,9 @@ void CHDUSRemocon::OnError(LPCWSTR pszMessage)
 	// エラー発生時のメッセージ表示
 	m_pApp->AddLog(pszMessage, TVTest::LOG_TYPE_ERROR);
 	if (!m_pApp->GetSilentMode()) {
-		::MessageBoxW(m_pApp->GetAppWindow(), pszMessage, L"HDUSリモコン", MB_OK | MB_ICONEXCLAMATION);
+		::MessageBoxW(m_pApp->GetAppWindow(), pszMessage,
+		TVTest::IsHostUiEnglish(m_pApp) ? L"HDUS remote" : L"HDUSリモコン",
+		MB_OK | MB_ICONEXCLAMATION);
 	}
 }
 
@@ -272,11 +336,15 @@ LRESULT CALLBACK CHDUSRemocon::EventCallback(UINT Event, LPARAM lParam1, LPARAM 
 		// プラグインの有効状態が変化した
 		if (lParam1 != 0) {
 			if (!pThis->InitializePlugin()) {
-				pThis->OnError(L"初期化でエラーが発生しました。");
+				pThis->OnError(TVTest::IsHostUiEnglish(pThis->m_pApp)
+		? L"An error occurred during initialisation."
+		: L"初期化でエラーが発生しました。");
 				return FALSE;
 			}
 			if (!pThis->BeginHook()) {
-				pThis->OnError(L"フックできません。");
+				pThis->OnError(TVTest::IsHostUiEnglish(pThis->m_pApp)
+		? L"The keyboard hook could not be installed."
+		: L"フックできません。");
 				return FALSE;
 			}
 		} else {

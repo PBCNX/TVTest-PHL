@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "ProgramListPanel.h"
 #include "AppMain.h"
@@ -244,7 +245,7 @@ bool CProgramListPanel::Create(HWND hwndParent, DWORD Style, DWORD ExStyle, int 
 {
 	return CreateBasicWindow(
 		hwndParent, Style, ExStyle, ID,
-		m_pszClassName, TEXT("番組表"), m_hinst);
+		m_pszClassName, GetUIStringCached(60409, TEXT("番組表")), m_hinst);
 }
 
 
@@ -1086,9 +1087,9 @@ LRESULT CProgramListPanel::OnMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM
 					TCHAR szEndTime[16];
 					SYSTEMTIME stEnd;
 					if (EventInfo.m_Duration > 0 && EventInfo.GetEndTime(&stEnd)) {
-						StringFormat(
+						StringVFormat(
 							szEndTime,
-							TEXT("～{}:{:02}"), stEnd.wHour, stEnd.wMinute);
+							GetUIStringCached(60745, TEXT("～{}:{:02}")), stEnd.wHour, stEnd.wMinute);
 					} else {
 						szEndTime[0] = '\0';
 					}
@@ -1283,7 +1284,7 @@ void CProgramListPanel::Draw(HDC hdc, const RECT *prcPaint)
 		DrawUtil::SelectObject(hdc, m_Font);
 		::SetTextColor(hdc, m_Theme.EventTextStyle.Fore.Fill.GetSolidColor());
 		Style::Subtract(&rc, m_Style.TitlePadding);
-		DrawText.Draw(TEXT("番組表の取得中です..."), rc, LineHeight);
+		DrawText.Draw(GetUIStringCached(60900, TEXT("番組表の取得中です...")), rc, LineHeight);
 	} else {
 		const HRGN hrgn = ::CreateRectRgnIndirect(&rc);
 		::SelectClipRgn(hdc, hrgn);

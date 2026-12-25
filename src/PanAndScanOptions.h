@@ -77,8 +77,11 @@ namespace TVTest
 	//CCommandCustomizer
 		bool GetCommandText(int Command, LPTSTR pszText, size_t MaxLength) override;
 
+		void TranslatePresetNames();
+
 		std::vector<PanAndScanInfo> m_PresetList;
 		UINT m_PresetID;
+		bool m_fPresetNamesTranslated = false;
 		bool m_fStateChanging = false;
 		bool m_fTested = false;
 		CCoreEngine::PanAndScanInfo m_OldPanAndScanInfo;

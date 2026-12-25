@@ -29,35 +29,48 @@
 
 #define VERSION_TEXT_A "0.10.0"
 
-#define VERSION_STATUS_A "dev"
+// 上流の番号 (VERSION_TEXT_A) はプラグインが数値と "0.10.0" の文字列を見ているため残す。
+#define PHL_VERSION_MAJOR 0
+#define PHL_VERSION_MINOR 1
+
+#define PHL_UPSTREAM_BASE_A "53a17dde"
 
 #ifndef RC_INVOKED
 #if __has_include("TVTestVersionHash.h")
 #include "TVTestVersionHash.h"
 #define VERSION_HASH_W   LTEXT(VERSION_HASH_A)
 #endif
+#if __has_include("TVTestBuildNumber.h")
+#include "TVTestBuildNumber.h"
+#endif
 #endif
 
 #define VERSION_TEXT_W   LTEXT(VERSION_TEXT_A)
-#ifdef VERSION_STATUS_A
-#define VERSION_STATUS_W LTEXT(VERSION_STATUS_A)
+#define PHL_UPSTREAM_BASE_W LTEXT(PHL_UPSTREAM_BASE_A)
+
+#define PHL_STRINGIZE_(text) #text
+#define PHL_STRINGIZE(text)  PHL_STRINGIZE_(text)
+#ifndef TVTEST_BUILD_NUMBER
+#define TVTEST_BUILD_NUMBER 0
 #endif
+#define PHL_VERSION_TEXT_A \
+	PHL_STRINGIZE(PHL_VERSION_MAJOR) "." PHL_STRINGIZE(PHL_VERSION_MINOR) "." PHL_STRINGIZE(TVTEST_BUILD_NUMBER)
+#define PHL_VERSION_TEXT_W LTEXT(PHL_VERSION_TEXT_A)
+
 #ifndef UNICODE
 #define VERSION_TEXT     VERSION_TEXT_A
 #ifdef VERSION_HASH_A
 #define VERSION_HASH     VERSION_HASH_A
 #endif
-#ifdef VERSION_STATUS_A
-#define VERSION_STATUS   VERSION_STATUS_A
-#endif
+#define PHL_VERSION_TEXT PHL_VERSION_TEXT_A
+#define PHL_UPSTREAM_BASE PHL_UPSTREAM_BASE_A
 #else
 #define VERSION_TEXT     VERSION_TEXT_W
 #ifdef VERSION_HASH_W
 #define VERSION_HASH     VERSION_HASH_W
 #endif
-#ifdef VERSION_STATUS_W
-#define VERSION_STATUS   VERSION_STATUS_W
-#endif
+#define PHL_VERSION_TEXT PHL_VERSION_TEXT_W
+#define PHL_UPSTREAM_BASE PHL_UPSTREAM_BASE_W
 #endif
 
 #if defined(_M_IX86)
@@ -66,11 +79,15 @@
 #define VERSION_PLATFORM TEXT("x64")
 #endif
 
-#ifdef VERSION_STATUS
-#define ABOUT_VERSION_TEXT APP_NAME TEXT(" ver.") VERSION_TEXT TEXT("-") VERSION_STATUS
+#ifdef VERSION_HASH
+#define BUILD_ID_TEXT TEXT("[") VERSION_HASH TEXT("]")
 #else
-#define ABOUT_VERSION_TEXT APP_NAME TEXT(" ver.") VERSION_TEXT
+#define BUILD_ID_TEXT TEXT("")
 #endif
+
+#define ABOUT_VERSION_TEXT APP_NAME TEXT(" ver.") PHL_VERSION_TEXT TEXT(" ") BUILD_ID_TEXT
+
+#define ABOUT_BASE_TEXT TEXT("Based on TVTest ") VERSION_TEXT TEXT(" develop (upstream ") PHL_UPSTREAM_BASE TEXT(")")
 
 
 #endif

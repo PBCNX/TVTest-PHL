@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  TVTest.en-US.dll - the English UI, as a resource-only DLL.
+  Copyright (C) 2026 PBCNX
+  SPDX-License-Identifier: GPL-2.0-or-later
+
+  Why a separate module instead of a second language block in TVTest.rc:
+  CAppMain::GetResourceInstance() is handed to every dialog, menu, string and icon
+  lookup (108 call sites) and has no per-resource fallback, so a language DLL has
+  to be *complete* - all 55 dialogs, 22 menus, the string table and the binary
+  resources. It is therefore generated as a full translated copy of TVTest.rc by
+  the resource generator, which keeps the Japanese TVTest.rc byte-identical so
+  upstream changes to it keep merging normally.
+
+  The .rc is generated, not edited by hand: change the string tables /
+  regenerate. Nothing here contains code, hence
+  /NOENTRY (NoEntryPoint) - there is no DllMain.
+-->
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <ProjectGuid>{6E1C1A5B-6C1E-4F3A-9E2B-2A7C9F0D1B42}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <RootNamespace>TVTest_enUS</RootNamespace>
+    <ProjectName>TVTest_en-US</ProjectName>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)'=='Release'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Debug'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <OutDir>$(SolutionDir)$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(Platform)\$(Configuration)\$(ProjectName)\</IntDir>
+    <TargetName>TVTest.en-US</TargetName>
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ResourceCompile>
+      <!-- Resource holds the .ico/.bmp/.cur files the .rc references by bare
+           name; $(IntDir) is where the RC compiler resolves intermediates, as in
+           TVTest.vcxproj. -->
+      <AdditionalIncludeDirectories>$(IntDir);Resource;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <!-- en-US, so the resources are tagged as English -->
+      <Culture>0x0409</Culture>
+    </ResourceCompile>
+    <Link>
+      <NoEntryPoint>true</NoEntryPoint>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ResourceCompile Include="TVTest.en-US.rc" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

@@ -22,6 +22,7 @@
 #include "TVTest.h"
 #include "TVTestVersion.h"
 #include "DebugHelper.h"
+#include <strsafe.h>
 
 
 namespace TVTest
@@ -166,7 +167,7 @@ LONG WINAPI CDebugHelper::ExceptionFilter(EXCEPTION_POINTERS *ExceptionInfo)
 
 		s.Length = ::wsprintfA(
 			s.szText,
-			APP_NAME_A "で例外が発生しました。\r\n\r\n"
+			APP_NAME_A " has encountered an exception.\r\n\r\n"
 			"Code %08x (%s) / Address %p\r\n"
 #if defined(_M_IX86)
 			"EAX %08x / EBX %08x / ECX %08x / EDX %08x\r\n"
@@ -303,14 +304,22 @@ LONG WINAPI CDebugHelper::ExceptionFilter(EXCEPTION_POINTERS *ExceptionInfo)
 		// メッセージ表示
 		s.fContinueExecution = false;
 		if (m_ExceptionFilterMode == ExceptionFilterMode::Dialog) {
+			// The English suffix is a literal: the app's resources are not safe inside an unhandled-exception filter.
+			static WCHAR szWideText[16 * 1024];
+			int WideLength = ::MultiByteToWideChar(
+				CP_ACP, 0, s.szText, s.Length, szWideText, lengthof(szWideText) - 1);
+			if (WideLength < 0)
+				WideLength = 0;
+			szWideText[WideLength] = L'\0';
 			if (ExceptionInfo->ExceptionRecord->ExceptionFlags == EXCEPTION_NONCONTINUABLE) {
-				::MessageBoxA(nullptr, s.szText, nullptr, MB_OK | MB_ICONSTOP);
+				::MessageBoxW(nullptr, szWideText, APP_NAME_W, MB_OK | MB_ICONSTOP);
 			} else {
-				::lstrcpyA(
-					s.szText + s.Length,
-					"\r\n再試行しますか？\r\n"
-					"[いいえ] を選択するとプログラムが終了します。");
-				if (::MessageBoxA(nullptr, s.szText, nullptr, MB_YESNO | MB_ICONSTOP | MB_DEFBUTTON2) == IDYES)
+				StringCchCatW(
+					szWideText, lengthof(szWideText),
+					L"\r\nRetry?\r\nChoosing [No] terminates the program."
+					L"\r\n\r\n再試行しますか？\r\n[いいえ] を選択するとプログラムが終了します。");
+				if (::MessageBoxW(nullptr, szWideText, APP_NAME_W,
+						MB_YESNO | MB_ICONSTOP | MB_DEFBUTTON2) == IDYES)
 					s.fContinueExecution = true;
 			}
 		}

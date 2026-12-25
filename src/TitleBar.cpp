@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "AppMain.h"
 #include "TitleBar.h"
@@ -495,17 +496,17 @@ LRESULT CTitleBar::OnMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 		case TTN_NEEDTEXT:
 			{
 				static const LPCTSTR pszToolTip[] = {
-					TEXT("最小化"),
-					TEXT("最大化"),
-					TEXT("全画面表示"),
-					TEXT("閉じる"),
+					GetUIStringCached(60939, TEXT("最小化")),
+					GetUIStringCached(60940, TEXT("最大化")),
+					GetUIStringCached(60941, TEXT("全画面表示")),
+					GetUIStringCached(60562, TEXT("閉じる")),
 				};
 				LPNMTTDISPINFO pnmttdi = reinterpret_cast<LPNMTTDISPINFO>(lParam);
 
 				if (m_fMaximized && pnmttdi->hdr.idFrom == ITEM_MAXIMIZE)
-					StringCopy(pnmttdi->szText, TEXT("元のサイズに戻す"));
+					StringCopy(pnmttdi->szText, GetUIStringCached(60942, TEXT("元のサイズに戻す")));
 				else if (m_fFullscreen && pnmttdi->hdr.idFrom == ITEM_FULLSCREEN)
-					StringCopy(pnmttdi->szText, TEXT("全画面表示解除"));
+					StringCopy(pnmttdi->szText, GetUIStringCached(60943, TEXT("全画面表示解除")));
 				else
 					StringCopy(pnmttdi->szText, pszToolTip[pnmttdi->hdr.idFrom - ITEM_BUTTON_FIRST]);
 				pnmttdi->lpszText = pnmttdi->szText;

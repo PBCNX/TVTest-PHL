@@ -30,6 +30,10 @@
 #include "TVTestPlugin.h"
 #include "resource.h"
 
+
+// The menu comes from TunerPanel.en-US.dll beside the plugin when the host is English.
+static HINSTANCE g_hRes = g_hinstDLL;
+
 #pragma comment(lib, "comctl32.lib")
 #pragma comment(lib, "shlwapi.lib")
 
@@ -214,9 +218,13 @@ bool CTunerPanel::GetPluginInfo(TVTest::PluginInfo *pInfo)
 {
 	pInfo->Type           = TVTest::PLUGIN_TYPE_NORMAL;
 	pInfo->Flags          = 0;
-	pInfo->pszPluginName  = L"チューナーパネル";
+	pInfo->pszPluginName  = TVTest::IsHostUiEnglishFromIni()
+		? L"Tuner panel"
+		: L"チューナーパネル";
 	pInfo->pszCopyright   = L"Public Domain";
-	pInfo->pszDescription = L"チューナー/チャンネルを選択するパネルを表示します。";
+	pInfo->pszDescription = TVTest::IsHostUiEnglishFromIni()
+		? L"Shows a panel for choosing the tuner and the channel."
+		: L"チューナー/チャンネルを選択するパネルを表示します。";
 	return true;
 }
 
@@ -224,6 +232,10 @@ bool CTunerPanel::GetPluginInfo(TVTest::PluginInfo *pInfo)
 // 初期化処理
 bool CTunerPanel::Initialize()
 {
+
+	g_hRes = TVTest::LoadLanguageResources(
+		g_hinstDLL, TEXT("TunerPanel"), TVTest::IsHostUiEnglish(m_pApp));
+
 	// パネル項目を登録する
 	TVTest::PanelItemInfo PanelInfo;
 
@@ -232,14 +244,16 @@ bool CTunerPanel::Initialize()
 	PanelInfo.Style = TVTest::PANEL_ITEM_STYLE_NEEDFOCUS;
 	PanelInfo.ID = PANEL_ID;
 	PanelInfo.pszIDText = L"Tuner";
-	PanelInfo.pszTitle = L"チューナー";
+	PanelInfo.pszTitle = TVTest::IsHostUiEnglish(m_pApp) ? L"Tuner" : L"チューナー";
 	PanelInfo.hbmIcon = (HBITMAP)::LoadImage(
 		g_hinstDLL, MAKEINTRESOURCE(IDB_ICON), IMAGE_BITMAP, 0, 0, LR_CREATEDIBSECTION);
 
 	bool fResult = m_pApp->RegisterPanelItem(&PanelInfo);
 	::DeleteObject(PanelInfo.hbmIcon);
 	if (!fResult) {
-		m_pApp->AddLog(L"パネル項目を登録できません。", TVTest::LOG_TYPE_ERROR);
+		m_pApp->AddLog(TVTest::IsHostUiEnglish(m_pApp)
+			? L"The panel item could not be registered."
+			: L"パネル項目を登録できません。", TVTest::LOG_TYPE_ERROR);
 		return false;
 	}
 
@@ -663,7 +677,7 @@ LRESULT CTunerPanel::OnMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lPara
 
 	case WM_RBUTTONUP:
 		{
-			HMENU hmenu = ::LoadMenu(g_hinstDLL, MAKEINTRESOURCE(IDM_MENU));
+			HMENU hmenu = ::LoadMenu(g_hRes, MAKEINTRESOURCE(IDM_MENU));
 
 			::CheckMenuRadioItem(
 				hmenu, CM_VIEW_LIST, CM_VIEW_LOGO,

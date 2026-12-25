@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "AppMain.h"
 #include "ChannelScan.h"
@@ -132,7 +133,7 @@ INT_PTR CChannelPropDialog::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM 
 
 				::GetDlgItemText(hDlg, IDC_CHANNELPROP_NAME, szName, lengthof(szName));
 				if (szName[0] == '\0') {
-					::MessageBox(hDlg, TEXT("名前を入力してください。"), TEXT("お願い"), MB_OK | MB_ICONINFORMATION);
+					::MessageBox(hDlg, GetUIStringCached(60584, TEXT("名前を入力してください。")), GetUIStringCached(60585, TEXT("お願い")), MB_OK | MB_ICONINFORMATION);
 					SetDlgItemFocus(hDlg, IDC_CHANNELPROP_NAME);
 					return TRUE;
 				}
@@ -387,9 +388,9 @@ bool CChannelScan::AutoUpdateChannelList(CTuningSpaceList *pTuningSpaceList, std
 							pChannelList->InsertChannel(Index, ChannelInfo);
 
 							if (pMessageList != nullptr) {
-								StringFormat(
+								StringVFormat(
 									&Message,
-									TEXT("新しいサービス {} \"{}\" (NID {} TSID {:#04x}) を追加しました。"),
+									GetUIStringCached(60586, TEXT("新しいサービス {} \"{}\" (NID {} TSID {:#04x}) を追加しました。")),
 									ChannelInfo.GetServiceID(),
 									ChannelInfo.GetName(),
 									ChannelInfo.GetNetworkID(),
@@ -405,9 +406,9 @@ bool CChannelScan::AutoUpdateChannelList(CTuningSpaceList *pTuningSpaceList, std
 				}
 
 				if (!fInserted && pMessageList != nullptr) {
-					StringFormat(
+					StringVFormat(
 						&Message,
-						TEXT("新しいサービス {} \"{}\" (NID {} TSID {:#04x}) が検出されましたが、当該 TS が見付かりません。"),
+						GetUIStringCached(60587, TEXT("新しいサービス {} \"{}\" (NID {} TSID {:#04x}) が検出されましたが、当該 TS が見付かりません。")),
 						ServiceInfo.ServiceID,
 						ServiceInfo.ServiceName,
 						TsInfo.OriginalNetworkID,
@@ -460,9 +461,9 @@ bool CChannelScan::AutoUpdateChannelList(CTuningSpaceList *pTuningSpaceList, std
 										pChannelList->InsertChannel(Index, ChannelInfo);
 
 										if (pMessageList != nullptr) {
-											StringFormat(
+											StringVFormat(
 												&Message,
-												TEXT("サービス {} \"{}\" が TS {:#04x} から {:#04x} に移動しました。"),
+												GetUIStringCached(60588, TEXT("サービス {} \"{}\" が TS {:#04x} から {:#04x} に移動しました。")),
 												ChannelInfo.GetServiceID(),
 												ChannelInfo.GetName(),
 												pChannelInfo->GetTransportStreamID(),
@@ -474,9 +475,9 @@ bool CChannelScan::AutoUpdateChannelList(CTuningSpaceList *pTuningSpaceList, std
 										fUpdated = false;
 									} else {
 										if (pMessageList != nullptr) {
-											StringFormat(
+											StringVFormat(
 												&Message,
-												TEXT("サービス {} \"{}\" の TS {:#04x} から {:#04x} への移動を検出しましたが、移動先 TS が見付かりません。"),
+												GetUIStringCached(60589, TEXT("サービス {} \"{}\" の TS {:#04x} から {:#04x} への移動を検出しましたが、移動先 TS が見付かりません。")),
 												ServiceInfo.ServiceID,
 												pChannelInfo->GetName(),
 												pChannelInfo->GetTransportStreamID(),
@@ -498,9 +499,9 @@ bool CChannelScan::AutoUpdateChannelList(CTuningSpaceList *pTuningSpaceList, std
 				} else {
 					// サービス削除
 					if (!fServiceMoved && pMessageList != nullptr) {
-						StringFormat(
+						StringVFormat(
 							&Message,
-							TEXT("サービス {} \"{}\" は削除されました。"),
+							GetUIStringCached(60590, TEXT("サービス {} \"{}\" は削除されました。")),
 							pChannelInfo->GetServiceID(),
 							pChannelInfo->GetName());
 						pMessageList->push_back(Message);
@@ -537,12 +538,12 @@ void CChannelScan::InsertChannelInfo(int Index, const CChannelInfo *pChInfo, boo
 	if (fServiceType) {
 		switch (pChInfo->GetServiceType()) {
 		case LibISDB::SERVICE_TYPE_DIGITAL_TV:      StringCopy(szText, TEXT("TV"));                 break;
-		case LibISDB::SERVICE_TYPE_DIGITAL_AUDIO:   StringCopy(szText, TEXT("音声"));               break;
-		case LibISDB::SERVICE_TYPE_PROMOTION_VIDEO: StringCopy(szText, TEXT("プロモーション映像")); break;
-		case LibISDB::SERVICE_TYPE_DATA:            StringCopy(szText, TEXT("データ/ワンセグ"));    break;
+		case LibISDB::SERVICE_TYPE_DIGITAL_AUDIO:   StringCopy(szText, GetUIStringCached(60451, TEXT("音声")));               break;
+		case LibISDB::SERVICE_TYPE_PROMOTION_VIDEO: StringCopy(szText, GetUIStringCached(60591, TEXT("プロモーション映像"))); break;
+		case LibISDB::SERVICE_TYPE_DATA:            StringCopy(szText, GetUIStringCached(60592, TEXT("データ/ワンセグ")));    break;
 		case LibISDB::SERVICE_TYPE_4K_TV:           StringCopy(szText, TEXT("4K TV"));              break;
 		default:
-			StringFormat(szText, TEXT("他({:02x})"), pChInfo->GetServiceType());
+			StringVFormat(szText, GetUIStringCached(60593, TEXT("他({:02x})")), pChInfo->GetServiceType());
 			break;
 		}
 	} else {
@@ -722,7 +723,7 @@ bool CChannelScan::SetPreset(bool fAuto)
 					TEXT("この BonDriver はプリセットとチャンネルが異なっている可能性があります。\n")
 					TEXT("プリセットを使用せずに、スキャンを行うことをお勧めします。\n")
 					TEXT("プリセットを読み込みますか？"),
-					TEXT("プリセット読み込み"),
+					GetUIStringCached(60594, TEXT("プリセット読み込み")),
 					MB_YESNO | MB_DEFBUTTON2 | MB_ICONINFORMATION) != IDYES)
 			return false;
 	}
@@ -791,23 +792,23 @@ INT_PTR CChannelScan::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 			lvc.mask = LVCF_FMT | LVCF_WIDTH | LVCF_TEXT;
 			lvc.fmt = LVCFMT_LEFT;
 			lvc.cx = 10 * FontSize;
-			lvc.pszText = const_cast<LPTSTR>(TEXT("名前"));
+			lvc.pszText = const_cast<LPTSTR>(GetUIStringCached(60595, TEXT("名前")));
 			ListView_InsertColumn(hwndList, COLUMN_NAME, &lvc);
 			lvc.cx = 6 * FontSize;
-			lvc.pszText = const_cast<LPTSTR>(TEXT("種別"));
+			lvc.pszText = const_cast<LPTSTR>(GetUIStringCached(60596, TEXT("種別")));
 			ListView_InsertColumn(hwndList, COLUMN_SERVICETYPE, &lvc);
 			lvc.fmt = LVCFMT_RIGHT;
 			lvc.cx = 6 * FontSize;
-			lvc.pszText = const_cast<LPTSTR>(TEXT("チャンネル"));
+			lvc.pszText = const_cast<LPTSTR>(GetUIStringCached(60410, TEXT("チャンネル")));
 			ListView_InsertColumn(hwndList, COLUMN_CHANNELNAME, &lvc);
 			lvc.cx = 6 * FontSize;
-			lvc.pszText = const_cast<LPTSTR>(TEXT("サービスID"));
+			lvc.pszText = const_cast<LPTSTR>(GetUIStringCached(60388, TEXT("サービスID")));
 			ListView_InsertColumn(hwndList, COLUMN_SERVICEID, &lvc);
 			lvc.cx = 7 * FontSize;
-			lvc.pszText = const_cast<LPTSTR>(TEXT("リモコンキー"));
+			lvc.pszText = const_cast<LPTSTR>(GetUIStringCached(60597, TEXT("リモコンキー")));
 			ListView_InsertColumn(hwndList, COLUMN_REMOTECONTROLKEYID, &lvc);
 			lvc.cx = 4 * FontSize;
-			lvc.pszText = const_cast<LPTSTR>(TEXT("インデックス"));
+			lvc.pszText = const_cast<LPTSTR>(GetUIStringCached(60598, TEXT("インデックス")));
 			ListView_InsertColumn(hwndList, COLUMN_CHANNELINDEX, &lvc);
 			if (NumSpaces > 0) {
 				//SetChannelList(hDlg, m_ScanSpace);
@@ -892,7 +893,7 @@ INT_PTR CChannelScan::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 							TEXT("このチューニング空間にはチャンネルがありません。\n")
 							TEXT("正しいチューニング空間が選択されているか、\n")
 							TEXT("チューナーが正しく設定されているか確認してください。"),
-							TEXT("チャンネルスキャン"),
+							GetUIStringCached(60579, TEXT("チャンネルスキャン")),
 							MB_OK | MB_ICONEXCLAMATION);
 						return TRUE;
 					}
@@ -931,18 +932,18 @@ INT_PTR CChannelScan::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 								CStaticStringFormatter Formatter(szMessage, lengthof(szMessage));
 
 								Formatter.AppendFormat(
-									TEXT("元あったチャンネルのうち、以下の{}{}のチャンネルが検出されませんでした。\n\n"),
-									Channels, Channels < 10 ? TEXT("つ") : TEXT(""));
+									GetUIStringCached(60599, TEXT("元あったチャンネルのうち、以下の{}{}のチャンネルが検出されませんでした。\n\n")),
+									Channels, Channels < 10 ? GetUIStringCached(60600, TEXT("つ")) : TEXT(""));
 								for (int i = 0; i < Channels; i++) {
 									if (i == 10) {
 										Formatter.Append(TEXT("...\n"));
 										break;
 									}
-									Formatter.AppendFormat(TEXT("・{}\n"), MissingChannels[i]->GetName());
+									Formatter.AppendFormat(GetUIStringCached(60580, TEXT("・{}\n")), MissingChannels[i]->GetName());
 								}
-								Formatter.Append(TEXT("\n検出されなかったチャンネルを残しますか？"));
+								Formatter.Append(GetUIStringCached(60601, TEXT("\n検出されなかったチャンネルを残しますか？")));
 								if (::MessageBox(
-											hDlg, Formatter.GetString(), TEXT("問い合わせ"),
+											hDlg, Formatter.GetString(), GetUIStringCached(60602, TEXT("問い合わせ")),
 											MB_YESNO | MB_ICONINFORMATION) == IDYES) {
 									bool fServiceType = true;
 									for (int i = 0; i < pChannelList->NumChannels(); i++) {
@@ -982,19 +983,19 @@ INT_PTR CChannelScan::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 							// チャンネルが検出できなかった
 							String Message;
 
-							Message = TEXT("チャンネルが検出できませんでした。");
+							Message = GetUIStringCached(60603, TEXT("チャンネルが検出できませんでした。"));
 							if ((m_fIgnoreSignalLevel
 										&& m_MaxSignalLevel < 1.0f)
 									|| (!m_fIgnoreSignalLevel
 										&& m_MaxSignalLevel < m_SignalLevelThreshold)) {
-								Message += TEXT("\n信号レベルが低すぎるか、取得できません。");
+								Message += GetUIStringCached(60604, TEXT("\n信号レベルが低すぎるか、取得できません。"));
 								if (!m_fIgnoreSignalLevel
 										&& m_MaxBitRate > 8000000)
-									Message += TEXT("\n[信号レベルを無視する] をチェックしてスキャンしてみてください。");
+									Message += GetUIStringCached(60605, TEXT("\n[信号レベルを無視する] をチェックしてスキャンしてみてください。"));
 							} else if (m_MaxBitRate < 8000000) {
-								Message += TEXT("\nストリームを受信できません。");
+								Message += GetUIStringCached(60606, TEXT("\nストリームを受信できません。"));
 							}
-							::MessageBox(hDlg, Message.c_str(), TEXT("スキャン結果"), MB_OK | MB_ICONEXCLAMATION);
+							::MessageBox(hDlg, Message.c_str(), GetUIStringCached(60607, TEXT("スキャン結果")), MB_OK | MB_ICONEXCLAMATION);
 						}
 						m_fUpdated = true;
 					} else {
@@ -1157,12 +1158,12 @@ INT_PTR CChannelScan::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 					}
 					const bool fOK = m_TuningSpaceList.SaveToFile(szFileName);
 					if (fOK) {
-						App.AddLog(TEXT("チャンネルファイルを \"{}\" に保存しました。"), szFileName);
+						App.AddLog(GetUIStringCached(60581, TEXT("チャンネルファイルを \"{}\" に保存しました。")), szFileName);
 					} else {
 						TCHAR szText[32 + MAX_PATH];
-						StringFormat(
+						StringVFormat(
 							szText,
-							TEXT("チャンネルファイル \"{}\" を保存できません。"), szFileName);
+							GetUIStringCached(60582, TEXT("チャンネルファイル \"{}\" を保存できません。")), szFileName);
 						App.AddLogRaw(CLogItem::LogType::Error, szText);
 						::MessageBox(hDlg, szText, nullptr, MB_OK | MB_ICONEXCLAMATION);
 					}
@@ -1191,27 +1192,27 @@ INT_PTR CChannelScan::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 								CStaticStringFormatter Formatter(szText, lengthof(szText));
 
 								Formatter.AppendFormat(
-									TEXT("{} のチャンネルスキャン結果を\n以下の BonDriver にも反映させますか？\n\n"),
+									GetUIStringCached(60608, TEXT("{} のチャンネルスキャン結果を\n以下の BonDriver にも反映させますか？\n\n")),
 									::PathFindFileName(szFileName));
 								for (int i = 1; i <= 9; i++) {
 									if ((Exists & (1U << i)) != 0) {
 										*pSequence = _T('0') + i;
-										Formatter.AppendFormat(TEXT("・{}\n"), pszName);
+										Formatter.AppendFormat(GetUIStringCached(60580, TEXT("・{}\n")), pszName);
 									}
 								}
-								if (::MessageBox(hDlg, Formatter.GetString(), TEXT("チャンネルスキャン"), MB_YESNO | MB_ICONINFORMATION) == IDYES) {
+								if (::MessageBox(hDlg, Formatter.GetString(), GetUIStringCached(60579, TEXT("チャンネルスキャン")), MB_YESNO | MB_ICONINFORMATION) == IDYES) {
 									for (int i = 1; i <= 9; i++) {
 										if ((Exists & (1U << i)) != 0) {
 											::PathRenameExtension(szSequenceFileName, CHANNEL_FILE_EXTENSION);
 											*pSequence = _T('0') + i;
 											if (m_TuningSpaceList.SaveToFile(szSequenceFileName)) {
-												App.AddLog(TEXT("チャンネルファイルを \"{}\" に保存しました。"), szSequenceFileName);
+												App.AddLog(GetUIStringCached(60581, TEXT("チャンネルファイルを \"{}\" に保存しました。")), szSequenceFileName);
 												::PathRenameExtension(szSequenceFileName, TEXT(".dll"));
 												App.Core.UpdateChannelList(szSequenceFileName, &m_TuningSpaceList);
 											} else {
-												StringFormat(
+												StringVFormat(
 													szText,
-													TEXT("チャンネルファイル \"{}\" を保存できません。"), szSequenceFileName);
+													GetUIStringCached(60582, TEXT("チャンネルファイル \"{}\" を保存できません。")), szSequenceFileName);
 												App.AddLogRaw(CLogItem::LogType::Error, szText);
 												if (::MessageBox(hDlg, szText, nullptr, MB_OKCANCEL | MB_ICONEXCLAMATION) != IDOK)
 													break;
@@ -1388,9 +1389,9 @@ INT_PTR CChannelScan::ScanDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lP
 			if (m_fIgnoreSignalLevel)
 				EstimateRemain += (NumChannels - CurChannel) * m_RetryCount * m_RetryInterval;
 			EstimateRemain = (EstimateRemain + 500) / 1000;
-			StringFormat(
+			StringVFormat(
 				szText,
-				TEXT("チャンネル {}/{} をスキャンしています... (残り時間 {}:{:02})"),
+				GetUIStringCached(60609, TEXT("チャンネル {}/{} をスキャンしています... (残り時間 {}:{:02})")),
 				CurChannel + 1, NumChannels,
 				EstimateRemain / 60, EstimateRemain % 60);
 			::SetDlgItemText(hDlg, IDC_CHANNELSCAN_INFO, szText);
@@ -1442,16 +1443,16 @@ INT_PTR CChannelScan::ScanDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lP
 							TEXT("{}チャンネルのうち、{}回のチャンネル変更が BonDriver に受け付けられませんでした。\n")
 							TEXT("(受信できるチャンネルが全てスキャンできていれば問題はありません)"),
 							ChannelCount, ErrorCount);
-						Dialog.Show(hDlg, CMessageDialog::MessageType::Info, Message.c_str(), nullptr, nullptr, TEXT("お知らせ"));
+						Dialog.Show(hDlg, CMessageDialog::MessageType::Info, Message.c_str(), nullptr, nullptr, GetUIStringCached(60423, TEXT("お知らせ")));
 					} else {
 						Dialog.Show(
 							hDlg, CMessageDialog::MessageType::Warning,
-							TEXT("チャンネル変更の要求が BonDriver に受け付けられないため、スキャンを行えませんでした。"));
+							GetUIStringCached(60610, TEXT("チャンネル変更の要求が BonDriver に受け付けられないため、スキャンを行えませんでした。")));
 					}
 				} else if (Result == ScanResult::SetChannelTimeout) {
 					Dialog.Show(
 						hDlg, CMessageDialog::MessageType::Warning,
-						TEXT("タイムアウトのためチャンネル変更ができません。"));
+						GetUIStringCached(60611, TEXT("タイムアウトのためチャンネル変更ができません。")));
 				}
 
 				::EndDialog(hDlg, IDOK);
@@ -1464,7 +1465,7 @@ INT_PTR CChannelScan::ScanDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lP
 			if (m_hScanThread != nullptr) {
 				::SetEvent(m_hCancelEvent);
 				if (::WaitForSingleObject(m_hScanThread, 30000) == WAIT_TIMEOUT) {
-					GetAppClass().AddLog(CLogItem::LogType::Warning, TEXT("チャンネルスキャンスレッドを強制終了します。"));
+					GetAppClass().AddLog(CLogItem::LogType::Warning, GetUIStringCached(60612, TEXT("チャンネルスキャンスレッドを強制終了します。")));
 					::TerminateThread(m_hScanThread, -1);
 				}
 				::CloseHandle(m_hScanThread);
@@ -1773,7 +1774,7 @@ bool CChannelScan::IsScanService(const LibISDB::AnalyzerFilter::SDTServiceInfo &
 {
 	return !ServiceInfo.ServiceName.empty()
 		&& ServiceInfo.ServiceName.compare(TEXT(" ")) != 0
-		&& ServiceInfo.ServiceName.compare(TEXT("　")) != 0
+		&& ServiceInfo.ServiceName.compare(GetUIStringCached(60613, TEXT("　"))) != 0
 		&& IsScanServiceType(ServiceInfo.ServiceType, fData);
 }
 
@@ -1819,14 +1820,14 @@ INT_PTR CChannelScan::CScanSettingsDialog::DlgProc(
 			::SetDlgItemText(hDlg, IDC_CHANNELSCANSETTINGS_SIGNALLEVELTHRESHOLD, szText);
 
 			for (int i = 1; i <= 10; i++) {
-				StringFormat(szText, TEXT("{} 秒"), i);
+				StringVFormat(szText, GetUIStringCached(60583, TEXT("{} 秒")), i);
 				DlgComboBox_AddString(hDlg, IDC_CHANNELSCANSETTINGS_SCANWAIT, szText);
 			}
 			DlgComboBox_SetCurSel(
 				hDlg, IDC_CHANNELSCANSETTINGS_SCANWAIT,
 				m_pChannelScan->m_ScanWait / 1000 - 1);
 			for (int i = 0; i <= 10; i++) {
-				StringFormat(szText, TEXT("{} 秒"), i);
+				StringVFormat(szText, GetUIStringCached(60583, TEXT("{} 秒")), i);
 				DlgComboBox_AddString(hDlg, IDC_CHANNELSCANSETTINGS_RETRYCOUNT, szText);
 			}
 			DlgComboBox_SetCurSel(

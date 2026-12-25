@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "IniFile.h"
 #include "Common/DebugDef.h"
@@ -91,9 +92,10 @@ bool CIniFile::Open(LPCWSTR pszFileName, OpenFlag Flags)
 				if (Buffer[0] == 0xFF && Buffer[1] == 0xFE) {
 					Parse(reinterpret_cast<WCHAR*>(Buffer.get() + 2));
 				} else {
-					const int Length = ::MultiByteToWideChar(CP_ACP, 0, reinterpret_cast<char*>(Buffer.get()), FileSize.LowPart, nullptr, 0);
+					// No UTF-16 BOM: older or hand-edited file. Use CP932 (Japanese TVTest, ASCII-compatible); CP_ACP mojibakes Japanese.
+					const int Length = ::MultiByteToWideChar(932, 0, reinterpret_cast<char*>(Buffer.get()), FileSize.LowPart, nullptr, 0);
 					std::wstring Data(Length, L'\0');
-					::MultiByteToWideChar(CP_ACP, 0, reinterpret_cast<char*>(Buffer.get()), FileSize.LowPart, Data.data(), Length);
+					::MultiByteToWideChar(932, 0, reinterpret_cast<char*>(Buffer.get()), FileSize.LowPart, Data.data(), Length);
 					Parse(Data.c_str());
 				}
 			}
@@ -307,7 +309,7 @@ bool CIniFile::SetValue(LPCWSTR pszName, LPCWSTR pszValue)
 
 	auto itrValue = FindValue(pSection->Entries, pszName);
 	if (itrValue == pSection->Entries.end()) {
-		//TRACE(TEXT("新規設定 : {}={}\n"), pszName, pszValue);
+		//TRACE(GetUIStringCached(60859, TEXT("新規設定 : {}={}\n")), pszName, pszValue);
 		bool fInserted = false;
 		for (auto i = pSection->Entries.rbegin(); i != pSection->Entries.rend(); i++) {
 			if (!i->Name.empty()) {

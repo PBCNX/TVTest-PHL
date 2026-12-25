@@ -1,0 +1,3373 @@
+/*
+  TVTest
+  Copyright(c) 2008-2019 DBCTRADO
+
+  This program is free software; you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation; either version 2 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program; if not, write to the Free Software
+  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+*/
+
+
+#include "windows.h"
+#include "commctrl.h"
+#include "resource.h"
+#include "TVTest.h"
+#include "TVTestVersion.h"
+
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+#pragma code_page(65001)
+
+#define DIALOG_FONT_NAME "Segoe UI"
+#define DIALOG_FONT_SIZE 9
+
+
+IDI_ICON                    ICON "TVTest.ico"
+IDI_TRAY                    ICON "Tray.ico"
+IDI_TRAY_RECORDING          ICON "Tray_Recording.ico"
+IDI_TASKBAR_RECORDING       ICON "Taskbar_Recording.ico"
+IDI_PROGRAMGUIDE            ICON "ProgramGuide.ico"
+IDI_SEARCH                  ICON "Search.ico"
+
+IDI_TASK_FULLSCREEN         ICON "Task_Fullscreen.ico"
+IDI_TASK_DISABLEVIEWER      ICON "Task_DisableViewer.ico"
+IDI_TASK_PROGRAMGUIDE       ICON "Task_ProgramGuide.ico"
+
+IDI_FAVORITES               ICON "Favorites.ico"
+IDI_FAVORITES_ADD           ICON "Favorites_Add.ico"
+IDI_FAVORITES_FOLDER        ICON "Favorites_Folder.ico"
+
+IDI_PANSCAN_AUTO            ICON "PanScan_Auto.ico"
+IDI_PANSCAN_16x9            ICON "PanScan_16x9.ico"
+IDI_PANSCAN_LETTERBOX       ICON "PanScan_Letterbox.ico"
+IDI_PANSCAN_WINDOWBOX       ICON "PanScan_Windowbox.ico"
+IDI_PANSCAN_PILLARBOX       ICON "PanScan_Pillarbox.ico"
+IDI_PANSCAN_4x3             ICON "PanScan_4x3.ico"
+IDI_PANSCAN_32x9            ICON "PanScan_32x9.ico"
+IDI_PANSCAN_16x9_LEFT       ICON "PanScan_16x9Left.ico"
+IDI_PANSCAN_16x9_RIGHT      ICON "PanScan_16x9Right.ico"
+IDI_PANSCAN_TOUCHOUTSIDE    ICON "PanScan_TouchOutside.ico"
+IDI_PANSCAN_OPTIONS         ICON "PanScan_Options.ico"
+
+IDC_GRAB1   CURSOR "Grab1.cur"
+IDC_GRAB2   CURSOR "Grab2.cur"
+
+IDB_LOGO                    BITMAP "TVTestLogo.bmp"
+IDB_LOGO32                  PNG    "TVTestLogo32.png"
+IDB_CAPTURE16               BITMAP "Capture16.bmp"
+IDB_CAPTURE32               BITMAP "Capture32.bmp"
+IDB_TITLEBAR12              BITMAP "TitleBar12.bmp"
+IDB_TITLEBAR24              BITMAP "TitleBar24.bmp"
+IDB_STATUSBAR_FAVORITES16   BITMAP "StatusBar_Favorites16.bmp"
+IDB_STATUSBAR_FAVORITES32   BITMAP "StatusBar_Favorites32.bmp"
+IDB_LOGOFRAME16             BITMAP "LogoFrame16.bmp"
+IDB_LOGOFRAME32             BITMAP "LogoFrame32.bmp"
+IDB_SIDEBAR16               BITMAP "SideBar16.bmp"
+IDB_SIDEBARZOOM16           BITMAP "SideBarZoom16.bmp"
+IDB_SIDEBAR32               BITMAP "SideBar32.bmp"
+IDB_SIDEBARZOOM32           BITMAP "SideBarZoom32.bmp"
+IDB_OPTIONS16               BITMAP "Options16.bmp"
+IDB_OPTIONS32               BITMAP "Options32.bmp"
+IDB_CHEVRON10               BITMAP "Chevron10.bmp"
+IDB_CHEVRON20               BITMAP "Chevron20.bmp"
+IDB_PROGRAMGUIDEICONS       BITMAP "ProgramGuideIcons.bmp"
+IDB_PASSTHROUGH16           BITMAP "Passthrough16.bmp"
+IDB_PASSTHROUGH32           BITMAP "Passthrough32.bmp"
+IDB_HOME                    BITMAP "Home.bmp"
+IDB_PANELTABICONS16         BITMAP "PanelTabs16.bmp"
+IDB_PANELTABICONS32         BITMAP "PanelTabs32.bmp"
+
+IDM_MENU MENU
+BEGIN
+	POPUP ""
+	BEGIN
+		POPUP "&Zoom"
+		BEGIN
+#ifndef TVTEST_FOR_1SEG
+			MENUITEM "20%", CM_ZOOM_20
+			MENUITEM "25%", CM_ZOOM_25
+#endif
+			MENUITEM "33% (1/3)", CM_ZOOM_33
+			MENUITEM "50%", CM_ZOOM_50
+			MENUITEM "67% (2/3)", CM_ZOOM_66
+			MENUITEM "75%", CM_ZOOM_75
+			MENUITEM "100%", CM_ZOOM_100
+			MENUITEM "150%", CM_ZOOM_150
+			MENUITEM "200%", CM_ZOOM_200
+#ifdef TVTEST_FOR_1SEG
+			MENUITEM "250%", CM_ZOOM_250
+			MENUITEM "300%", CM_ZOOM_300
+#endif
+			MENUITEM SEPARATOR
+			MENUITEM "Zoom &Options...", CM_ZOOMOPTIONS
+		END
+		POPUP "&aspect ratio"
+		BEGIN
+			MENUITEM "Auto", CM_ASPECTRATIO_DEFAULT
+			MENUITEM "16:9", CM_ASPECTRATIO_16x9
+			MENUITEM "16:9 Letterbox", CM_ASPECTRATIO_LETTERBOX
+			MENUITEM "16:9 Super frame", CM_ASPECTRATIO_WINDOWBOX
+			MENUITEM "4:3 Pillarbox", CM_ASPECTRATIO_PILLARBOX
+			MENUITEM "4:3", CM_ASPECTRATIO_4x3
+#ifndef TVTEST_FOR_1SEG
+			MENUITEM SEPARATOR
+			MENUITEM "32:9", CM_ASPECTRATIO_32x9
+			MENUITEM "16:9 Left", CM_ASPECTRATIO_16x9_LEFT
+			MENUITEM "16:9 Right", CM_ASPECTRATIO_16x9_RIGHT
+#endif
+			MENUITEM SEPARATOR
+			MENUITEM "Cu&t to fit screen", CM_FRAMECUT
+			MENUITEM "&Pan && Scan settings...", CM_PANANDSCANOPTIONS
+		END
+		MENUITEM "&Full screen", CM_FULLSCREEN
+		MENUITEM "&Always on top", CM_ALWAYSONTOP
+		MENUITEM SEPARATOR
+		POPUP "&Channel"
+		BEGIN
+			MENUITEM "", 0, GRAYED
+		END
+		POPUP "&Service"
+		BEGIN
+			MENUITEM "", 0, GRAYED
+		END
+		POPUP "&Tuner"
+		BEGIN
+			MENUITEM "", 0, GRAYED
+		END
+		POPUP "Favorite &channels"
+		BEGIN
+			MENUITEM SEPARATOR
+			MENUITEM "&Add to Favorites", CM_ADDTOFAVORITES
+			MENUITEM "Manage fav&orites...", CM_ORGANIZEFAVORITES
+		END
+		POPUP "Recently viewed c&hannels"
+		BEGIN
+			MENUITEM SEPARATOR
+			MENUITEM "Clear history", CM_CHANNELHISTORY_CLEAR
+		END
+		MENUITEM "One Seg mode (&1)", CM_1SEGMODE
+		MENUITEM SEPARATOR
+		POPUP "&Volume"
+		BEGIN
+			MENUITEM "&Mute", CM_VOLUME_MUTE
+			MENUITEM "Move &up", CM_VOLUME_UP
+			MENUITEM "Move &down", CM_VOLUME_DOWN
+			MENUITEM SEPARATOR
+			MENUITEM "&No volume boost", CM_AUDIOGAIN_NONE
+			MENUITEM "Volume Boost (x1.25)", CM_AUDIOGAIN_125
+			MENUITEM "Volume Boost (x1.5)", CM_AUDIOGAIN_150
+			MENUITEM "Volume Boost (x2.0)", CM_AUDIOGAIN_200
+			MENUITEM SEPARATOR
+			MENUITEM "5.1ch, &no volume boost", CM_SURROUNDAUDIOGAIN_NONE
+			MENUITEM "5.1ch Volume Boost (x1.25)", CM_SURROUNDAUDIOGAIN_125
+			MENUITEM "5.1ch Volume Boost (x1.5)", CM_SURROUNDAUDIOGAIN_150
+			MENUITEM "5.1ch Volume Boost (x2.0)", CM_SURROUNDAUDIOGAIN_200
+		END
+		POPUP "&Mode"
+		BEGIN
+			MENUITEM "", 0, GRAYED
+		END
+		POPUP "Video &switching"
+		BEGIN
+			MENUITEM "", 0, GRAYED
+		END
+		MENUITEM SEPARATOR
+		MENUITEM "Start/stop &recording", CM_RECORD
+		MENUITEM "Recording (specify &details)...", CM_RECORDOPTION
+		MENUITEM SEPARATOR
+		MENUITEM "&Copy image\tC", CM_COPYIMAGE
+		MENUITEM "&Save image\tV", CM_SAVEIMAGE
+		MENUITEM "Capture windo&w", CM_CAPTUREPREVIEW
+		MENUITEM SEPARATOR
+		MENUITEM "Playback &off", CM_DISABLEVIEWER
+		POPUP "R&eset"
+		BEGIN
+			MENUITEM "&Reset", CM_RESET
+			MENUITEM "&Viewer reset", CM_RESETVIEWER
+			MENUITEM "&Buffer reset", CM_RESETBUFFER
+			MENUITEM SEPARATOR
+			MENUITEM "Reinitialize &filter graph", CM_REBUILDVIEWER
+		END
+		MENUITEM SEPARATOR
+		MENUITEM "Pa&nel window", CM_PANEL
+		MENUITEM "EPG &program guide", CM_PROGRAMGUIDE
+		POPUP "&Bars/frames"
+		BEGIN
+			MENUITEM "&Title bar", CM_TITLEBAR
+			MENUITEM "Status &bar", CM_STATUSBAR
+			MENUITEM "Side&bar", CM_SIDEBAR
+			MENUITEM SEPARATOR
+			MENUITEM "Window frame: &Regular", CM_WINDOWFRAME_NORMAL
+			MENUITEM "Window frame: T&hin", CM_WINDOWFRAME_CUSTOM
+			MENUITEM "Window frame: &None", CM_WINDOWFRAME_NONE
+			MENUITEM SEPARATOR
+			MENUITEM "Use &custom title bar", CM_CUSTOMTITLEBAR
+			MENUITEM "&Split title bar when panel is docked", CM_SPLITTITLEBAR
+		END
+		POPUP "Pl&ugins"
+		BEGIN
+			MENUITEM "None", 0, GRAYED
+		END
+		MENUITEM "&Settings...", CM_OPTIONS
+		POPUP "Filter propert&ies"
+		BEGIN
+			MENUITEM "Video &decoder...", CM_VIDEODECODERPROPERTY
+			MENUITEM "Video &renderer...", CM_VIDEORENDERERPROPERTY
+			MENUITEM "&Audio filter...", CM_AUDIOFILTERPROPERTY
+			MENUITEM "A&udio renderer...", CM_AUDIORENDERERPROPERTY
+			MENUITEM "MPEG-2 Demultiplexer(&M)...", CM_DEMULTIPLEXERPROPERTY
+		END
+		MENUITEM "Stream in&formation", CM_STREAMINFO
+		MENUITEM SEPARATOR
+		MENUITEM "&Close", CM_CLOSE
+	END
+END
+
+IDM_RECORD MENU
+BEGIN
+	POPUP ""
+	BEGIN
+		MENUITEM "Start/stop &recording", CM_RECORD
+		MENUITEM "Recording (specify &details)...", CM_RECORDOPTION
+		MENUITEM "Record to the end of this program(&V)", CM_RECORDEVENT
+		MENUITEM "&Pause recording", CM_RECORD_PAUSE
+		MENUITEM SEPARATOR
+		MENUITEM "Start time-shift recording(&T)", CM_TIMESHIFTRECORDING, GRAYED
+		MENUITEM "Enable time-shift recording(&S)", CM_ENABLETIMESHIFTRECORDING
+		MENUITEM SEPARATOR
+		MENUITEM "&Exit after recording stops", CM_EXITONRECORDINGSTOP
+		MENUITEM "Display re&maining recording time", CM_SHOWRECORDREMAINTIME
+		MENUITEM "Recording &options...", CM_OPTIONS_RECORD
+	END
+END
+
+IDM_CAPTURE MENU
+BEGIN
+	POPUP ""
+	BEGIN
+		MENUITEM "&Copy image", CM_COPYIMAGE
+		MENUITEM "Save ima&ge", CM_SAVEIMAGE
+		MENUITEM SEPARATOR
+		POPUP "&Image size"
+		BEGIN
+			MENUITEM "&Original size", CM_CAPTURESIZE_ORIGINAL
+			MENUITEM "Current &view size", CM_CAPTURESIZE_VIEW
+			MENUITEM SEPARATOR
+			MENUITEM "75%", CM_CAPTURESIZE_75
+			MENUITEM "67% (2/3)", CM_CAPTURESIZE_66
+			MENUITEM "50%", CM_CAPTURESIZE_50
+			MENUITEM "33% (1/3)", CM_CAPTURESIZE_33
+			MENUITEM "25%", CM_CAPTURESIZE_25
+			MENUITEM SEPARATOR
+			MENUITEM "1920x1080", CM_CAPTURESIZE_1920X1080
+			MENUITEM "1440x810", CM_CAPTURESIZE_1440X810
+			MENUITEM "1280x720", CM_CAPTURESIZE_1280X720
+			MENUITEM "1024x576", CM_CAPTURESIZE_1024X576
+			MENUITEM "960x540", CM_CAPTURESIZE_960x540
+			MENUITEM "800x450", CM_CAPTURESIZE_800X450
+			MENUITEM "640x360", CM_CAPTURESIZE_640X360
+			MENUITEM "320x180", CM_CAPTURESIZE_320X180
+			MENUITEM SEPARATOR
+			MENUITEM "1440x1080", CM_CAPTURESIZE_1440X1080
+			MENUITEM "1280x960", CM_CAPTURESIZE_1280X960
+			MENUITEM "1024x768", CM_CAPTURESIZE_1024X768
+			MENUITEM "800x600", CM_CAPTURESIZE_800X600
+			MENUITEM "720x540", CM_CAPTURESIZE_720X540
+			MENUITEM "640x480", CM_CAPTURESIZE_640X480
+			MENUITEM "320x240", CM_CAPTURESIZE_320X240
+		END
+		MENUITEM "Capture &window", CM_CAPTUREPREVIEW
+		MENUITEM "Capture &settings...", CM_CAPTUREOPTIONS
+		MENUITEM "&Open destination folder...", CM_OPENCAPTUREFOLDER
+	END
+END
+
+IDM_BUFFERING MENU
+BEGIN
+	POPUP ""
+	BEGIN
+		MENUITEM "Start playback once data is buffered(&B)", CM_ENABLEBUFFERING
+		MENUITEM "Buffer &Reset", CM_RESETBUFFER
+	END
+END
+
+IDM_ERROR MENU
+BEGIN
+	POPUP ""
+	BEGIN
+		MENUITEM "&Reset Error Count", CM_RESETERRORCOUNT
+	END
+END
+
+IDM_TIME MENU
+BEGIN
+	POPUP ""
+	BEGIN
+		MENUITEM "Display &TOT time", CM_SHOWTOTTIME
+		MENUITEM "Interpolate TOT time(&I)", CM_INTERPOLATETOTTIME
+		// CM_ADJUSTTOTTIME is deliberately omitted: this build never sets the system clock.
+	END
+END
+
+IDM_PROGRAMINFOSTATUS MENU
+BEGIN
+	POPUP ""
+	BEGIN
+		MENUITEM "Show program information in &popup", CM_PROGRAMINFOSTATUS_POPUPINFO
+		MENUITEM "Show elapsed time &bar", CM_PROGRAMINFOSTATUS_SHOWPROGRESS
+	END
+END
+
+IDM_PROGRAMGUIDE MENU
+BEGIN
+	POPUP ""
+	BEGIN
+		POPUP "&Date"
+		BEGIN
+			MENUITEM "Today", CM_PROGRAMGUIDE_DAY_TODAY
+			MENUITEM "Tomorrow", CM_PROGRAMGUIDE_DAY_TODAY + 1
+			MENUITEM "Day after tomorrow", CM_PROGRAMGUIDE_DAY_TODAY + 2
+			MENUITEM "3 days later", CM_PROGRAMGUIDE_DAY_TODAY + 3
+			MENUITEM "4 days later", CM_PROGRAMGUIDE_DAY_TODAY + 4
+			MENUITEM "5 days later", CM_PROGRAMGUIDE_DAY_TODAY + 5
+			MENUITEM "6 days later", CM_PROGRAMGUIDE_DAY_TODAY + 6
+			MENUITEM "7 days later", CM_PROGRAMGUIDE_DAY_TODAY + 7
+		END
+		POPUP "&Tuner", GRAYED
+		BEGIN
+			MENUITEM SEPARATOR
+		END
+		MENUITEM SEPARATOR
+		POPUP "&Extract view"
+		BEGIN
+			MENUITEM "&Free programs", CM_PROGRAMGUIDE_FILTER_FREE
+			MENUITEM "&New program", CM_PROGRAMGUIDE_FILTER_NEWPROGRAM
+			// [再] が設定されている番組が少ないのであまり意味が無い
+			//MENUITEM "本放送(&O)", CM_PROGRAMGUIDE_FILTER_ORIGINAL
+			//MENUITEM "再放送(&R)", CM_PROGRAMGUIDE_FILTER_RERUN
+			MENUITEM SEPARATOR
+			MENUITEM "Remove &shopping programs", CM_PROGRAMGUIDE_FILTER_NOT_SHOPPING
+			MENUITEM SEPARATOR
+			MENUITEM "N&ews", CM_PROGRAMGUIDE_FILTER_NEWS
+			MENUITEM "&Sports", CM_PROGRAMGUIDE_FILTER_SPORTS
+			MENUITEM "&Information programs", CM_PROGRAMGUIDE_FILTER_INFORMATION
+			MENUITEM "&Drama", CM_PROGRAMGUIDE_FILTER_DRAMA
+			MENUITEM "&Music", CM_PROGRAMGUIDE_FILTER_MUSIC
+			MENUITEM "&Variety", CM_PROGRAMGUIDE_FILTER_VARIETY
+			MENUITEM "&Movies", CM_PROGRAMGUIDE_FILTER_MOVIE
+			MENUITEM "&Anime/Tokusatsu", CM_PROGRAMGUIDE_FILTER_ANIME
+			MENUITEM "&Documentaries/Education", CM_PROGRAMGUIDE_FILTER_DOCUMENTARY
+			MENUITEM "&Theater/Performance", CM_PROGRAMGUIDE_FILTER_THEATER
+			MENUITEM "Hobbies/&Education", CM_PROGRAMGUIDE_FILTER_EDUCATION
+			MENUITEM "&Welfare", CM_PROGRAMGUIDE_FILTER_WELFARE
+		END
+		MENUITEM "Program &search", CM_PROGRAMGUIDE_SEARCH
+		MENUITEM "C&hannel display settings...", CM_PROGRAMGUIDE_CHANNELSETTINGS
+		MENUITEM SEPARATOR
+		MENUITEM "Start &getting the program guide", CM_PROGRAMGUIDE_UPDATE
+		MENUITEM "Stop &getting the program guide", CM_PROGRAMGUIDE_ENDUPDATE
+		MENUITEM "&Refresh", CM_PROGRAMGUIDE_REFRESH
+		MENUITEM "&Automatic update", CM_PROGRAMGUIDE_AUTOREFRESH
+		MENUITEM SEPARATOR
+		MENUITEM "&Always on top", CM_PROGRAMGUIDE_ALWAYSONTOP
+		MENUITEM "S&croll by dragging", CM_PROGRAMGUIDE_DRAGSCROLL
+		MENUITEM "Show program information in &popup", CM_PROGRAMGUIDE_POPUPEVENTINFO
+		MENUITEM "Show feature&d program mark", CM_PROGRAMGUIDE_SHOWFEATUREDMARK
+		MENUITEM "&Keep time position when the date changes", CM_PROGRAMGUIDE_KEEPTIMEPOS
+		POPUP "Tool&bar"
+		BEGIN
+			MENUITEM "Tuner menu(&T)", CM_PROGRAMGUIDE_TOOLBAR_TUNERMENU
+			MENUITEM "Date &menu", CM_PROGRAMGUIDE_TOOLBAR_DATEMENU
+			MENUITEM "Program &guide selection buttons", CM_PROGRAMGUIDE_TOOLBAR_FAVORITES
+			MENUITEM "&Date bar", CM_PROGRAMGUIDE_TOOLBAR_DATE
+			MENUITEM "Time &bar", CM_PROGRAMGUIDE_TOOLBAR_TIME
+			MENUITEM SEPARATOR
+			MENUITEM "Toolbar settings(&O)...", CM_PROGRAMGUIDE_TOOLBAROPTIONS
+		END
+		MENUITEM SEPARATOR
+		MENUITEM "Add to program &guide selection buttons...", CM_PROGRAMGUIDE_ADDTOFAVORITES
+		MENUITEM "Manage program guide selecti&on buttons...", CM_PROGRAMGUIDE_ORGANIZEFAVORITES
+		MENUITEM SEPARATOR
+		MENUITEM "&Execute iEPG association", CM_PROGRAMGUIDE_IEPGASSOCIATE
+	END
+END
+
+IDM_PROGRAMGUIDETOOLBAR MENU
+BEGIN
+	POPUP ""
+	BEGIN
+		MENUITEM "Tuner menu(&T)", CM_PROGRAMGUIDE_TOOLBAR_TUNERMENU
+		MENUITEM "Date &menu", CM_PROGRAMGUIDE_TOOLBAR_DATEMENU
+		MENUITEM "Program &guide selection buttons", CM_PROGRAMGUIDE_TOOLBAR_FAVORITES
+		MENUITEM "&Date bar", CM_PROGRAMGUIDE_TOOLBAR_DATE
+		MENUITEM "Time &bar", CM_PROGRAMGUIDE_TOOLBAR_TIME
+		MENUITEM SEPARATOR
+		MENUITEM "Toolbar settings(&O)...", CM_PROGRAMGUIDE_TOOLBAROPTIONS
+	END
+END
+
+IDM_CHANNELSCAN MENU
+BEGIN
+	POPUP ""
+	BEGIN
+		MENUITEM "&Properties", IDC_CHANNELSCAN_PROPERTIES
+		MENUITEM SEPARATOR
+		MENUITEM "Delete(&D)", IDC_CHANNELSCAN_DELETE
+	END
+END
+
+IDM_TRAY MENU
+BEGIN
+	POPUP ""
+	BEGIN
+		MENUITEM "&View", CM_SHOW
+		MENUITEM SEPARATOR
+		MENUITEM "E&xit", CM_EXIT
+	END
+END
+
+IDM_CAPTUREPREVIEW MENU
+BEGIN
+	POPUP ""
+	BEGIN
+		MENUITEM "&Save", CM_SAVEIMAGE
+		MENUITEM "&Copy", CM_COPYIMAGE
+		MENUITEM SEPARATOR
+		MENUITEM "Status bar(&B)", CM_CAPTURESTATUSBAR
+	END
+END
+
+IDM_PLUGIN MENU
+BEGIN
+	POPUP ""
+	BEGIN
+		MENUITEM "&Settings...", IDC_PLUGIN_SETTINGS
+		MENUITEM SEPARATOR
+		MENUITEM "&Unload", IDC_PLUGIN_UNLOAD
+	END
+END
+
+IDM_CHANNELPANEL MENU
+BEGIN
+	POPUP ""
+	BEGIN
+		MENUITEM "&Update", CM_CHANNELPANEL_UPDATE
+		MENUITEM "Go to &current channel", CM_CHANNELPANEL_CURCHANNEL
+		MENUITEM SEPARATOR
+		MENUITEM "Show &detailed information in a popup", CM_CHANNELPANEL_DETAILPOPUP
+		MENUITEM "Move to current channel when channel changes(&S)", CM_CHANNELPANEL_SCROLLTOCURCHANNEL
+		POPUP "Programs per channel(&H)"
+		BEGIN
+			MENUITEM "&1 Program", CM_CHANNELPANEL_EVENTS_1
+			MENUITEM "&2 Programs", CM_CHANNELPANEL_EVENTS_2
+			MENUITEM "&3 Programs", CM_CHANNELPANEL_EVENTS_3
+			MENUITEM "&4 Programs", CM_CHANNELPANEL_EVENTS_4
+		END
+		POPUP "Additional programs when &expanded"
+		BEGIN
+			MENUITEM "&2 Programs", CM_CHANNELPANEL_EXPANDEVENTS_2
+			MENUITEM "&3 Programs", CM_CHANNELPANEL_EXPANDEVENTS_3
+			MENUITEM "&4 Programs", CM_CHANNELPANEL_EXPANDEVENTS_4
+			MENUITEM "&5 Program", CM_CHANNELPANEL_EXPANDEVENTS_5
+			MENUITEM "&6 Program", CM_CHANNELPANEL_EXPANDEVENTS_6
+			MENUITEM "&7 Program", CM_CHANNELPANEL_EXPANDEVENTS_7
+			MENUITEM "&8 Program", CM_CHANNELPANEL_EXPANDEVENTS_8
+		END
+		MENUITEM SEPARATOR
+		MENUITEM "Use EPG &program guide colors", CM_CHANNELPANEL_USEEPGCOLORSCHEME
+		MENUITEM "Show &genre colors", CM_CHANNELPANEL_SHOWGENRECOLOR
+		MENUITEM "Show &featured program mark", CM_CHANNELPANEL_SHOWFEATUREDMARK
+		POPUP "&Time bar"
+		BEGIN
+			MENUITEM "Do &not show", CM_CHANNELPANEL_PROGRESSBAR_NONE
+			MENUITEM "&Show &elapsed time", CM_CHANNELPANEL_PROGRESSBAR_ELAPSED
+			MENUITEM "Show &remaining time", CM_CHANNELPANEL_PROGRESSBAR_REMAINING
+		END
+	END
+END
+
+IDM_INFORMATIONPANEL MENU
+BEGIN
+	POPUP ""
+	BEGIN
+		MENUITEM "Video &information", CM_INFORMATIONPANEL_ITEM_VIDEO
+		MENUITEM "Video &decoder", CM_INFORMATIONPANEL_ITEM_VIDEODECODER
+		MENUITEM "Video renderer(&I)", CM_INFORMATIONPANEL_ITEM_VIDEORENDERER
+		MENUITEM "&Audio device", CM_INFORMATIONPANEL_ITEM_AUDIODEVICE
+		MENUITEM "&Signal level", CM_INFORMATIONPANEL_ITEM_SIGNALLEVEL
+		MENUITEM "Video/audio &bitrate", CM_INFORMATIONPANEL_ITEM_MEDIABITRATE
+		MENUITEM "&Error", CM_INFORMATIONPANEL_ITEM_ERROR
+		MENUITEM "&Recording", CM_INFORMATIONPANEL_ITEM_RECORD
+		MENUITEM "Service(&C)", CM_INFORMATIONPANEL_ITEM_SERVICE
+		MENUITEM "Program in&formation", CM_INFORMATIONPANEL_ITEM_PROGRAMINFO
+	END
+END
+
+IDM_SIDEBAR MENU
+BEGIN
+	POPUP ""
+	BEGIN
+		MENUITEM "Fix sidebar(&S)", CM_SIDEBAR
+		POPUP "&Position"
+		BEGIN
+			MENUITEM "&Left", CM_SIDEBAR_PLACE_LEFT
+			MENUITEM "&Right", CM_SIDEBAR_PLACE_RIGHT
+			MENUITEM "&Top", CM_SIDEBAR_PLACE_TOP
+			MENUITEM "&Bottom", CM_SIDEBAR_PLACE_BOTTOM
+		END
+		MENUITEM SEPARATOR
+		MENUITEM "Side&bar settings...", CM_SIDEBAROPTIONS
+	END
+END
+
+IDM_COLORSCHEME MENU
+BEGIN
+	POPUP ""
+	BEGIN
+		MENUITEM "&Select items with the same color", IDC_COLORSCHEME_SELECTSAMECOLOR
+		MENUITEM SEPARATOR
+		POPUP "Gradient &type", GRAYED
+		BEGIN
+			MENUITEM "&Normal", IDC_COLORSCHEME_GRADIENT_NORMAL
+			MENUITEM "&Glossy", IDC_COLORSCHEME_GRADIENT_GLOSSY
+			MENUITEM "&Interlaced", IDC_COLORSCHEME_GRADIENT_INTERLACED
+		END
+		POPUP "&Direction of gradient", GRAYED
+		BEGIN
+			MENUITEM "&Horizontal", IDC_COLORSCHEME_DIRECTION_HORZ
+			MENUITEM "&Vertical", IDC_COLORSCHEME_DIRECTION_VERT
+			MENUITEM "Center from left and right (&M)", IDC_COLORSCHEME_DIRECTION_HORZMIRROR
+			MENUITEM "Center from top and bottom (&R)", IDC_COLORSCHEME_DIRECTION_VERTMIRROR
+		END
+		POPUP "&Border type", GRAYED
+		BEGIN
+			MENUITEM "&None", IDC_COLORSCHEME_BORDER_NONE
+			MENUITEM "Solid &fill", IDC_COLORSCHEME_BORDER_SOLID
+			MENUITEM "&Sunken", IDC_COLORSCHEME_BORDER_SUNKEN
+			MENUITEM "&Raised", IDC_COLORSCHEME_BORDER_RAISED
+		END
+	END
+END
+
+IDM_CAPTIONPANEL MENU
+BEGIN
+	POPUP ""
+	BEGIN
+		MENUITEM "&Copy", CM_CAPTIONPANEL_COPY
+		MENUITEM "Select &all", CM_CAPTIONPANEL_SELECTALL
+		MENUITEM "&Clear", CM_CAPTIONPANEL_CLEAR
+		MENUITEM SEPARATOR
+		MENUITEM "Save &As...", CM_CAPTIONPANEL_SAVE
+		MENUITEM SEPARATOR
+		MENUITEM "&Enable caption display", CM_CAPTIONPANEL_ENABLE
+		MENUITEM "Auto &scroll", CM_CAPTIONPANEL_AUTOSCROLL
+		MENUITEM "&Ignore furigana-like text", CM_CAPTIONPANEL_IGNORESMALL
+		MENUITEM SEPARATOR
+		MENUITEM "Use &half-width alphanumeric characters", CM_CAPTIONPANEL_HALFWIDTHALNUM
+		MENUITEM "Use half-width for E&uropean languages only", CM_CAPTIONPANEL_HALFWIDTHEUROLANGS
+	END
+END
+
+IDM_PROGRAMSEARCH MENU
+BEGIN
+	POPUP ""
+	BEGIN
+		MENUITEM "&Jump to this program", CM_PROGRAMGUIDE_JUMPEVENT
+		MENUITEM SEPARATOR
+		MENUITEM "&Execute iEPG association", CM_PROGRAMGUIDE_IEPGASSOCIATE
+	END
+END
+
+IDM_FEATUREDEVENTS MENU
+BEGIN
+	POPUP ""
+	BEGIN
+		MENUITEM "Featured program &settings...", CM_FEATUREDEVENTS_SETTINGS
+		MENUITEM SEPARATOR
+		MENUITEM "&Show program information", CM_FEATUREDEVENTS_SHOWEVENTTEXT
+		POPUP "&Sort order"
+		BEGIN
+			MENUITEM "Start &time order", CM_FEATUREDEVENTS_SORT_TIME
+			MENUITEM "Channel order(&C)", CM_FEATUREDEVENTS_SORT_SERVICE
+		END
+	END
+END
+
+IDM_PROGRAMLISTPANEL MENU
+BEGIN
+	POPUP ""
+	BEGIN
+		MENUITEM "Show program information on &mouse over", CM_PROGRAMLISTPANEL_MOUSEOVEREVENTINFO
+		MENUITEM "Use EPG program guide color scheme(&E)", CM_PROGRAMLISTPANEL_USEEPGCOLORSCHEME
+		MENUITEM "Show &featured program mark", CM_PROGRAMLISTPANEL_SHOWFEATUREDMARK
+	END
+END
+
+IDM_EVENTSEARCHKEYWORD MENU
+BEGIN
+	POPUP ""
+	BEGIN
+		MENUITEM "&Delete keyword from history", IDC_EVENTSEARCH_DELETEKEYWORD
+		MENUITEM "&Clear keyword history", IDC_EVENTSEARCH_CLEARKEYWORDHISTORY
+	END
+END
+
+STRINGTABLE
+BEGIN
+    CM_ZOOM_20,                     "Zoom : 20%"
+    CM_ZOOM_25,                     "Zoom : 25%"
+    CM_ZOOM_33,                     "Zoom : 33% (1/3)"
+    CM_ZOOM_50,                     "Zoom : 50%"
+    CM_ZOOM_66,                     "Zoom : 67% (2/3)"
+    CM_ZOOM_75,                     "Zoom : 75%"
+    CM_ZOOM_100,                    "Zoom : 100%"
+    CM_ZOOM_150,                    "Zoom : 150%"
+    CM_ZOOM_200,                    "Zoom : 200%"
+    CM_ZOOM_250,                    "Zoom : 250%"
+    CM_ZOOM_300,                    "Zoom : 300%"
+    CM_CUSTOMZOOM_FIRST + 0,        "Custom zoom 1"
+    CM_CUSTOMZOOM_FIRST + 1,        "Custom zoom 2"
+    CM_CUSTOMZOOM_FIRST + 2,        "Custom zoom 3"
+    CM_CUSTOMZOOM_FIRST + 3,        "Custom zoom 4"
+    CM_CUSTOMZOOM_FIRST + 4,        "Custom zoom 5"
+    CM_CUSTOMZOOM_FIRST + 5,        "Custom zoom 6"
+    CM_CUSTOMZOOM_FIRST + 6,        "Custom zoom 7"
+    CM_CUSTOMZOOM_FIRST + 7,        "Custom zoom 8"
+    CM_CUSTOMZOOM_FIRST + 8,        "Custom zoom 9"
+    CM_CUSTOMZOOM_FIRST + 9,        "Custom zoom 10"
+    CM_ZOOMOPTIONS,                 "Zoom Settings"
+    CM_ASPECTRATIO_TOGGLE,          "Switch aspect ratio"
+    CM_ASPECTRATIO_DEFAULT,         "Aspect ratio: Auto"
+    CM_ASPECTRATIO_16x9,            "Aspect ratio: 16:9"
+    CM_ASPECTRATIO_LETTERBOX,       "Aspect ratio: 16:9 letterbox"
+    CM_ASPECTRATIO_WINDOWBOX,       "Aspect ratio: 16:9 super frame"
+    CM_ASPECTRATIO_PILLARBOX,       "Aspect ratio: 4:3 pillar box"
+    CM_ASPECTRATIO_4x3,             "Aspect ratio: 4:3"
+    CM_ASPECTRATIO_32x9,            "Aspect ratio: 32:9"
+    CM_ASPECTRATIO_16x9_LEFT,       "Aspect ratio: 16:9 left"
+    CM_ASPECTRATIO_16x9_RIGHT,      "Aspect ratio: 16:9 right"
+    CM_FRAMECUT,                    "Cut to fit screen"
+    CM_PANANDSCANOPTIONS,           "Pan & Scan Settings"
+    CM_FULLSCREEN,                  "Full screen"
+    CM_ALWAYSONTOP,                 "Always on top"
+    CM_CHANNEL_UP,                  "Next channel"
+    CM_CHANNEL_DOWN,                "Previous channel"
+    CM_CHANNEL_BACKWARD,            "Return to previous channel"
+    CM_CHANNEL_FORWARD,             "Advance to next channel"
+    CM_CHANNEL_PREVIOUS,            "Previous channel"
+    CM_VOLUME_MUTE,                 "Mute"
+    CM_VOLUME_UP,                   "Increase volume"
+    CM_VOLUME_DOWN,                 "Decrease volume"
+    CM_AUDIOGAIN_NONE,              "No Volume Boost"
+    CM_AUDIOGAIN_125,               "Volume Boost (x1.25)"
+    CM_AUDIOGAIN_150,               "Volume Boost (x1.5)"
+    CM_AUDIOGAIN_200,               "Volume Boost (x2.0)"
+    CM_SURROUNDAUDIOGAIN_NONE,      "No 5.1ch Volume Boost"
+    CM_SURROUNDAUDIOGAIN_125,       "5.1ch Volume Boost (x1.25)"
+    CM_SURROUNDAUDIOGAIN_150,       "5.1ch Volume Boost (x1.5)"
+    CM_SURROUNDAUDIOGAIN_200,       "5.1ch Volume Boost (x2.0)"
+    CM_AUDIODELAY_MINUS,            "Make audio earlier"
+    CM_AUDIODELAY_PLUS,             "Make audio later"
+    CM_AUDIODELAY_RESET,            "Reset audio sync correction"
+    CM_SWITCHAUDIO,                 "Audio Switching"
+    CM_DUALMONO_MAIN,               "Main Audio (Mono)"
+    CM_DUALMONO_SUB,                "Sub audio (Mono)"
+    CM_DUALMONO_BOTH,               "Main+Sub Audio"
+    CM_SPDIF_DISABLED,              "S/PDIF Pass-through : Disabled"
+    CM_SPDIF_PASSTHROUGH,           "S/PDIF Pass-through : Enabled"
+    CM_SPDIF_AUTO,                  "S/PDIF Pass-through : Auto Switch"
+    CM_SPDIF_TOGGLE,                "S/PDIF Pass-through : Toggle Enabled/Disabled"
+    CM_RECORD,                      "Start/Stop Recording"
+    CM_RECORD_START,                "Start recording"
+    CM_RECORD_STOP,                 "Stop recording"
+    CM_RECORD_PAUSE,                "Pause recording"
+    CM_RECORDOPTION,                "Recording (specify details)"
+    CM_SHOWRECORDREMAINTIME,        "Display remaining recording time"
+    CM_TIMESHIFTRECORDING,          "Start time-shift recording"
+    CM_ENABLETIMESHIFTRECORDING,    "Enable time-shift recording"
+    CM_DISABLEVIEWER,               "Playback off"
+    CM_CAPTURE,                     "Capture"
+    CM_COPYIMAGE,                   "Copy image"
+    CM_SAVEIMAGE,                   "Save image"
+    CM_CAPTUREPREVIEW,              "Capture Window"
+    CM_RESET,                       "Reset"
+    CM_RESETVIEWER,                 "Viewer Reset"
+    CM_REBUILDVIEWER,               "Reinitialize filter graph"
+    CM_PANEL,                       "Panel Window"
+    CM_PROGRAMGUIDE,                "EPG Program Guide"
+    CM_TITLEBAR,                    "Title bar"
+    CM_STATUSBAR,                   "Status Bar"
+    CM_SIDEBAR,                     "Side Bar"
+    CM_WINDOWFRAME_NORMAL,          "Window Frame : Normal"
+    CM_WINDOWFRAME_CUSTOM,          "Window Frame : Thin"
+    CM_WINDOWFRAME_NONE,            "Window Frame : None"
+    CM_CUSTOMTITLEBAR,              "Use custom title bar"
+    CM_SPLITTITLEBAR,               "Split title bar when docking panels"
+    CM_VIDEODECODERPROPERTY,        "Video decoder properties"
+    CM_VIDEORENDERERPROPERTY,       "Video renderer properties"
+    CM_AUDIOFILTERPROPERTY,         "Audio filter properties"
+    CM_AUDIORENDERERPROPERTY,       "Audio renderer properties"
+    CM_DEMULTIPLEXERPROPERTY,       "MPEG-2 Demultiplexer Properties"
+    CM_STREAMINFO,                  "Stream Information"
+    CM_OPTIONS,                     "Settings"
+    CM_CLOSE,                       "Close (standby/resume)"
+    CM_EXIT,                        "Exit"
+    CM_SHOW,                        "Show Window"
+    CM_MENU,                        "Menu"
+    CM_ACTIVATE,                    "Activate"
+    CM_MINIMIZE,                    "Minimize/Restore"
+    CM_MAXIMIZE,                    "Maximize/Restore"
+    CM_1SEGMODE,                    "One Seg Mode"
+    CM_CLOSETUNER,                  "Close tuner"
+    CM_HOMEDISPLAY,                 "Home Screen"
+    CM_CHANNELDISPLAY,              "Channel selection screen"
+    CM_RECORDEVENT,                 "Record to the end of this program"
+    CM_ENABLEBUFFERING,             "Buffering Enabled"
+    CM_RESETBUFFER,                 "Buffer Reset"
+    CM_RESETERRORCOUNT,             "Reset Error Count"
+    CM_SHOWTOTTIME,                 "Display TOT time"
+    CM_ADJUSTTOTTIME,               "Set time by TOT"
+    CM_POPUPTITLEBAR,               "Show title bar as popup"
+    CM_POPUPSTATUSBAR,              "Show status bar as popup"
+    CM_EVENTINFOOSD                 "Program information OSD view"
+    CM_ZOOMMENU,                    "Zoom menu"
+    CM_ASPECTRATIOMENU,             "Aspect ratio menu"
+    CM_CHANNELMENU,                 "Channel menu"
+    CM_SERVICEMENU,                 "Service menu"
+    CM_TUNINGSPACEMENU,             "Tuner menu"
+    CM_FAVORITESMENU,               "Favorites Menu"
+    CM_RECENTCHANNELMENU,           "Recently viewed channels menu"
+    CM_VOLUMEMENU,                  "Volume menu"
+    CM_AUDIOMENU,                   "Audio menu"
+    CM_VIDEOMENU,                   "Video menu"
+    CM_RESETMENU,                   "Reset Menu"
+    CM_BARMENU,                     "Bar/Frame Menu"
+    CM_PLUGINMENU,                  "Plug-in Menu"
+    CM_FILTERPROPERTYMENU,          "Filter Properties Menu"
+    CM_CHANNELNO_1,                 "Channel 1"
+    CM_CHANNELNO_2,                 "Channel 2"
+    CM_CHANNELNO_3,                 "Channel 3"
+    CM_CHANNELNO_4,                 "Channel 4"
+    CM_CHANNELNO_5,                 "Channel 5"
+    CM_CHANNELNO_6,                 "Channel 6"
+    CM_CHANNELNO_7,                 "Channel 7"
+    CM_CHANNELNO_8,                 "Channel 8"
+    CM_CHANNELNO_9,                 "Channel 9"
+    CM_CHANNELNO_10,                "Channel 10"
+    CM_CHANNELNO_11,                "Channel 11"
+    CM_CHANNELNO_12,                "Channel 12"
+    CM_SERVICE_FIRST,               "Service 1"
+    CM_SERVICE_FIRST + 1,           "Service 2"
+    CM_SERVICE_FIRST + 2,           "Service 3"
+    CM_SERVICE_FIRST + 3,           "Service 4"
+    CM_SERVICE_FIRST + 4,           "Service 5"
+    CM_SERVICE_FIRST + 5,           "Service 6"
+    CM_SERVICE_FIRST + 6,           "Service 7"
+    CM_SERVICE_FIRST + 7,           "Service 8"
+    CM_SPACE_FIRST,                 "Tuning space 1"
+    CM_SPACE_FIRST + 1,             "Tuning space 2"
+    CM_SPACE_FIRST + 2,             "Tuning space 3"
+    CM_SPACE_FIRST + 3,             "Tuning space 4"
+    CM_SPACE_FIRST + 4,             "Tuning space 5"
+
+    CM_PANEL_INFORMATION,           "Information panel"
+    CM_PANEL_PROGRAMLIST,           "Program guide panel"
+    CM_PANEL_CHANNEL,               "Channel panel"
+    CM_PANEL_CONTROL,               "Control panel"
+    CM_PANEL_CAPTION,               "Caption panel"
+
+    CM_CHANNELNO_2DIGIT,            "2-digit channel entry"
+    CM_CHANNELNO_3DIGIT,            "3-digit channel entry"
+
+    CM_ADDTOFAVORITES,              "Add to Favorites"
+    CM_ORGANIZEFAVORITES,           "Manage Favorites"
+
+    CM_SWITCHVIDEO,                 "Video Switching"
+    CM_VIDEOSTREAM_SWITCH,          "Video stream switch"
+    CM_MULTIVIEW_SWITCH,            "Multi-view switch"
+
+    CM_WHEEL_VOLUME,                "Volume"
+    CM_WHEEL_CHANNEL,               "Channel"
+    CM_WHEEL_AUDIO,                 "Audio"
+    CM_WHEEL_ZOOM,                  "Zoom"
+    CM_WHEEL_ASPECTRATIO,           "Ratio"
+    CM_WHEEL_AUDIODELAY,            "Audio sync correction"
+
+    IDS_MENU_ZOOM,                  "Zoom"
+    IDS_MENU_ASPECTRATIO,           "Ratio"
+    IDS_MENU_CHANNEL,               "Channel"
+    IDS_MENU_SERVICE,               "Service"
+    IDS_MENU_TUNER,                 "Tuner"
+    IDS_MENU_FAVORITES,             "Favorite Channels"
+    IDS_MENU_CHANNELHISTORY,        "Recently viewed channels"
+    IDS_MENU_VOLUME,                "Volume"
+    IDS_MENU_AUDIO,                 "Audio"
+    IDS_MENU_VIDEO,                 "Video Switching"
+    IDS_MENU_RESET,                 "Reset"
+    IDS_MENU_BAR,                   "Bar/Frame"
+    IDS_MENU_PLUGIN,                "Plugin"
+    IDS_MENU_FILTERPROPERTY,        "Filter Properties"
+
+    IDS_MENU_ADDTOFAVORITES,        "&Add to Favorites"
+    IDS_MENU_ORGANIZEFAVORITES,     "Manage fav&orites..."
+
+    IDS_POWERREQUEST                "TVTest playing"
+END
+
+IDD_ABOUT DIALOG 0, 0, 224, 80
+STYLE DS_MODALFRAME | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+CAPTION "Version Information"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	CONTROL "", IDC_ABOUT_LOGO, WC_STATIC, SS_BITMAP | SS_CENTERIMAGE | WS_CHILD | WS_VISIBLE, 0, 0, 68, 80
+	CTEXT "", IDC_ABOUT_HEADER, 72, 0, 144, 24, SS_OWNERDRAW
+	// クレジットを追加する場合、\r\n で区切って書き足してください。
+	// (サイズは変えなくてもダイアログ表示時に調整されます)
+	CTEXT L"\x00A9 2008-2022 DBCTRADO", IDC_ABOUT_INFO, 72, 32, 144, 32, SS_OWNERDRAW
+	CTEXT "https://github.com/DBCTRADO/TVTest", IDC_ABOUT_LINK, 72, 64, 144, 8, SS_OWNERDRAW | SS_NOTIFY
+END
+
+IDD_INITIALSETTINGS DIALOG 0, 0, 316, 228
+STYLE DS_MODALFRAME | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+CAPTION "TVTest Initial Settings"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	CONTROL "", IDC_INITIALSETTINGS_LOGO, WC_STATIC, SS_BITMAP | SS_CENTERIMAGE | WS_CHILD | WS_VISIBLE, 0, 0, 68, 228
+	LTEXT "Set the following items.\nThese settings can be changed later.", -1, 76, 8, 224, 16
+	RTEXT "BonDriver(&B):", -1, 76, 34, 80, 8
+	COMBOBOX IDC_INITIALSETTINGS_DRIVER, 160, 32, 132, 80, CBS_DROPDOWN | CBS_SORT | CBS_AUTOHSCROLL | WS_VSCROLL | WS_TABSTOP
+	PUSHBUTTON "...", IDC_INITIALSETTINGS_DRIVER_BROWSE, 296, 32, 12, 12
+	RTEXT "MPEG-2 Decoder(&M):", -1, 76, 50, 80, 8
+	COMBOBOX IDC_INITIALSETTINGS_MPEG2DECODER, 160, 48, 148, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+	RTEXT "H.264/AVC &Decoder:", -1, 76, 66, 80, 8
+	COMBOBOX IDC_INITIALSETTINGS_H264DECODER, 160, 64, 148, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+	RTEXT "H.265/HEVC d&ecoder:", -1, 76, 82, 80, 8
+	COMBOBOX IDC_INITIALSETTINGS_H265DECODER, 160, 80, 148, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+	RTEXT "Video &renderer:", -1, 76, 98, 80, 8
+	COMBOBOX IDC_INITIALSETTINGS_VIDEORENDERER, 160, 96, 80, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+	RTEXT "&Language:", -1, 76, 128, 80, 8
+	COMBOBOX IDC_INITIALSETTINGS_LANGUAGE, 160, 126, 96, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+	RTEXT "&Region:", -1, 76, 146, 80, 8
+	COMBOBOX IDC_INITIALSETTINGS_REGION, 160, 144, 96, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+	LTEXT "&Folder to save recording files:", -1, 76, 172, 112, 8
+	EDITTEXT IDC_INITIALSETTINGS_RECORDFOLDER, 80, 184, 212, 12, ES_AUTOHSCROLL
+	PUSHBUTTON "...", IDC_INITIALSETTINGS_RECORDFOLDER_BROWSE, 296, 184, 12, 12
+	DEFPUSHBUTTON "OK", IDOK, 208, 206, 48, 14
+	PUSHBUTTON "&Cancel", IDCANCEL, 260, 206, 48, 14
+END
+
+IDD_OPTIONS DIALOG 0, 0, 348, 330
+STYLE WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME | WS_CLIPCHILDREN
+EXSTYLE WS_EX_DLGMODALFRAME
+CAPTION "Settings"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	LISTBOX IDC_OPTIONS_LIST, 4, 4, 88, 300, LBS_NOTIFY | LBS_NOINTEGRALHEIGHT | LBS_OWNERDRAWFIXED | WS_VSCROLL | WS_HSCROLL | WS_TABSTOP | WS_CLIPSIBLINGS
+	LTEXT "", IDC_OPTIONS_TITLE, 100, 4, 240, 12, SS_OWNERDRAW | WS_CLIPSIBLINGS
+	LTEXT "", IDC_OPTIONS_PAGEPLACE, 92, 16, 256, 288, NOT WS_VISIBLE
+	LTEXT "", IDC_OPTIONS_SEPARATOR, 4, 308, 340, 1, SS_ETCHEDHORZ | WS_CLIPSIBLINGS
+	DEFPUSHBUTTON "OK", IDOK, 244, 312, 48, 14, WS_CLIPSIBLINGS
+	PUSHBUTTON "&Cancel", IDCANCEL, 296, 312, 48, 14, WS_CLIPSIBLINGS
+	PUSHBUTTON "Help", IDC_OPTIONS_HELP, 4, 312, 48, 14, WS_CLIPSIBLINGS
+END
+
+IDD_OPTIONS_GENERAL DIALOG 0, 0, 256, 288
+STYLE DS_CONTROL | WS_CHILD
+CAPTION "General"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	AUTOCHECKBOX "&Stay resident", IDC_OPTIONS_RESIDENT, 8, 8, 56, 9
+	AUTOCHECKBOX "&Keep a single instance", IDC_OPTIONS_KEEPSINGLETASK, 8, 20, 96, 9
+	AUTOCHECKBOX "Do not close EP&G program guide when closing main window", IDC_OPTIONS_STANDALONEPROGRAMGUIDE, 8, 32, 216, 9
+	AUTOCHECKBOX "Group taskbar buttons by path(&T) (*Requires restart)", IDC_OPTIONS_USEUNIQUEAPPID, 8, 44, 216, 9
+	AUTOCHECKBOX "Switch to One Seg if full-seg cannot be received(&1)", IDC_OPTIONS_ENABLE1SEGFALLBACK, 8, 56, 184, 9
+
+	LTEXT "BonDriver search &folder: (*Restart)", -1, 8, 72, 128, 8
+	RTEXT "*Blank for program folder", -1, 140, 72, 108, 8
+	EDITTEXT IDC_OPTIONS_DRIVERDIRECTORY, 16, 84, 216, 12, ES_AUTOHSCROLL
+	PUSHBUTTON "...", IDC_OPTIONS_DRIVERDIRECTORY_BROWSE, 236, 84, 12, 12
+
+	AUTORADIOBUTTON "&None", IDC_OPTIONS_DEFAULTDRIVER_NONE, 16, 112, 40, 9, WS_GROUP
+	AUTORADIOBUTTON "&Last used BonDriver", IDC_OPTIONS_DEFAULTDRIVER_LAST, 16, 124, 112, 9
+	AUTORADIOBUTTON "Specified &BonDriver", IDC_OPTIONS_DEFAULTDRIVER_CUSTOM, 16, 136, 88, 9
+	COMBOBOX IDC_OPTIONS_DEFAULTDRIVER, 24, 148, 200, 80, CBS_DROPDOWN | CBS_SORT | CBS_AUTOHSCROLL | WS_VSCROLL | WS_TABSTOP | WS_GROUP
+	PUSHBUTTON "...", IDC_OPTIONS_DEFAULTDRIVER_BROWSE, 228, 148, 12, 12
+	GROUPBOX "Default BonDriver", -1, 8, 100, 240, 68, WS_CLIPSIBLINGS
+
+	AUTOCHECKBOX "Enable jump list(&J)", IDC_OPTIONS_ENABLEJUMPLIST, 12, 176, 112, 9
+	AUTOCHECKBOX "Do not launch multiple instances from the jump list(&S)", IDC_OPTIONS_JUMPLISTKEEPSINGLETASK, 16, 188, 228, 9
+	GROUPBOX "", -1, 8, 176, 240, 28, WS_CLIPSIBLINGS
+
+	AUTOCHECKBOX "Disable screen saver(&S)", IDC_OPTIONS_NOSCREENSAVER, 16, 218, 128, 9
+	AUTOCHECKBOX "Disable monitor power saving(&L)", IDC_OPTIONS_NOMONITORLOWPOWER, 16, 228, 132, 9
+	AUTOCHECKBOX "Only when active(&C)", IDC_OPTIONS_NOMONITORLOWPOWERACTIVEONLY, 24, 238, 80, 9
+
+	GROUPBOX "Suppression", -1, 8, 208, 240, 44, WS_CLIPSIBLINGS
+
+
+	LTEXT "&Region: (*Requires restart)", -1, 8, 256, 100, 8
+	COMBOBOX IDC_OPTIONS_REGION_COUNTRY, 112, 254, 96, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+
+
+	LTEXT "&Language: (*Requires restart)", -1, 8, 272, 100, 8
+	COMBOBOX IDC_OPTIONS_LANGUAGE, 112, 270, 96, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+END
+
+IDD_OPTIONS_VIEW DIALOG 0, 0, 256, 288
+STYLE DS_CONTROL | WS_CHILD
+CAPTION "View"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	AUTOCHECKBOX "Snap to edges of windows and displays(&P)", IDC_OPTIONS_SNAPATWINDOWEDGE, 8, 8, 152, 9
+	AUTOCHECKBOX "Support window snap (Aero Snap)(&E)", IDC_OPTIONS_SUPPORTAEROSNAP, 8, 20, 192, 9
+	AUTOCHECKBOX "Match video aspect ratio when resizing window(&A)", IDC_OPTIONS_ADJUSTASPECTRESIZING, 8, 32, 204, 9
+	AUTOCHECKBOX "Use nearest edge as origin when window size changes(&Z)", IDC_OPTIONS_NEARCORNERRESIZEORIGIN, 8, 44, 188, 9
+	AUTOCHECKBOX "&Keep window aspect ratio when changing zoom", IDC_OPTIONS_ZOOMKEEPASPECTRATIO, 8, 56, 200, 9
+	LTEXT "&Window size when Pan&&Scan changes:", -1, 8, 70, 140, 8
+	COMBOBOX IDC_OPTIONS_PANSCANADJUSTWINDOW, 152, 68, 96, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+	AUTOCHECKBOX "Remember and restore window size for One Seg viewing(&1)", IDC_OPTIONS_REMEMBER1SEGWINDOWSIZE, 8, 84, 192, 9
+	AUTOCHECKBOX "Minimize to &task tray", IDC_OPTIONS_MINIMIZETOTRAY, 8, 96, 136, 9
+	AUTOCHECKBOX "Stop playback when minimized(&N)", IDC_OPTIONS_MINIMIZEDISABLEPREVIEW, 8, 108, 120, 9
+	AUTOCHECKBOX "&Hide cursor over video area when window is shown", IDC_OPTIONS_HIDECURSOR, 8, 120, 176, 9
+	AUTOCHECKBOX "Use station logo as window icon(&U)", IDC_OPTIONS_USELOGOICON, 8, 132, 140, 9
+	LTEXT "Title bar text format(&B):", -1, 8, 146, 112, 8
+	EDITTEXT IDC_OPTIONS_TITLETEXTFORMAT, 16, 156, 216, 12, ES_AUTOHSCROLL
+	PUSHBUTTON "▼", IDC_OPTIONS_TITLETEXTFORMAT_PARAMETERS, 236, 156, 12, 12
+	PUSHBUTTON "Preset", IDC_OPTIONS_TITLETEXTFORMAT_PRESETS, 16, 170, 56, 14
+	AUTOCHECKBOX "Title bar font(&F)", IDC_OPTIONS_TITLEBARFONT_ENABLE, 8, 192, 104, 9
+	LTEXT "", IDC_OPTIONS_TITLEBARFONT_INFO, 116, 191, 116, 10, SS_SUNKEN
+	PUSHBUTTON "...", IDC_OPTIONS_TITLEBARFONT_CHOOSE, 236, 190, 12, 12
+	AUTOCHECKBOX "Show program &logo", IDC_OPTIONS_SHOWLOGO, 8, 206, 104, 9
+	EDITTEXT IDC_OPTIONS_LOGOFILENAME, 116, 204, 116, 12, ES_AUTOHSCROLL
+	PUSHBUTTON "...", IDC_OPTIONS_LOGOFILENAME_BROWSE, 236, 204, 12, 12
+END
+
+IDD_OPTIONS_OSD DIALOG 0, 0, 256, 288
+STYLE DS_CONTROL | WS_CHILD
+CAPTION "OSD"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	AUTOCHECKBOX "OSD &view", IDC_OSDOPTIONS_SHOWOSD, 12, 8, 52, 9
+	AUTOCHECKBOX "&Composite with video", IDC_OSDOPTIONS_COMPOSITE, 16, 20, 80, 9
+	RTEXT "&Text color:", IDC_OSDOPTIONS_TEXTCOLOR_LABEL, 16, 34, 44, 8
+	PUSHBUTTON "", IDC_OSDOPTIONS_TEXTCOLOR, 64, 32, 24, 12//, BS_OWNERDRAW
+	RTEXT "&Font:", IDC_OSDOPTIONS_OSDFONT_LABEL, 96, 34, 36, 8
+	LTEXT "", IDC_OSDOPTIONS_OSDFONT_INFO, 136, 33, 88, 10, SS_SUNKEN
+	PUSHBUTTON "...", IDC_OSDOPTIONS_OSDFONT_CHOOSE, 228, 32, 12, 12
+	RTEXT "Display &time:", IDC_OSDOPTIONS_FADETIME_LABEL, 16, 50, 44, 8
+	EDITTEXT IDC_OSDOPTIONS_FADETIME, 64, 48, 24, 12, WS_CLIPSIBLINGS | ES_NUMBER | ES_AUTOHSCROLL
+	CONTROL "", IDC_OSDOPTIONS_FADETIME_UD, UPDOWN_CLASS, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_NOTHOUSANDS | UDS_SETBUDDYINT, 78, 48, 10, 12
+	LTEXT "Second", IDC_OSDOPTIONS_FADETIME_UNIT, 90, 50, 8, 8
+	LTEXT "Display the following OSD:", IDC_OSDOPTIONS_SHOW_LABEL, 16, 64, 80, 8
+	AUTOCHECKBOX "Channel switch", IDC_OSDOPTIONS_SHOW_CHANNEL, 20, 76, 60, 9
+	AUTOCHECKBOX "Volume change", IDC_OSDOPTIONS_SHOW_VOLUME, 88, 76, 40, 9
+	AUTOCHECKBOX "Audio Switching", IDC_OSDOPTIONS_SHOW_AUDIO, 136, 76, 40, 9
+	AUTOCHECKBOX "Start/Stop Recording", IDC_OSDOPTIONS_SHOW_RECORDING, 20, 88, 60, 9
+	AUTOCHECKBOX "Channel number entry", IDC_OSDOPTIONS_SHOW_CHANNELNOINPUT, 88, 88, 80, 9
+	RTEXT "Channel switch display(&C):", IDC_OSDOPTIONS_CHANNELCHANGE_TYPE_LABEL, 16, 102, 98, 8
+	COMBOBOX IDC_OSDOPTIONS_CHANNELCHANGE_TYPE, 120, 100, 88, 64, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+	RTEXT "Channel switch text(&H):", IDC_OSDOPTIONS_CHANNELCHANGE_TEXT_LABEL, 16, 118, 98, 8
+	EDITTEXT IDC_OSDOPTIONS_CHANNELCHANGE_TEXT, 120, 116, 104, 12, ES_AUTOHSCROLL
+	PUSHBUTTON "▼", IDC_OSDOPTIONS_CHANNELCHANGE_TEXT_PARAMS, 228, 116, 12, 12
+	GROUPBOX "", IDC_OSDOPTIONS_GROUP, 8, 8, 240, 128, WS_CLIPSIBLINGS
+
+	RTEXT "&Font:", IDC_EVENTINFOOSD_FONT_LABEL, 16, 154, 44, 8
+	LTEXT "", IDC_EVENTINFOOSD_FONT_INFO, 64, 153, 160, 10, SS_SUNKEN
+	PUSHBUTTON "...", IDC_EVENTINFOOSD_FONT_CHOOSE, 228, 152, 12, 12
+	RTEXT "Display &duration:", IDC_EVENTINFOOSD_DURATION_LABEL, 16, 170, 44, 8
+	EDITTEXT IDC_EVENTINFOOSD_DURATION, 64, 168, 32, 12, WS_CLIPSIBLINGS | ES_NUMBER | ES_AUTOHSCROLL
+	CONTROL "", IDC_EVENTINFOOSD_DURATION_UPDOWN, UPDOWN_CLASS, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_NOTHOUSANDS | UDS_SETBUDDYINT, 86, 168, 10, 12
+	LTEXT "Second", IDC_EVENTINFOOSD_DURATION_UNIT, 98, 170, 8, 8
+	AUTOCHECKBOX "Show automatically when switching channels(&E)", IDC_EVENTINFOOSD_AUTOSHOW_CHANNELCHANGE, 16, 184, 120, 9
+	AUTOCHECKBOX "Auto display when switching programs(&V)", IDC_EVENTINFOOSD_AUTOSHOW_EVENTCHANGE, 16, 196, 120, 9
+	AUTOCHECKBOX "&Do not hide automatically when shown manually", IDC_EVENTINFOOSD_MANUALSHOW_NOAUTOHIDE, 16, 208, 152, 9
+	GROUPBOX "Program information OSD", IDC_EVENTINFOOSD_GROUP, 8, 140, 240, 84, WS_CLIPSIBLINGS
+
+	RTEXT "Font(&N):", IDC_DISPLAYMENU_FONT_LABEL, 16, 242, 44, 8
+	LTEXT "", IDC_DISPLAYMENU_FONT_INFO, 64, 241, 160, 10, SS_SUNKEN
+	PUSHBUTTON "...", IDC_DISPLAYMENU_FONT_CHOOSE, 228, 240, 12, 12
+	AUTOCHECKBOX "&Adjust font size to screen size", IDC_DISPLAYMENU_AUTOFONTSIZE, 16, 256, 156, 9
+	GROUPBOX "Home/Channel select screen", -1, 8, 228, 240, 44, WS_CLIPSIBLINGS
+END
+
+IDD_OPTIONS_NOTIFICATIONBAR DIALOG 0, 0, 256, 288
+STYLE DS_CONTROL | WS_CHILD
+CAPTION "Notification Bar"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	AUTOCHECKBOX "Show notification &bar", IDC_NOTIFICATIONBAR_ENABLE, 12, 8, 64, 9
+	AUTOCHECKBOX "Program name when switching programs(&P)", IDC_NOTIFICATIONBAR_NOTIFYEVENTNAME, 16, 20, 112, 9
+	AUTOCHECKBOX "TS processor &errors", IDC_NOTIFICATIONBAR_NOTIFYTSPROCESSORERROR, 16, 32, 104, 9
+	RTEXT "Display &duration:", IDC_NOTIFICATIONBAR_DURATION_LABEL, 16, 46, 44, 8
+	EDITTEXT IDC_NOTIFICATIONBAR_DURATION, 64, 44, 24, 12, WS_CLIPSIBLINGS | ES_NUMBER | ES_AUTOHSCROLL
+	CONTROL "", IDC_NOTIFICATIONBAR_DURATION_UPDOWN, UPDOWN_CLASS, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_NOTHOUSANDS | UDS_SETBUDDYINT, 78, 44, 10, 12
+	LTEXT "Second", IDC_NOTIFICATIONBAR_DURATION_UNIT, 90, 46, 8, 8
+	RTEXT "&Font:", IDC_NOTIFICATIONBAR_FONT_LABEL, 16, 62, 44, 8
+	LTEXT "", IDC_NOTIFICATIONBAR_FONT_INFO, 64, 61, 160, 10, SS_SUNKEN
+	PUSHBUTTON "...", IDC_NOTIFICATIONBAR_FONT_CHOOSE, 228, 60, 12, 12
+	GROUPBOX "", -1, 8, 8, 240, 72, WS_CLIPSIBLINGS
+END
+
+IDD_OPTIONS_STATUS DIALOG 0, 0, 256, 288
+STYLE DS_CONTROL | WS_CHILD
+CAPTION "Status Bar"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	LTEXT "&Item:", -1, 8, 8, 28, 8
+	RTEXT "(Drag to move; drag the right edge to resize)", -1, 40, 8, 208, 8
+	LISTBOX IDC_STATUSOPTIONS_ITEMLIST, 8, 20, 240, 182, LBS_OWNERDRAWFIXED | LBS_NOTIFY | LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_HSCROLL | WS_TABSTOP
+	PUSHBUTTON "Restore to defaults(&D)", IDC_STATUSOPTIONS_DEFAULT, 168, 206, 80, 14
+	LTEXT "&Font:", IDC_STATUSOPTIONS_FONTINFO_LABEL, 8, 226, 40, 8
+	LTEXT "", IDC_STATUSOPTIONS_FONTINFO, 52, 225, 180, 10, SS_SUNKEN
+	PUSHBUTTON "...", IDC_STATUSOPTIONS_CHOOSEFONT, 236, 224, 12, 12
+	AUTOCHECKBOX "&Multi-row display", IDC_STATUSOPTIONS_MULTIROW, 8, 242, 64, 9
+	RTEXT "Ma&ximum lines:", IDC_STATUSOPTIONS_MAXROWS_LABEL, 76, 242, 44, 8
+	EDITTEXT IDC_STATUSOPTIONS_MAXROWS, 124, 240, 32, 12, WS_CLIPSIBLINGS | ES_NUMBER | ES_AUTOHSCROLL
+	CONTROL "", IDC_STATUSOPTIONS_MAXROWS_UPDOWN, UPDOWN_CLASS, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_NOTHOUSANDS | UDS_SETBUDDYINT, 146, 240, 10, 12
+	AUTOCHECKBOX "Show &popup", IDC_STATUSOPTIONS_SHOWPOPUP, 8, 256, 88, 9
+	RTEXT "&Opacity (Windows 8 and later):", IDC_STATUSOPTIONS_OPACITY_LABEL, 16, 270, 104, 8
+	CONTROL "", IDC_STATUSOPTIONS_OPACITY_SLIDER, TRACKBAR_CLASS, WS_CHILD | WS_VISIBLE | WS_TABSTOP | TBS_AUTOTICKS, 124, 268, 76, 12
+	EDITTEXT IDC_STATUSOPTIONS_OPACITY_INPUT, 204, 268, 32, 12, ES_AUTOHSCROLL | ES_NUMBER
+	CONTROL "", IDC_STATUSOPTIONS_OPACITY_SPIN, UPDOWN_CLASS, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_NOTHOUSANDS | UDS_SETBUDDYINT, 226, 268, 10, 12
+	LTEXT "%", IDC_STATUSOPTIONS_OPACITY_UNIT, 238, 270, 8, 8
+END
+
+IDD_OPTIONS_SIDEBAR DIALOG 0, 0, 256, 288
+STYLE DS_CONTROL | WS_CHILD
+CAPTION "Side Bar"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	AUTOCHECKBOX "Show popup(&S)", IDC_SIDEBAR_SHOWPOPUP, 8, 8, 88, 9
+	RTEXT "&Opacity (Windows 8 and later):", IDC_SIDEBAR_OPACITY_LABEL, 16, 22, 104, 8
+	CONTROL "", IDC_SIDEBAR_OPACITY_SLIDER, TRACKBAR_CLASS, WS_CHILD | WS_VISIBLE | WS_TABSTOP | TBS_AUTOTICKS, 124, 20, 76, 12
+	EDITTEXT IDC_SIDEBAR_OPACITY_INPUT, 204, 20, 32, 12, WS_CLIPSIBLINGS | ES_AUTOHSCROLL | ES_NUMBER
+	CONTROL "", IDC_SIDEBAR_OPACITY_SPIN, UPDOWN_CLASS, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_NOTHOUSANDS | UDS_SETBUDDYINT, 226, 20, 10, 12
+	LTEXT "%", IDC_SIDEBAR_OPACITY_UNIT, 238, 22, 8, 8
+	AUTOCHECKBOX "Show tooltips(&T)", IDC_SIDEBAR_SHOWTOOLTIPS, 8, 36, 96, 9
+	AUTOCHECKBOX "Use station logo as channel icon(&L)", IDC_SIDEBAR_SHOWCHANNELLOGO, 8, 48, 136, 9
+	LTEXT "&Items to display:", IDC_SIDEBAR_ITEMLIST_LABEL, 8, 64, 56, 8
+	CONTROL "", IDC_SIDEBAR_ITEMLIST, WC_LISTVIEW, WS_CHILD | WS_VISIBLE | WS_BORDER | WS_HSCROLL | WS_VSCROLL | WS_TABSTOP | LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_NOCOLUMNHEADER | LVS_SHAREIMAGELISTS, 8, 76, 118, 168
+	PUSHBUTTON "&Up", IDC_SIDEBAR_UP, 8, 248, 48, 14, WS_DISABLED
+	PUSHBUTTON "&Down", IDC_SIDEBAR_DOWN, 8, 266, 48, 14, WS_DISABLED
+	PUSHBUTTON "Delete", IDC_SIDEBAR_REMOVE, 64, 248, 48, 14, WS_DISABLED
+	PUSHBUTTON "&Defaults", IDC_SIDEBAR_DEFAULT, 64, 266, 48, 14
+	LTEXT "Items you &can display:", IDC_SIDEBAR_COMMANDLIST_LABEL, 130, 64, 64, 8
+	CONTROL "", IDC_SIDEBAR_COMMANDLIST, WC_LISTVIEW, WS_CHILD | WS_VISIBLE | WS_BORDER | WS_HSCROLL | WS_VSCROLL | WS_TABSTOP | LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_NOCOLUMNHEADER | LVS_SHAREIMAGELISTS, 130, 76, 118, 168
+	PUSHBUTTON "&Add", IDC_SIDEBAR_ADD, 130, 248, 48, 14, WS_DISABLED
+	PUSHBUTTON "&Separator", IDC_SIDEBAR_SEPARATOR, 130, 266, 48, 14
+END
+
+IDD_OPTIONS_MENU DIALOG 0, 0, 256, 288
+STYLE DS_CONTROL | WS_CHILD
+CAPTION "Menu"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	RTEXT "Maximum channel menu lines(&C):", -1, 8, 10, 112, 9
+	EDITTEXT IDC_MENUOPTIONS_MAXCHANNELMENUROWS, 124, 8, 32, 12, WS_CLIPSIBLINGS | ES_NUMBER | ES_AUTOHSCROLL
+	CONTROL "", IDC_MENUOPTIONS_MAXCHANNELMENUROWS_SPIN, UPDOWN_CLASS, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_NOTHOUSANDS | UDS_SETBUDDYINT, 146, 8, 10, 12
+	RTEXT "Max. programs to show(&E):", -1, 8, 26, 112, 9
+	EDITTEXT IDC_MENUOPTIONS_MAXCHANNELMENUEVENTINFO, 124, 24, 32, 12, WS_CLIPSIBLINGS | ES_NUMBER | ES_AUTOHSCROLL
+	CONTROL "", IDC_MENUOPTIONS_MAXCHANNELMENUEVENTINFO_SPIN, UPDOWN_CLASS, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_NOTHOUSANDS | UDS_SETBUDDYINT, 146, 24, 10, 12
+
+	LTEXT "Items to &view:", -1, 8, 44, 48, 8
+	CONTROL "", IDC_MENUOPTIONS_ITEMLIST, WC_LISTVIEW, WS_CHILD | WS_VISIBLE | WS_BORDER | WS_HSCROLL | WS_VSCROLL | WS_TABSTOP | LVS_REPORT | LVS_SINGLESEL | LVS_NOCOLUMNHEADER | LVS_SHOWSELALWAYS, 8, 56, 180, 224
+	PUSHBUTTON "&Up", IDC_MENUOPTIONS_ITEMLIST_UP, 192, 56, 56, 14, WS_DISABLED
+	PUSHBUTTON "&Down", IDC_MENUOPTIONS_ITEMLIST_DOWN, 192, 74, 56, 14, WS_DISABLED
+	PUSHBUTTON "Insert &separator", IDC_MENUOPTIONS_ITEMLIST_INSERTSEPARATOR, 192, 96, 56, 14, WS_DISABLED
+	PUSHBUTTON "&Remove sep.", IDC_MENUOPTIONS_ITEMLIST_REMOVESEPARATOR, 192, 114, 56, 14, WS_DISABLED
+	PUSHBUTTON "&Defaults", IDC_MENUOPTIONS_ITEMLIST_DEFAULT, 192, 266, 56, 14
+END
+
+IDD_OPTIONS_PANEL DIALOG 0, 0, 256, 288
+STYLE DS_CONTROL | WS_CHILD
+CAPTION "Panel"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	AUTOCHECKBOX "&Snap to main window edges", IDC_PANELOPTIONS_SNAPATMAINWINDOW, 8, 8, 136, 9
+	AUTOCHECKBOX "Follow main window when moving/resizing(&A)", IDC_PANELOPTIONS_ATTACHTOMAINWINDOW, 8, 20, 180, 9
+	RTEXT "&Opacity:", -1, 8, 34, 52, 8
+	CONTROL "", IDC_PANELOPTIONS_OPACITY_TB, TRACKBAR_CLASS, WS_CHILD | WS_VISIBLE | WS_TABSTOP | TBS_AUTOTICKS, 64, 32, 132, 12
+	EDITTEXT IDC_PANELOPTIONS_OPACITY_EDIT, 196, 32, 32, 12, WS_CLIPSIBLINGS | ES_AUTOHSCROLL | ES_NUMBER
+	CONTROL "", IDC_PANELOPTIONS_OPACITY_UD, UPDOWN_CLASS, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_NOTHOUSANDS | UDS_SETBUDDYINT, 218, 32, 10, 12
+	LTEXT "%", -1, 230, 34, 8, 8
+	RTEXT "&Font:", -1, 8, 48, 76, 8
+	LTEXT "", IDC_PANELOPTIONS_FONTINFO, 88, 47, 144, 10, SS_SUNKEN
+	PUSHBUTTON "...", IDC_PANELOPTIONS_CHOOSEFONT, 236, 46, 12, 12
+	AUTOCHECKBOX "&Caption font:", IDC_PANELOPTIONS_SPECCAPTIONFONT, 8, 64, 72, 9, BS_RIGHT | BS_RIGHTBUTTON
+	LTEXT "", IDC_PANELOPTIONS_CAPTIONFONT_INFO, 88, 63, 144, 10, SS_SUNKEN
+	PUSHBUTTON "...", IDC_PANELOPTIONS_CAPTIONFONT_CHOOSE, 236, 62, 12, 12
+
+	CONTROL "", IDC_PANELOPTIONS_ITEMLIST, WC_LISTVIEW, WS_CHILD | WS_VISIBLE | WS_BORDER | WS_HSCROLL | WS_VSCROLL | WS_TABSTOP | LVS_REPORT | LVS_SINGLESEL | LVS_NOCOLUMNHEADER | LVS_SHOWSELALWAYS, 16, 92, 172, 80
+	PUSHBUTTON "&Up", IDC_PANELOPTIONS_ITEMLIST_UP, 192, 92, 48, 14, WS_DISABLED
+	PUSHBUTTON "&Down", IDC_PANELOPTIONS_ITEMLIST_DOWN, 192, 110, 48, 14, WS_DISABLED
+	RTEXT "Tab displayed &first:", -1, 8, 186, 76, 8
+	COMBOBOX IDC_PANELOPTIONS_FIRSTTAB, 88, 184, 96, 80, WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWNLIST
+	RTEXT "Tab view style(&Y)", -1, 8, 202, 76, 8
+	COMBOBOX IDC_PANELOPTIONS_TABSTYLE, 88, 200, 96, 80, WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWNLIST
+	AUTOCHECKBOX "Show tab tooltips(&L)", IDC_PANELOPTIONS_TABTOOLTIP, 8, 216, 120, 9
+	GROUPBOX "&Item:", -1, 8, 80, 240, 100, WS_CLIPSIBLINGS
+END
+
+IDD_OPTIONS_COLORSCHEME DIALOG 0, 0, 256, 288
+STYLE DS_CONTROL | WS_CHILD
+CAPTION "Theme/Color scheme"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	COMBOBOX IDC_COLORSCHEME_PRESET, 8, 8, 120, 128, CBS_DROPDOWNLIST | CBS_OWNERDRAWFIXED | CBS_SORT | WS_VSCROLL | WS_TABSTOP
+	PUSHBUTTON "&Save...", IDC_COLORSCHEME_SAVE, 132, 8, 56, 14
+	PUSHBUTTON "Delete(&D)", IDC_COLORSCHEME_DELETE, 192, 8, 56, 14
+	LISTBOX IDC_COLORSCHEME_LIST, 8, 36, 120, 244, LBS_OWNERDRAWFIXED | LBS_NOINTEGRALHEIGHT | LBS_EXTENDEDSEL | WS_VSCROLL | WS_HSCROLL | WS_TABSTOP
+	LTEXT "", IDC_COLORSCHEME_PALETTEPLACE, 132, 36, 116, 218, NOT WS_VISIBLE
+	PUSHBUTTON "Pre&view", IDC_COLORSCHEME_PREVIEW, 192, 266, 56, 14
+END
+
+IDD_SAVECOLORSCHEME DIALOG 96, 48, 192, 70
+STYLE DS_MODALFRAME | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+CAPTION "Save theme"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	LTEXT "Enter a theme name.\n(The name cannot contain characters that are invalid in file names)", -1, 8, 8, 176, 16
+	EDITTEXT IDC_SAVECOLORSCHEME_NAME, 8, 28, 176, 12, ES_AUTOHSCROLL
+	DEFPUSHBUTTON "OK", IDOK, 84, 48, 48, 14
+	PUSHBUTTON "&Cancel", IDCANCEL, 136, 48, 48, 14
+END
+
+IDD_OPTIONS_OPERATION DIALOG 0, 0, 256, 288
+STYLE DS_CONTROL | WS_CHILD
+CAPTION "Operation"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	AUTOCHECKBOX "Move window by dragging &video area", IDC_OPTIONS_DISPLAYDRAGMOVE, 8, 8, 160, 9
+
+	RTEXT "&Wheel:", -1, 16, 38, 44, 8
+	COMBOBOX IDC_OPTIONS_WHEELMODE, 64, 36, 80, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+	RTEXT "+Shift(&S):", -1, 16, 54, 44, 8
+	COMBOBOX IDC_OPTIONS_WHEELSHIFTMODE, 64, 52, 80, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+	RTEXT "+Ctrl(&C):", -1, 16, 70, 44, 8
+	COMBOBOX IDC_OPTIONS_WHEELCTRLMODE, 64, 68, 80, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+	RTEXT "Tilt(&T):", -1, 16, 86, 44, 8
+	COMBOBOX IDC_OPTIONS_WHEELTILTMODE, 64, 84, 80, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+	AUTOCHECKBOX "&Reverse volume change order", IDC_OPTIONS_WHEELVOLUMEREVERSE, 16, 100, 96, 9
+	AUTOCHECKBOX "Switch channels in reverse order(&R)", IDC_OPTIONS_WHEELCHANNELREVERSE, 16, 112, 128, 9
+	LTEXT "Channel switching wait time(&L):", -1, 16, 126, 112, 8
+	EDITTEXT IDC_OPTIONS_WHEELCHANNELDELAY, 132, 124, 32, 12, ES_NUMBER | ES_AUTOHSCROLL
+	LTEXT "ms (100～)", -1, 166, 126, 40, 8
+	AUTOCHECKBOX "Wheel acts on the status bar item under the cursor(&A)", IDC_OPTIONS_STATUSBARWHEEL, 16, 140, 224, 9
+	GROUPBOX "Wheel operation", -1, 8, 24, 240, 132, WS_CLIPSIBLINGS
+
+	RTEXT "Left &double-click:", -1, 16, 174, 64, 8
+	COMBOBOX IDC_OPTIONS_LEFTDOUBLECLICKCOMMAND, 84, 172, 156, 128, WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWNLIST
+	RTEXT "&Right click:", -1, 16, 190, 64, 8
+	COMBOBOX IDC_OPTIONS_RIGHTCLICKCOMMAND, 84, 188, 156, 128, WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWNLIST
+	RTEXT "&Middle click:", -1, 16, 206, 64, 8
+	COMBOBOX IDC_OPTIONS_MIDDLECLICKCOMMAND, 84, 204, 156, 128, WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWNLIST
+	GROUPBOX "Mouse operation", -1, 8, 160, 240, 64, WS_CLIPSIBLINGS
+
+	LTEXT "&Volume up/down ratio:", -1, 8, 234, 80, 8
+	EDITTEXT IDC_OPTIONS_VOLUMESTEP, 92, 232, 32, 12, WS_CLIPSIBLINGS | ES_NUMBER | ES_AUTOHSCROLL
+	CONTROL "", IDC_OPTIONS_VOLUMESTEP_UD, UPDOWN_CLASS, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_NOTHOUSANDS | UDS_SETBUDDYINT, 114, 232, 10, 12
+	LTEXT "%", -1, 126, 234, 8, 8
+
+	LTEXT "Audio sync correction &amount:", -1, 8, 250, 80, 8
+	EDITTEXT IDC_OPTIONS_AUDIODELAYSTEP, 92, 248, 32, 12, WS_CLIPSIBLINGS | ES_NUMBER | ES_AUTOHSCROLL
+	CONTROL "", IDC_OPTIONS_AUDIODELAYSTEP_UD, UPDOWN_CLASS, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_NOTHOUSANDS | UDS_SETBUDDYINT, 114, 248, 10, 12
+	LTEXT "ms", -1, 126, 250, 16, 8
+
+	LTEXT "Channel advance order(&N):", -1, 152, 232, 88, 8
+	COMBOBOX IDC_OPTIONS_CHANNELUPDOWNORDER, 160, 244, 88, 32, WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWNLIST
+	AUTOCHECKBOX "Skip subchannels(&B)", IDC_OPTIONS_SKIPSUBCHANNEL, 152, 260, 96, 9
+END
+
+IDD_OPTIONS_ACCELERATOR  DIALOG 0, 0, 256, 288
+STYLE DS_CONTROL | WS_CHILD
+CAPTION "Key Assignment"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	CONTROL "", IDC_ACCELERATOR_LIST, WC_LISTVIEW, WS_CHILD | WS_VISIBLE | WS_BORDER | /*WS_CLIPSIBLINGS | */WS_HSCROLL | WS_VSCROLL | WS_TABSTOP | LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_NOSORTHEADER, 16, 20, 172, 230
+	AUTOCHECKBOX "Shift", IDC_ACCELERATOR_SHIFT, 192, 20, 32, 9
+	AUTOCHECKBOX "Ctrl", IDC_ACCELERATOR_CONTROL, 192, 32, 32, 9
+	AUTOCHECKBOX "Alt", IDC_ACCELERATOR_ALT, 192, 44, 32, 9
+	COMBOBOX IDC_ACCELERATOR_KEY, 192, 56, 48, 128, WS_TABSTOP | WS_VSCROLL | CBS_DROPDOWNLIST
+	AUTOCHECKBOX "Global", IDC_ACCELERATOR_GLOBAL, 192, 72, 48, 9
+	COMBOBOX IDC_ACCELERATOR_APPCOMMAND, 16, 0, 0, 0, WS_CHILD | NOT WS_VISIBLE | WS_VSCROLL | CBS_DROPDOWNLIST
+	LTEXT "*To assign a multimedia key, select an item and press the key you want to assign.", IDC_ACCELERATOR_NOTE, 192, 88, 48, 64
+	PUSHBUTTON "&Defaults", IDC_ACCELERATOR_DEFAULT, 192, 236, 48, 14
+	GROUPBOX "Key Assignment", IDC_ACCELERATOR_GROUP, 8, 8, 240, 250, WS_CLIPSIBLINGS
+
+	PUSHBUTTON "Channel number entry settings(&C)...", IDC_ACCELERATOR_CHANNELINPUTOPTIONS, 8, 266, 120, 14
+END
+
+IDD_OPTIONS_CONTROLLER DIALOG 0, 0, 256, 288
+STYLE DS_CONTROL | WS_CHILD
+CAPTION "Remote Control"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	LTEXT "&Controller:", -1, 8, 10, 52, 8
+	COMBOBOX IDC_CONTROLLER_LIST, 64, 8, 116, 80, WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWNLIST
+	AUTOCHECKBOX "Enabled only when &active", IDC_CONTROLLER_ACTIVEONLY, 8, 24, 92, 9
+	LTEXT "Button &assignment:", IDC_CONTROLLER_ASSIGN_LABEL, 76, 36, 64, 8
+	CONTROL "", IDC_CONTROLLER_ASSIGN, WC_LISTVIEW, WS_CHILD | WS_VISIBLE | WS_BORDER | WS_HSCROLL | WS_VSCROLL | WS_TABSTOP | LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_NOSORTHEADER, 76, 48, 172, 216
+	PUSHBUTTON "&Defaults", IDC_CONTROLLER_DEFAULT, 200, 30, 48, 14
+	COMBOBOX IDC_CONTROLLER_COMMAND, 76, 268, 172, 128, CBS_DROPDOWNLIST | WS_TABSTOP | WS_VSCROLL
+	LTEXT "", IDC_CONTROLLER_IMAGEPLACE, 8, 48, 60, 232, NOT WS_VISIBLE
+END
+
+IDD_OPTIONS_DRIVER DIALOG 0, 0, 256, 288
+STYLE DS_CONTROL | WS_CHILD
+CAPTION "BonDriver Settings"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	LTEXT "BonDriver(&B):", -1, 8, 10, 52, 8
+	COMBOBOX IDC_DRIVEROPTIONS_DRIVERLIST, 64, 8, 184, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+
+	AUTORADIOBUTTON "&None", IDC_DRIVEROPTIONS_INITCHANNEL_NONE, 16, 40, 56, 9, WS_GROUP
+	AUTORADIOBUTTON "&Last channel at exit", IDC_DRIVEROPTIONS_INITCHANNEL_LAST, 16, 52, 104, 9
+	AUTORADIOBUTTON "&Specified tuning space/channel", IDC_DRIVEROPTIONS_INITCHANNEL_CUSTOM, 16, 64, 144, 9
+	COMBOBOX IDC_DRIVEROPTIONS_INITCHANNEL_SPACE, 24, 76, 80, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP | WS_GROUP
+	COMBOBOX IDC_DRIVEROPTIONS_INITCHANNEL_CHANNEL, 108, 76, 132, 160, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+	GROUPBOX "Initial &channel", IDC_DRIVEROPTIONS_INITCHANNEL_GROUP, 8, 28, 240, 68, WS_CLIPSIBLINGS
+
+	AUTOCHECKBOX "&Signal level unavailable", IDC_DRIVEROPTIONS_NOSIGNALLEVEL, 8, 104, 88, 9
+	AUTOCHECKBOX "Ignore stream before first channel &setting", IDC_DRIVEROPTIONS_IGNOREINITIALSTREAM, 8, 116, 180, 9
+	AUTOCHECKBOX "Discard stream when switching channels(&P)", IDC_DRIVEROPTIONS_PURGESTREAMONCHANNELCHANGE, 8, 128, 168, 9
+	AUTOCHECKBOX "Reset error count when switching channels(&R)", IDC_DRIVEROPTIONS_RESETCHANNELCHANGEERRORCOUNT, 8, 140, 188, 9
+	AUTOCHECKBOX "Synchronize stream acquisition with playback(for file playback)(&Y)", IDC_DRIVEROPTIONS_PUMPSTREAMSYNCPLAYBACK, 8, 152, 188, 9
+	RTEXT "First channel setting wait time(&D):", IDC_DRIVEROPTIONS_FIRSTCHANNELSETDELAY_LABEL, 8, 170, 112, 8
+	EDITTEXT IDC_DRIVEROPTIONS_FIRSTCHANNELSETDELAY, 124, 168, 32, 12, WS_CLIPSIBLINGS | ES_AUTOHSCROLL | ES_NUMBER
+	CONTROL "", IDC_DRIVEROPTIONS_FIRSTCHANNELSETDELAY_SPIN, UPDOWN_CLASS, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_NOTHOUSANDS | UDS_SETBUDDYINT, 146, 168, 10, 12
+	LTEXT "ms (0～%u)", IDC_DRIVEROPTIONS_FIRSTCHANNELSETDELAY_UNIT, 158, 170, 48, 8
+	RTEXT "Minimum channel switching interval(&M):", IDC_DRIVEROPTIONS_MINCHANNELCHANGEINTERVAL_LABEL, 8, 186, 112, 8
+	EDITTEXT IDC_DRIVEROPTIONS_MINCHANNELCHANGEINTERVAL, 124, 184, 32, 12, WS_CLIPSIBLINGS | ES_AUTOHSCROLL | ES_NUMBER
+	CONTROL "", IDC_DRIVEROPTIONS_MINCHANNELCHANGEINTERVAL_SPIN, UPDOWN_CLASS, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_NOTHOUSANDS | UDS_SETBUDDYINT, 146, 184, 10, 12
+	LTEXT "ms (0～%u)", IDC_DRIVEROPTIONS_MINCHANNELCHANGEINTERVAL_UNIT, 158, 186, 48, 8
+END
+
+IDD_OPTIONS_VIDEO DIALOG 0, 0, 256, 288
+STYLE DS_CONTROL | WS_CHILD
+CAPTION "Video"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	RTEXT "MPEG-2 Decoder(&M):", -1, 8, 10, 80, 8
+	COMBOBOX IDC_OPTIONS_MPEG2DECODER, 92, 8, 156, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+	RTEXT "H.264/AVC &Decoder:", -1, 8, 26, 80, 8
+	COMBOBOX IDC_OPTIONS_H264DECODER, 92, 24, 156, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+	RTEXT "H.265/HEVC &decoder:", -1, 8, 42, 80, 8
+	COMBOBOX IDC_OPTIONS_H265DECODER, 92, 40, 156, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+	RTEXT "Video &renderer:", -1, 8, 58, 80, 8
+	COMBOBOX IDC_OPTIONS_RENDERER, 92, 56, 96, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+
+	AUTOCHECKBOX "R&estore pan && scan to defaults on program change", IDC_OPTIONS_RESETPANSCANEVENTCHANGE, 8, 76, 192, 9
+	AUTOCHECKBOX "Do not mask both ends when side-cutting(&O)", IDC_OPTIONS_NOMASKSIDECUT, 8, 88, 140, 9
+	AUTOCHECKBOX "Crop to &fit the display in full screen", IDC_OPTIONS_FULLSCREENCUTFRAME, 8, 100, 216, 9
+	AUTOCHECKBOX "Crop and display to match screen size when maximized(&A)", IDC_OPTIONS_MAXIMIZECUTFRAME, 8, 112, 208, 9
+	AUTOCHECKBOX "&Ignore display size in extended header", IDC_OPTIONS_IGNOREDISPLAYSIZE, 8, 124, 160, 9
+	AUTOCHECKBOX "&Clip when spanning multiple monitors (EVR)", IDC_OPTIONS_CLIPTODEVICE, 8, 136, 168, 9
+END
+
+IDD_OPTIONS_AUDIO DIALOG 0, 0, 256, 288
+STYLE DS_CONTROL | WS_CHILD
+CAPTION "Audio"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	RTEXT "Audio &device:", -1, 8, 10, 56, 8
+	COMBOBOX IDC_OPTIONS_AUDIODEVICE, 68, 8, 180, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+	RTEXT "Audio &filter:", -1, 8, 26, 56, 8
+	COMBOBOX IDC_OPTIONS_AUDIOFILTER, 68, 24, 180, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+	RTEXT "AAC decoder(&C):", -1, 8, 42, 56, 8
+	COMBOBOX IDC_OPTIONS_AACDECODER, 68, 40, 128, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+
+	RTEXT "&Passthrough settings:", -1, 16, 74, 72, 8
+	COMBOBOX IDC_OPTIONS_SPDIFMODE, 92, 72, 148, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+	LTEXT "Format to automatically switch to passthrough:", IDC_OPTIONS_SPDIF_CHANNELS_LABEL, 16, 88, 128, 8
+	AUTOCHECKBOX "Mono", IDC_OPTIONS_SPDIF_CHANNELS_MONO, 24, 100, 40, 9
+	AUTOCHECKBOX "Dual Mono", IDC_OPTIONS_SPDIF_CHANNELS_DUALMONO, 72, 100, 40, 9
+	AUTOCHECKBOX "Stereo", IDC_OPTIONS_SPDIF_CHANNELS_STEREO, 120, 100, 40, 9
+	AUTOCHECKBOX "5.1ch", IDC_OPTIONS_SPDIF_CHANNELS_SURROUND, 168, 100, 40, 9
+	GROUPBOX "S/PDIF Pass-through", -1, 8, 60, 240, 56, WS_CLIPSIBLINGS
+
+	AUTOCHECKBOX "Downmix and play 5.1ch audio(&X)", IDC_OPTIONS_DOWNMIXSURROUND, 16, 136, 148, 9
+	PUSHBUTTON "5.1ch &Settings...", IDC_OPTIONS_SURROUNDOPTIONS, 16, 148, 80, 14
+	GROUPBOX "Surround", -1, 8, 124, 240, 48, WS_CLIPSIBLINGS
+
+	AUTOCHECKBOX "Specify audio &language priority", IDC_OPTIONS_ENABLEAUDIOLANGUAGEPRIORITY, 12, 180, 120, 9
+	LISTBOX IDC_OPTIONS_AUDIOLANGUAGEPRIORITY, 16, 192, 80, 76, LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_HSCROLL | WS_TABSTOP
+	PUSHBUTTON "&Add", IDC_OPTIONS_AUDIOLANGUAGEPRIORITY_ADD, 100, 192, 48, 14
+	PUSHBUTTON "Delete", IDC_OPTIONS_AUDIOLANGUAGEPRIORITY_REMOVE, 100, 214, 48, 14
+	PUSHBUTTON "&Up", IDC_OPTIONS_AUDIOLANGUAGEPRIORITY_UP, 100, 236, 48, 14
+	PUSHBUTTON "Down", IDC_OPTIONS_AUDIOLANGUAGEPRIORITY_DOWN, 100, 254, 48, 14
+	COMBOBOX IDC_OPTIONS_AUDIOLANGUAGELIST, 152, 192, 88, 120, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+	GROUPBOX "", -1, 8, 180, 240, 96, WS_CLIPSIBLINGS
+END
+
+IDD_OPTIONS_PLAYBACK DIALOG 0, 0, 256, 288
+STYLE DS_CONTROL | WS_CHILD
+CAPTION "Playback"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	AUTOCHECKBOX "Restore &mute state on next startup", IDC_OPTIONS_RESTOREMUTE, 8, 8, 136, 9
+	AUTOCHECKBOX "Restore playback off state at n&ext startup", IDC_OPTIONS_RESTOREPLAYSTATUS, 8, 20, 156, 9
+	AUTOCHECKBOX "Restore One Seg mode state at next startup(&1)", IDC_OPTIONS_RESTORE1SEGMODE, 8, 32, 176, 9
+
+	AUTOCHECKBOX "Set timer resolution to minimum(&R)", IDC_OPTIONS_MINTIMERRESOLUTION, 8, 48, 132, 9
+	AUTOCHECKBOX "Adjust audio sample &stream time", IDC_OPTIONS_ADJUSTAUDIOSTREAMTIME, 8, 60, 152, 9
+	AUTOCHECKBOX "&Synchronize PTS of video and audio", IDC_OPTIONS_PTSSYNC, 8, 72, 120, 9
+	AUTOCHECKBOX "Do not use the audio renderer &clock", IDC_OPTIONS_USEDEMUXERCLOCK, 8, 84, 136, 9
+	LTEXT "*If audio lags or video stutters, adjust these settings or the buffer size.", -1, 164, 48, 84, 44
+
+	RTEXT "Maximum buffer si&ze:", IDC_OPTIONS_BUFFERSIZE_LABEL, 16, 114, 72, 8
+	EDITTEXT IDC_OPTIONS_BUFFERSIZE, 92, 112, 40, 12, WS_CLIPSIBLINGS | ES_NUMBER | ES_AUTOHSCROLL
+	CONTROL "", IDC_OPTIONS_BUFFERSIZE_UD, UPDOWN_CLASS, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_NOTHOUSANDS | UDS_SETBUDDYINT, 122, 112, 10, 12
+	LTEXT "Packet", IDC_OPTIONS_BUFFERSIZE_UNIT, 134, 114, 32, 8
+	AUTOCHECKBOX "Start playback once data is buffered(&B)", IDC_OPTIONS_ENABLEBUFFERING, 16, 130, 144, 9
+	RTEXT "&Ratio:", IDC_OPTIONS_BUFFERPOOLPERCENTAGE_LABEL, 164, 130, 32, 8
+	EDITTEXT IDC_OPTIONS_BUFFERPOOLPERCENTAGE, 200, 128, 32, 12, WS_CLIPSIBLINGS | ES_NUMBER | ES_AUTOHSCROLL
+	CONTROL "", IDC_OPTIONS_BUFFERPOOLPERCENTAGE_UD, UPDOWN_CLASS, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_NOTHOUSANDS | UDS_SETBUDDYINT, 222, 130, 10, 12
+	LTEXT "%", IDC_OPTIONS_BUFFERPOOLPERCENTAGE_UNIT, 234, 130, 8, 8
+	GROUPBOX "Buffering", -1, 8, 100, 240, 48, WS_CLIPSIBLINGS
+
+	AUTOCHECKBOX "&Adjust frame rate", IDC_OPTIONS_ADJUSTFRAMERATE, 16, 168, 128, 9
+	GROUPBOX "One Seg", -1, 8, 156, 240, 32, WS_CLIPSIBLINGS
+
+	LTEXT "Stream thread priority(&O):", -1, 8, 198, 104, 8
+	COMBOBOX IDC_OPTIONS_STREAMTHREADPRIORITY, 116, 196, 80, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+END
+
+IDD_OPTIONS_RECORD DIALOG 0, 0, 256, 288
+STYLE DS_CONTROL | WS_CHILD
+CAPTION "Recording"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	RTEXT "Save &folder:", -1, 8, 10, 60, 8
+	EDITTEXT IDC_RECORDOPTIONS_SAVEFOLDER, 72, 8, 160, 12, ES_AUTOHSCROLL
+	PUSHBUTTON "...", IDC_RECORDOPTIONS_SAVEFOLDER_BROWSE, 236, 8, 12, 12
+	RTEXT "File &name:", -1, 8, 26, 60, 8
+	EDITTEXT IDC_RECORDOPTIONS_FILENAME, 72, 24, 160, 12, ES_AUTOHSCROLL | ES_NOHIDESEL
+	PUSHBUTTON "▼", IDC_RECORDOPTIONS_FILENAMEFORMAT, 236, 24, 12, 12
+	RTEXT "Preview:", -1, 8, 40, 60, 8
+	EDITTEXT IDC_RECORDOPTIONS_FILENAMEPREVIEW, 72, 40, 176, 8, ES_READONLY | ES_AUTOHSCROLL | NOT WS_BORDER
+	AUTOCHECKBOX "&Confirm when changing channel during recording", IDC_RECORDOPTIONS_CONFIRMCHANNELCHANGE, 8, 52, 148, 9
+	AUTOCHECKBOX "Confirm when &exiting during recording", IDC_RECORDOPTIONS_CONFIRMEXIT, 8, 64, 112, 9
+	AUTOCHECKBOX "Confirm when s&topping recording", IDC_RECORDOPTIONS_CONFIRMSTOP, 8, 76, 96, 9
+	AUTOCHECKBOX "Confirm only when stopping recording from the status bar(&R)", IDC_RECORDOPTIONS_CONFIRMSTATUSBARSTOP, 16, 88, 184, 9
+	AUTOCHECKBOX "&Warn when free disk space is low", IDC_RECORDOPTIONS_ALERTLOWFREESPACE, 8, 100, 180, 9
+	RTEXT "Free space is", IDC_RECORDOPTIONS_LOWFREESPACETHRESHOLD_LABEL, 16, 114, 40, 8
+	EDITTEXT IDC_RECORDOPTIONS_LOWFREESPACETHRESHOLD, 60, 112, 40, 12, WS_CLIPSIBLINGS | ES_NUMBER | ES_AUTOHSCROLL
+	CONTROL "", IDC_RECORDOPTIONS_LOWFREESPACETHRESHOLD_SPIN, UPDOWN_CLASS, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_NOTHOUSANDS | UDS_SETBUDDYINT, 90, 112, 10, 12
+	LTEXT "When it falls below this MiB value", IDC_RECORDOPTIONS_LOWFREESPACETHRESHOLD_UNIT, 104, 114, 72, 8
+	LTEXT "Status bar recording start action(&S):", -1, 8, 130, 128, 8
+	COMBOBOX IDC_RECORDOPTIONS_STATUSBARCOMMAND, 140, 128, 92, 80, WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWNLIST
+
+	AUTOCHECKBOX "Save current ser&vice only", IDC_RECORDOPTIONS_CURSERVICEONLY, 8, 144, 120, 9
+	AUTOCHECKBOX "&Save caption data", IDC_RECORDOPTIONS_SAVESUBTITLE, 8, 156, 96, 9
+	AUTOCHECKBOX "Save data broadcasting(&A)", IDC_RECORDOPTIONS_SAVEDATACARROUSEL, 8, 168, 96, 9
+	LTEXT "Save &plugin:", -1, 8, 182, 64, 8
+	COMBOBOX IDC_RECORDOPTIONS_WRITEPLUGIN, 76, 180, 136, 80, WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWNLIST
+	PUSHBUTTON "Settings...", IDC_RECORDOPTIONS_WRITEPLUGINSETTING, 216, 179, 32, 14, WS_DISABLED
+
+	RTEXT "Time-shift recording memory si&ze:", -1, 8, 202, 108, 8
+	EDITTEXT IDC_RECORDOPTIONS_TIMESHIFTBUFFERSIZE, 120, 200, 32, 12, WS_CLIPSIBLINGS | ES_NUMBER | ES_AUTOHSCROLL
+	CONTROL "", IDC_RECORDOPTIONS_TIMESHIFTBUFFERSIZE_SPIN, UPDOWN_CLASS, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_NOTHOUSANDS | UDS_SETBUDDYINT, 142, 200, 10, 12
+	LTEXT "MiB (1～1024)", -1, 154, 202, 52, 8
+	RTEXT "File &write unit:", -1, 8, 218, 108, 8
+	EDITTEXT IDC_RECORDOPTIONS_BUFFERSIZE, 120, 216, 32, 12, WS_CLIPSIBLINGS | ES_NUMBER | ES_AUTOHSCROLL
+	CONTROL "", IDC_RECORDOPTIONS_BUFFERSIZE_UD, UPDOWN_CLASS, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_NOTHOUSANDS | UDS_SETBUDDYINT, 142, 216, 10, 12
+	LTEXT "KiB (1～32768)", -1, 154, 218, 56, 8
+	RTEXT "Pending write si&ze limit:", -1, 8, 234, 108, 8
+	EDITTEXT IDC_RECORDOPTIONS_MAXPENDINGSIZE, 120, 232, 32, 12, WS_CLIPSIBLINGS | ES_NUMBER | ES_AUTOHSCROLL
+	CONTROL "", IDC_RECORDOPTIONS_MAXPENDINGSIZE_SPIN, UPDOWN_CLASS, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_NOTHOUSANDS | UDS_SETBUDDYINT, 142, 232, 10, 12
+	LTEXT "MiB (32～1024)", -1, 154, 234, 56, 8
+END
+
+IDD_OPTIONS_CAPTURE DIALOG 0, 0, 256, 288
+STYLE DS_CONTROL | WS_CHILD
+CAPTION "Capture"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	RTEXT "Save &folder:", -1, 8, 10, 64, 8
+	EDITTEXT IDC_CAPTUREOPTIONS_SAVEFOLDER, 76, 8, 156, 12, ES_AUTOHSCROLL
+	PUSHBUTTON "...", IDC_CAPTUREOPTIONS_SAVEFOLDER_BROWSE, 236, 8, 12, 12
+	RTEXT "File &name:", -1, 8, 26, 64, 8
+	EDITTEXT IDC_CAPTUREOPTIONS_FILENAME, 76, 24, 156, 12, ES_AUTOHSCROLL | ES_NOHIDESEL
+	PUSHBUTTON "▼", IDC_CAPTUREOPTIONS_FILENAME_PARAMETERS, 236, 24, 12, 12
+	RTEXT "Preview:", -1, 8, 40, 64, 8
+	EDITTEXT IDC_CAPTUREOPTIONS_FILENAME_PREVIEW, 76, 40, 156, 8, ES_AUTOHSCROLL | ES_READONLY | NOT WS_BORDER
+	RTEXT "&Size:", -1, 8, 54, 64, 8
+	COMBOBOX IDC_CAPTUREOPTIONS_SIZE, 76, 52, 96, 128, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+	RTEXT "Interpolation method(&P):", -1, 8, 70, 64, 8
+	COMBOBOX IDC_CAPTUREOPTIONS_RESIZEINTERPOLATION, 76, 68, 96, 128, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+	RTEXT "Save &format:", -1, 8, 86, 64, 8
+	COMBOBOX IDC_CAPTUREOPTIONS_FORMAT, 76, 84, 64, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+	RTEXT "JPEG &quality:", -1, 8, 102, 64, 8
+	CONTROL "", IDC_CAPTUREOPTIONS_JPEGQUALITY_TB, TRACKBAR_CLASS, WS_CHILD | WS_VISIBLE | WS_TABSTOP | TBS_AUTOTICKS, 76, 100, 112, 12
+	EDITTEXT IDC_CAPTUREOPTIONS_JPEGQUALITY_EDIT, 192, 100, 32, 12, WS_CLIPSIBLINGS | ES_AUTOHSCROLL | ES_NUMBER
+	CONTROL "", IDC_CAPTUREOPTIONS_JPEGQUALITY_UD, UPDOWN_CLASS, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_NOTHOUSANDS | UDS_SETBUDDYINT, 214, 100, 10, 12
+	RTEXT "PNG compression &level:", -1, 8, 118, 64, 8
+	CONTROL "", IDC_CAPTUREOPTIONS_PNGLEVEL_TB, TRACKBAR_CLASS, WS_CHILD | WS_VISIBLE | WS_TABSTOP | TBS_AUTOTICKS, 76, 116, 112, 12
+	EDITTEXT IDC_CAPTUREOPTIONS_PNGLEVEL_EDIT, 192, 116, 32, 12, WS_CLIPSIBLINGS | ES_AUTOHSCROLL | ES_NUMBER
+	CONTROL "", IDC_CAPTUREOPTIONS_PNGLEVEL_UD, UPDOWN_CLASS, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_NOTHOUSANDS | UDS_SETBUDDYINT, 214, 116, 10, 12
+	AUTOCHECKBOX "Save to file with capture &icon", IDC_CAPTUREOPTIONS_ICONSAVEFILE, 8, 132, 144, 9
+	AUTOCHECKBOX "Set &comment", IDC_CAPTUREOPTIONS_SETCOMMENT, 8, 144, 84, 9
+	EDITTEXT IDC_CAPTUREOPTIONS_COMMENT, 16, 156, 216, 64, ES_MULTILINE | ES_AUTOHSCROLL | ES_AUTOVSCROLL | ES_NOHIDESEL | WS_HSCROLL | WS_VSCROLL
+	PUSHBUTTON "▼", IDC_CAPTUREOPTIONS_COMMENT_PARAMETERS, 236, 156, 12, 12
+END
+
+IDD_OPTIONS_CHANNELSCAN DIALOG 0, 0, 256, 288
+STYLE DS_CONTROL | WS_CHILD
+CAPTION "Channel scan"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	LTEXT "Target &tuning space:", -1, 8, 10, 84, 8
+	COMBOBOX IDC_CHANNELSCAN_SPACE, 96, 8, 152, 64, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+	LTEXT "Channel list(&C):", IDC_CHANNELSCAN_CHANNELLIST_LABEL, 8, 24, 64, 8
+	CONTROL "", IDC_CHANNELSCAN_CHANNELLIST, WC_LISTVIEW, WS_CHILD | WS_VISIBLE | WS_BORDER | WS_HSCROLL | WS_VSCROLL | WS_TABSTOP | LVS_REPORT | LVS_SINGLESEL | LVS_EDITLABELS, 8, 36, 240, 200
+	AUTOCHECKBOX "Search for services(&V)", IDC_CHANNELSCAN_SCANSERVICE, 8, 240, 88, 9
+	AUTOCHECKBOX "Ignore signal &level", IDC_CHANNELSCAN_IGNORESIGNALLEVEL, 8, 252, 96, 9
+	PUSHBUTTON "Advanced scan settings(&E)", IDC_CHANNELSCAN_SETTINGS, 8, 264, 88, 14
+	PUSHBUTTON "&Load preset", IDC_CHANNELSCAN_LOADPRESET, 168, 240, 80, 14
+	PUSHBUTTON "Start scan(&S)", IDC_CHANNELSCAN_START, 168, 264, 80, 16
+END
+
+IDD_CHANNELSCAN DIALOG 44, 44, 192, 94
+STYLE DS_MODALFRAME | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+CAPTION "Scanning channels..."
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	DEFPUSHBUTTON "Done", IDOK, 68, 72, 56, 14
+	PUSHBUTTON "&Cancel", IDCANCEL, 128, 72, 56, 14
+	LTEXT "", IDC_CHANNELSCAN_INFO, 8, 8, 176, 8
+	CONTROL "", IDC_CHANNELSCAN_PROGRESS, PROGRESS_CLASS, WS_CHILD | WS_VISIBLE, 8, 20, 176, 8
+	CTEXT "", IDC_CHANNELSCAN_CHANNEL, 8, 32, 88, 8, SS_ENDELLIPSIS | SS_NOPREFIX
+	RTEXT "", IDC_CHANNELSCAN_LEVEL, 104, 32, 80, 8
+	LTEXT "", IDC_CHANNELSCAN_GRAPH, 8, 44, 176, 20, SS_OWNERDRAW
+END
+
+IDD_CHANNELPROPERTIES DIALOG 0, 0, 204, 128
+STYLE DS_MODALFRAME | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+CAPTION "Channel properties"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	RTEXT "&Name:", -1, 8, 10, 56, 8
+	EDITTEXT IDC_CHANNELPROP_NAME, 68, 8, 128, 12, ES_AUTOHSCROLL
+	RTEXT "Remote control &number:", -1, 8, 26, 56, 8
+	COMBOBOX IDC_CHANNELPROP_CONTROLKEY, 68, 24, 40, 80, CBS_DROPDOWN | CBS_AUTOHSCROLL | WS_TABSTOP
+	RTEXT "Network ID:", -1, 8, 40, 56, 8
+	EDITTEXT IDC_CHANNELPROP_NETWORKID, 68, 40, 128, 8, ES_AUTOHSCROLL | ES_READONLY | NOT WS_BORDER
+	RTEXT "TSID:", -1, 8, 52, 56, 8
+	EDITTEXT IDC_CHANNELPROP_TSID, 68, 52, 128, 8, ES_AUTOHSCROLL | ES_READONLY | NOT WS_BORDER
+	RTEXT "Service ID:", -1, 8, 64, 56, 8
+	EDITTEXT IDC_CHANNELPROP_SERVICEID, 68, 64, 128, 8, ES_AUTOHSCROLL | ES_READONLY | NOT WS_BORDER
+	RTEXT "Tuning space:", -1, 8, 76, 56, 8
+	EDITTEXT IDC_CHANNELPROP_TUNINGSPACE, 68, 76, 128, 8, ES_AUTOHSCROLL | ES_READONLY | NOT WS_BORDER
+	RTEXT "Channel:", -1, 8, 88, 56, 8
+	EDITTEXT IDC_CHANNELPROP_CHANNELINDEX, 68, 88, 128, 8, ES_AUTOHSCROLL | ES_READONLY | NOT WS_BORDER
+	DEFPUSHBUTTON "OK", IDOK, 80, 104, 56, 14
+	PUSHBUTTON "&Cancel", IDCANCEL, 140, 104, 56, 14
+END
+
+IDD_CHANNELSCANSETTINGS DIALOG 32, 32, 256, 118
+STYLE DS_MODALFRAME | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+CAPTION "Advanced channel scan settings"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	DEFPUSHBUTTON "OK", IDOK, 132, 96, 56, 14
+	PUSHBUTTON "&Cancel", IDCANCEL, 192, 96, 56, 14
+	RTEXT "Signal level to detect(&S):", -1, 8, 10, 120, 8
+	EDITTEXT IDC_CHANNELSCANSETTINGS_SIGNALLEVELTHRESHOLD, 132, 8, 32, 12, ES_AUTOHSCROLL
+	RTEXT "Wait time after channel switching(&W):", -1, 8, 26, 120, 8
+	COMBOBOX IDC_CHANNELSCANSETTINGS_SCANWAIT, 132, 24, 36, 128, WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWNLIST
+	RTEXT "Maximum channel detection wait time(&R):", -1, 8, 42, 120, 8
+	COMBOBOX IDC_CHANNELSCANSETTINGS_RETRYCOUNT, 132, 40, 36, 128, WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWNLIST
+	LTEXT "(Increase this value if not detected)", -1, 170, 36, 78, 16
+	AUTOCHECKBOX "Detect &data broadcasting service", IDC_CHANNELSCANSETTINGS_DETECTDATASERVICE, 8, 56, 120, 9
+	AUTOCHECKBOX "Detect &One Seg service", IDC_CHANNELSCANSETTINGS_DETECT1SEGSERVICE, 8, 68, 112, 9
+	AUTOCHECKBOX "Detect &audio services", IDC_CHANNELSCANSETTINGS_DETECTAUDIOSERVICE, 8, 80, 104, 9
+	PUSHBUTTON "&Help", IDC_CHANNELSCANSETTINGS_HELP, 8, 96, 56, 14
+END
+
+IDD_OPTIONS_EPG DIALOG 0, 0, 256, 288
+STYLE DS_CONTROL | WS_CHILD
+CAPTION "EPG/Program Information"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	AUTOCHECKBOX "&Save EPG information to a file", IDC_EPGOPTIONS_SAVEEPGFILE, 16, 20, 120, 9
+	RTEXT "File name:", IDC_EPGOPTIONS_EPGFILENAME_LABEL, 24, 34, 36, 8
+	EDITTEXT IDC_EPGOPTIONS_EPGFILENAME, 64, 32, 160, 12, ES_AUTOHSCROLL
+	PUSHBUTTON "...", IDC_EPGOPTIONS_EPGFILENAME_BROWSE, 228, 32, 12, 12
+	AUTOCHECKBOX "&Acquire EPG information when on standby", IDC_EPGOPTIONS_UPDATEWHENSTANDBY, 16, 48, 120, 9
+	LTEXT "&Get program details when getting the program guide:", -1, 16, 60, 144, 9
+	AUTOCHECKBOX "BS", IDC_EPGOPTIONS_UPDATEBSEXTENDED, 168, 60, 24, 9
+	AUTOCHECKBOX "CS", IDC_EPGOPTIONS_UPDATECSEXTENDED, 196, 60, 24, 9
+	AUTOCHECKBOX "Use EpgDataCap_Bon EPG data(&D)", IDC_EPGOPTIONS_USEEPGDATA, 16, 72, 152, 9
+	RTEXT "EPG data folder:", IDC_EPGOPTIONS_EPGDATAFOLDER_LABEL, 24, 86, 72, 8
+	EDITTEXT IDC_EPGOPTIONS_EPGDATAFOLDER, 100, 84, 124, 12, ES_AUTOHSCROLL
+	PUSHBUTTON "...", IDC_EPGOPTIONS_EPGDATAFOLDER_BROWSE, 228, 84, 12, 12
+	GROUPBOX "EPG", IDC_EPGOPTIONS_GROUP, 8, 8, 240, 96, WS_CLIPSIBLINGS
+
+	AUTOCHECKBOX "Save &logo data to file", IDC_LOGOOPTIONS_SAVEDATA, 16, 120, 120, 9
+	RTEXT "File name:", IDC_LOGOOPTIONS_DATAFILENAME_LABEL, 24, 134, 36, 8
+	EDITTEXT IDC_LOGOOPTIONS_DATAFILENAME, 64, 132, 160, 12, ES_AUTOHSCROLL
+	PUSHBUTTON "...", IDC_LOGOOPTIONS_DATAFILENAME_BROWSE, 228, 132, 12, 12
+	AUTOCHECKBOX "Save logo as BMP(&M)", IDC_LOGOOPTIONS_SAVEBMPLOGO, 16, 148, 112, 9
+	AUTOCHECKBOX "Save logo in &raw data format", IDC_LOGOOPTIONS_SAVERAWLOGO, 16, 160, 120, 9
+	RTEXT "Logo &folder:", -1, 16, 174, 60, 8
+	EDITTEXT IDC_LOGOOPTIONS_LOGOFOLDER, 80, 172, 144, 12, ES_AUTOHSCROLL
+	PUSHBUTTON "...", IDC_LOGOOPTIONS_LOGOFOLDER_BROWSE, 228, 172, 12, 12
+	AUTOCHECKBOX "Force &update", IDC_LOGOOPTIONS_FORCEUPDATE, 16, 188, 88, 9
+	GROUPBOX "Broadcast station logo", IDC_LOGOOPTIONS_GROUP, 8, 108, 240, 96, WS_CLIPSIBLINGS
+
+	LTEXT "Font(&N):", -1, 16, 222, 40, 8
+	LTEXT "", IDC_EVENTINFOOPTIONS_FONT_INFO, 60, 221, 162, 10, SS_SUNKEN
+	PUSHBUTTON "...", IDC_EVENTINFOOPTIONS_FONT_CHOOSE, 228, 220, 12, 12
+	GROUPBOX "Program information", IDC_EVENTINFOOPTIONS_GROUP, 8, 208, 240, 32, WS_CLIPSIBLINGS
+END
+
+IDD_OPTIONS_PROGRAMGUIDE DIALOG 0, 0, 256, 288
+STYLE DS_CONTROL | WS_CHILD
+CAPTION "EPG Program Guide"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	AUTOCHECKBOX "Show program guide &on screen", IDC_PROGRAMGUIDEOPTIONS_ONSCREEN, 8, 8, 112, 9
+	AUTOCHECKBOX "&Scroll to current channel", IDC_PROGRAMGUIDEOPTIONS_SCROLLTOCURCHANNEL, 8, 20, 144, 9
+	LTEXT "Start time of &day:", -1, 8, 34, 64, 8
+	COMBOBOX IDC_PROGRAMGUIDEOPTIONS_BEGINHOUR, 76, 32, 36, 120, WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWNLIST
+	LTEXT "Display &range per screen:", -1, 122, 34, 68, 8
+	EDITTEXT IDC_PROGRAMGUIDEOPTIONS_VIEWHOURS, 194, 32, 24, 12, WS_CLIPSIBLINGS | ES_NUMBER | ES_AUTOHSCROLL
+	CONTROL "", IDC_PROGRAMGUIDEOPTIONS_VIEWHOURS_UD, UPDOWN_CLASS, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_NOTHOUSANDS | UDS_SETBUDDYINT, 208, 32, 10, 12
+	LTEXT "Time", -1, 220, 34, 16, 8
+	LTEXT "Channel width(&W):", -1, 8, 50, 72, 8
+	EDITTEXT IDC_PROGRAMGUIDEOPTIONS_CHANNELWIDTH, 84, 48, 32, 12, WS_CLIPSIBLINGS | ES_NUMBER | ES_AUTOHSCROLL
+	CONTROL "", IDC_PROGRAMGUIDEOPTIONS_CHANNELWIDTH_UD, UPDOWN_CLASS, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_NOTHOUSANDS | UDS_SETBUDDYINT, 106, 48, 10, 12
+	LTEXT "px (100～500)", -1, 118, 50, 56, 8
+	LTEXT "Lines per hour(&L):", -1, 8, 66, 72, 8
+	EDITTEXT IDC_PROGRAMGUIDEOPTIONS_LINESPERHOUR, 84, 64, 32, 12, WS_CLIPSIBLINGS | ES_NUMBER | ES_AUTOHSCROLL
+	CONTROL "", IDC_PROGRAMGUIDEOPTIONS_LINESPERHOUR_UD, UPDOWN_CLASS, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_NOTHOUSANDS | UDS_SETBUDDYINT, 106, 64, 10, 12
+	LTEXT "lines (8-60)", -1, 118, 66, 36, 8
+	LTEXT "&Font:", -1, 8, 82, 40, 8
+	LTEXT "", IDC_PROGRAMGUIDEOPTIONS_FONTINFO, 52, 81, 180, 10, SS_SUNKEN
+	PUSHBUTTON "...", IDC_PROGRAMGUIDEOPTIONS_CHOOSEFONT, 236, 80, 12, 12
+	AUTOCHECKBOX "Use DirectWrite(&I)", IDC_PROGRAMGUIDEOPTIONS_USEDIRECTWRITE, 8, 98, 112, 9
+	PUSHBUTTON "DirectWrite Se&ttings...", IDC_PROGRAMGUIDEOPTIONS_DIRECTWRITEOPTIONS, 128, 95, 96, 14
+	AUTOCHECKBOX "Use ARIB external character symbols(&B) (*A compatible font is required)", IDC_PROGRAMGUIDEOPTIONS_USEARIBSYMBOL, 8, 112, 192, 9
+	LTEXT "Icon:", -1, 8, 124, 32, 8
+	AUTOCHECKBOX "HD", IDC_PROGRAMGUIDEOPTIONS_ICON_HD, 40, 124, 28, 9, BS_BITMAP
+	AUTOCHECKBOX "SD", IDC_PROGRAMGUIDEOPTIONS_ICON_SD, 68, 124, 28, 9, BS_BITMAP
+	AUTOCHECKBOX "5.1ch", IDC_PROGRAMGUIDEOPTIONS_ICON_5_1CH, 96, 124, 28, 9, BS_BITMAP
+	AUTOCHECKBOX "Bilingual", IDC_PROGRAMGUIDEOPTIONS_ICON_MULTILINGUAL, 124, 124, 28, 9, BS_BITMAP
+	AUTOCHECKBOX "Sub audio", IDC_PROGRAMGUIDEOPTIONS_ICON_SUB, 152, 124, 28, 9, BS_BITMAP
+	AUTOCHECKBOX "Free", IDC_PROGRAMGUIDEOPTIONS_ICON_FREE, 180, 124, 28, 9, BS_BITMAP
+	AUTOCHECKBOX "Pay", IDC_PROGRAMGUIDEOPTIONS_ICON_PAY, 208, 124, 28, 9, BS_BITMAP
+	LTEXT "Wheel &scroll lines:", -1, 8, 138, 100, 8
+	EDITTEXT IDC_PROGRAMGUIDEOPTIONS_WHEELSCROLLLINES, 112, 136, 32, 12, WS_CLIPSIBLINGS | ES_AUTOHSCROLL
+	CONTROL "", IDC_PROGRAMGUIDEOPTIONS_WHEELSCROLLLINES_UD, UPDOWN_CLASS, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_NOTHOUSANDS | UDS_SETBUDDYINT, 134, 136, 10, 12
+	LTEXT "lines (0 to follow the system setting)", -1, 146, 138, 110, 8
+	LTEXT "Program &left double-click action:", -1, 8, 154, 100, 8
+	COMBOBOX IDC_PROGRAMGUIDEOPTIONS_PROGRAMLDOUBLECLICK, 112, 152, 136, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+
+	CONTROL "", IDC_PROGRAMGUIDETOOL_LIST, WC_LISTVIEW, WS_CHILD | WS_VISIBLE | WS_BORDER | WS_HSCROLL | WS_VSCROLL | WS_TABSTOP | LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_NOSORTHEADER, 16, 184, 224, 70
+	PUSHBUTTON "&Add...", IDC_PROGRAMGUIDETOOL_ADD, 16, 258, 36, 14
+	PUSHBUTTON "&Edit...", IDC_PROGRAMGUIDETOOL_EDIT, 56, 258, 36, 14, WS_DISABLED
+	PUSHBUTTON "↑(&U)", IDC_PROGRAMGUIDETOOL_UP, 96, 258, 28, 14, WS_DISABLED
+	PUSHBUTTON "↓(&N)", IDC_PROGRAMGUIDETOOL_DOWN, 128, 258, 28, 14, WS_DISABLED
+	PUSHBUTTON "&Delete", IDC_PROGRAMGUIDETOOL_REMOVE, 160, 258, 32, 14, WS_DISABLED
+	PUSHBUTTON "&Delete all", IDC_PROGRAMGUIDETOOL_REMOVEALL, 196, 258, 44, 14, WS_DISABLED
+	GROUPBOX "External Program", IDC_PROGRAMGUIDETOOL_GROUP, 8, 172, 240, 108, WS_CLIPSIBLINGS
+END
+
+IDD_PROGRAMGUIDETOOL DIALOG 0, 0, 240, 84
+STYLE DS_MODALFRAME | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+CAPTION "External Program"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	RTEXT "&Name:", -1, 8, 10, 40, 8
+	EDITTEXT IDC_PROGRAMGUIDETOOL_NAME, 52, 8, 96, 12, ES_AUTOHSCROLL
+	RTEXT "&Command:", -1, 8, 26, 40, 8
+	EDITTEXT IDC_PROGRAMGUIDETOOL_COMMAND, 52, 24, 164, 12, ES_AUTOHSCROLL | ES_NOHIDESEL
+	PUSHBUTTON "...", IDC_PROGRAMGUIDETOOL_BROWSE, 220, 24, 12, 12
+	PUSHBUTTON "Insert &parameter", IDC_PROGRAMGUIDETOOL_PARAMETER, 52, 40, 72, 14
+	PUSHBUTTON "&Help", IDC_PROGRAMGUIDETOOL_HELP, 8, 62, 48, 14
+	DEFPUSHBUTTON "OK", IDOK, 132, 62, 48, 14, WS_DISABLED
+	PUSHBUTTON "&Cancel", IDCANCEL, 184, 62, 48, 14
+END
+
+IDD_OPTIONS_PLUGIN DIALOG 0, 0, 256, 288
+STYLE DS_CONTROL | WS_CHILD
+CAPTION "Plugin"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	LTEXT "Plug-in &list:", -1, 8, 8, 72, 8
+	CONTROL "", IDC_PLUGIN_LIST, WC_LISTVIEW, WS_CHILD | WS_VISIBLE | WS_BORDER | WS_HSCROLL | WS_VSCROLL | WS_TABSTOP | LVS_REPORT | LVS_SINGLESEL | LVS_NOSORTHEADER | LVS_SHOWSELALWAYS, 8, 20, 240, 242
+	PUSHBUTTON "&Settings...", IDC_PLUGIN_SETTINGS, 8, 266, 56, 14, WS_DISABLED
+	//PUSHBUTTON "アンロード(&U)", IDC_PLUGIN_UNLOAD, 68, 266, 56, 14
+END
+
+IDD_OPTIONS_TSPROCESSOR DIALOG 0, 0, 256, 288
+STYLE DS_CONTROL | WS_CHILD
+CAPTION "TS Processor"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	RTEXT "TS processor(&T):", -1, 8, 10, 64, 8
+	COMBOBOX IDC_TSPROCESSOR_TSPROCESSORLIST, 76, 8, 104, 80, WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWNLIST
+	PUSHBUTTON "&Properties...", IDC_TSPROCESSOR_PROPERTIES, 184, 7, 64, 14
+	AUTOCHECKBOX "&Enable processing", IDC_TSPROCESSOR_ENABLEPROCESSING, 8, 24, 88, 9
+	RTEXT "Default &module:", IDC_TSPROCESSOR_DEFAULTMODULE_LABEL, 8, 38, 80, 8
+	COMBOBOX IDC_TSPROCESSOR_DEFAULTMODULE, 92, 36, 156, 80, WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWN | CBS_AUTOHSCROLL
+	RTEXT "Default &device:", IDC_TSPROCESSOR_DEFAULTDEVICE_LABEL, 8, 54, 80, 8
+	COMBOBOX IDC_TSPROCESSOR_DEFAULTDEVICE, 92, 52, 156, 80, WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWN | CBS_AUTOHSCROLL
+	RTEXT "Default &filter:", IDC_TSPROCESSOR_DEFAULTFILTER_LABEL, 8, 70, 80, 8
+	COMBOBOX IDC_TSPROCESSOR_DEFAULTFILTER, 92, 68, 156, 80, WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWN | CBS_AUTOHSCROLL
+	LTEXT "Tuner map(&N):", IDC_TSPROCESSOR_TUNERMAP_LABEL, 8, 88, 80, 8
+	CONTROL "", IDC_TSPROCESSOR_TUNERMAP, WC_LISTVIEW, WS_CHILD | WS_VISIBLE | WS_BORDER | WS_HSCROLL | WS_VSCROLL | WS_TABSTOP | LVS_REPORT | LVS_SINGLESEL | LVS_NOSORTHEADER | LVS_SHOWSELALWAYS, 8, 100, 196, 180
+	PUSHBUTTON "&Add...", IDC_TSPROCESSOR_TUNERMAP_ADD, 208, 100, 40, 14
+	PUSHBUTTON "Ed&it...", IDC_TSPROCESSOR_TUNERMAP_EDIT, 208, 118, 40, 14
+	PUSHBUTTON "Delete", IDC_TSPROCESSOR_TUNERMAP_REMOVE, 208, 140, 40, 14
+	PUSHBUTTON "&Up", IDC_TSPROCESSOR_TUNERMAP_UP, 208, 162, 40, 14
+	PUSHBUTTON "Down", IDC_TSPROCESSOR_TUNERMAP_DOWN, 208, 180, 40, 14
+END
+
+IDD_TSPROCESSOR_TUNERMAP DIALOG 0, 0, 240, 170
+STYLE DS_MODALFRAME | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+CAPTION "Tuner map"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	DEFPUSHBUTTON "OK", IDOK, 132, 148, 48, 14
+	PUSHBUTTON "&Cancel", IDCANCEL, 184, 148, 48, 14
+	RTEXT "Tuner(&T):", -1, 8, 10, 56, 8
+	COMBOBOX IDC_TSPROCESSORTUNERMAP_TUNER, 68, 8, 164, 80, WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWN | CBS_AUTOHSCROLL
+	RTEXT "&Network ID:", -1, 8, 26, 56, 8
+	EDITTEXT IDC_TSPROCESSORTUNERMAP_NETWORKID, 68, 24, 32, 12, ES_AUTOHSCROLL
+	RTEXT "TSID(&S):", -1, 8, 42, 56, 8
+	EDITTEXT IDC_TSPROCESSORTUNERMAP_TSID, 68, 40, 32, 12, ES_AUTOHSCROLL
+	RTEXT "Service ID(&V):", -1, 8, 58, 56, 8
+	EDITTEXT IDC_TSPROCESSORTUNERMAP_SERVICEID, 68, 56, 32, 12, ES_AUTOHSCROLL
+	AUTORADIOBUTTON "&Enable processing", IDC_TSPROCESSORTUNERMAP_ENABLEPROCESSING, 8, 72, 96, 9, WS_GROUP
+	AUTORADIOBUTTON "&Disable processing", IDC_TSPROCESSORTUNERMAP_DISABLEPROCESSING, 8, 132, 96, 9
+	RTEXT "&Module:", IDC_TSPROCESSORTUNERMAP_MODULE_LABEL, 8, 86, 56, 8
+	COMBOBOX IDC_TSPROCESSORTUNERMAP_MODULE, 68, 84, 164, 80, WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWN | CBS_AUTOHSCROLL
+	RTEXT "Device(&D):", IDC_TSPROCESSORTUNERMAP_DEVICE_LABEL, 8, 102, 56, 8
+	COMBOBOX IDC_TSPROCESSORTUNERMAP_DEVICE, 68, 100, 164, 80, WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWN | CBS_AUTOHSCROLL
+	RTEXT "&Filter:", IDC_TSPROCESSORTUNERMAP_FILTER_LABEL, 8, 118, 56, 8
+	COMBOBOX IDC_TSPROCESSORTUNERMAP_FILTER, 68, 116, 164, 80, WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWN | CBS_AUTOHSCROLL
+	PUSHBUTTON "Help(H)", IDC_TSPROCESSORTUNERMAP_HELP, 8, 148, 48, 14
+END
+
+IDD_PROPERTYPAGEFRAME DIALOG 0, 0, 168, 98
+STYLE DS_MODALFRAME | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+CAPTION "Properties"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	DEFPUSHBUTTON "OK", IDOK, 60, 76, 48, 14
+	PUSHBUTTON "&Cancel", IDCANCEL, 112, 76, 48, 14
+	CONTROL "", IDC_PROPERTYPAGEFRAME_TAB, WC_TABCONTROL, WS_CHILD | WS_VISIBLE, 4, 4, 160, 64
+END
+
+IDD_OPTIONS_LOG DIALOG 0, 0, 256, 288
+STYLE DS_CONTROL | WS_CHILD
+CAPTION "Log"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	CONTROL "", IDC_LOG_LIST, WC_LISTVIEW, WS_CHILD | WS_VISIBLE | WS_BORDER | WS_HSCROLL | WS_VSCROLL | WS_TABSTOP | LVS_REPORT | LVS_SINGLESEL | LVS_NOSORTHEADER, 8, 8, 240, 242
+	PUSHBUTTON "&Copy", IDC_LOG_COPY, 8, 254, 56, 14
+	PUSHBUTTON "&Save", IDC_LOG_SAVE, 68, 254, 56, 14
+	PUSHBUTTON "&Clear", IDC_LOG_CLEAR, 192, 254, 56, 14
+	AUTOCHECKBOX "Write log to &file incrementally", IDC_LOG_OUTPUTTOFILE, 8, 272, 120, 9
+	AUTOCHECKBOX "Write crash reports(&R)", IDC_LOG_CRASHREPORTER, 136, 272, 112, 9
+END
+
+IDD_OPTIONS_REGION DIALOG 0, 0, 256, 288
+STYLE DS_CONTROL | WS_CHILD
+CAPTION "Region"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	LTEXT "&Your location:", IDC_OPTIONS_REGION_LOCATION_LABEL, 16, 22, 68, 8, SS_RIGHT
+	EDITTEXT IDC_OPTIONS_REGION_LOCATION, 86, 20, 50, 12, ES_READONLY | ES_AUTOHSCROLL
+	LTEXT "Area Code:", IDC_OPTIONS_REGION_AREA_LABEL, 142, 22, 48, 8, SS_RIGHT
+	EDITTEXT IDC_OPTIONS_REGION_AREA, 194, 20, 40, 12, ES_READONLY | ES_AUTOHSCROLL
+	CONTROL "", IDC_OPTIONS_REGION_TREE, WC_TREEVIEW, WS_CHILD | WS_VISIBLE | WS_VSCROLL | WS_HSCROLL | WS_BORDER | WS_TABSTOP | WS_CLIPSIBLINGS | TVS_HASBUTTONS | TVS_HASLINES | TVS_LINESATROOT | TVS_SHOWSELALWAYS | TVS_DISABLEDRAGDROP, 16, 34, 224, 148
+
+	LTEXT "", IDC_OPTIONS_REGION_ACTIVE, 16, 184, 224, 8
+	LTEXT "&Text coding:", IDC_OPTIONS_REGION_TEXTCODING_LABEL, 16, 194, 224, 8
+	COMBOBOX IDC_OPTIONS_REGION_TEXTCODING, 16, 204, 224, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+	AUTOCHECKBOX "Keep the warning visible while it is active", IDC_OPTIONS_REGION_KEEPALERT, 16, 222, 224, 9
+	LTEXT "Warnings appear in the notification bar. With no area selected, every warning is shown and none is marked as yours.", IDC_OPTIONS_REGION_HINT, 16, 238, 224, 34
+	// Keep the group box last: declared earlier, it sits above the WS_CLIPSIBLINGS tree view and clips it away.
+	GROUPBOX "Emergency &warnings", IDC_OPTIONS_REGION_GROUP, 8, 8, 240, 272, WS_CLIPSIBLINGS
+END
+
+IDD_OPTIONS_REGION_JAPAN DIALOG 0, 0, 256, 288
+STYLE DS_CONTROL | WS_CHILD
+CAPTION "Japanese region"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	LTEXT "Japanese &Postal Code:", IDC_OPTIONS_REGION_POSTAL_LABEL, 16, 18, 224, 8
+
+	EDITTEXT IDC_OPTIONS_REGION_POSTAL_1, 16, 28, 12, 12, ES_NUMBER | ES_CENTER | WS_TABSTOP
+	EDITTEXT IDC_OPTIONS_REGION_POSTAL_2, 29, 28, 12, 12, ES_NUMBER | ES_CENTER | WS_TABSTOP
+	EDITTEXT IDC_OPTIONS_REGION_POSTAL_3, 42, 28, 12, 12, ES_NUMBER | ES_CENTER | WS_TABSTOP
+	LTEXT "-", IDC_OPTIONS_REGION_POSTAL_HYPHEN, 55, 31, 6, 8, SS_CENTER
+	EDITTEXT IDC_OPTIONS_REGION_POSTAL_4, 62, 28, 12, 12, ES_NUMBER | ES_CENTER | WS_TABSTOP
+	EDITTEXT IDC_OPTIONS_REGION_POSTAL_5, 75, 28, 12, 12, ES_NUMBER | ES_CENTER | WS_TABSTOP
+	EDITTEXT IDC_OPTIONS_REGION_POSTAL_6, 88, 28, 12, 12, ES_NUMBER | ES_CENTER | WS_TABSTOP
+	EDITTEXT IDC_OPTIONS_REGION_POSTAL_7, 101, 28, 12, 12, ES_NUMBER | ES_CENTER | WS_TABSTOP
+
+	LTEXT "", IDC_OPTIONS_REGION_POSTAL_CITY, 120, 30, 116, 10
+	LTEXT "&Your location:", IDC_OPTIONS_REGION_LOCATION_LABEL, 16, 50, 68, 8, SS_RIGHT
+	EDITTEXT IDC_OPTIONS_REGION_LOCATION, 86, 48, 50, 12, ES_READONLY | ES_AUTOHSCROLL
+	LTEXT "Area Code:", IDC_OPTIONS_REGION_AREA_LABEL, 142, 50, 48, 8, SS_RIGHT
+	EDITTEXT IDC_OPTIONS_REGION_AREA, 194, 48, 40, 12, ES_READONLY | ES_AUTOHSCROLL
+	CONTROL "", IDC_OPTIONS_REGION_TREE, WC_TREEVIEW, WS_CHILD | WS_VISIBLE | WS_VSCROLL | WS_HSCROLL | WS_BORDER | WS_TABSTOP | WS_CLIPSIBLINGS | TVS_HASBUTTONS | TVS_HASLINES | TVS_LINESATROOT | TVS_SHOWSELALWAYS | TVS_DISABLEDRAGDROP, 16, 64, 224, 118
+
+	LTEXT "", IDC_OPTIONS_REGION_ACTIVE, 16, 184, 224, 8
+	AUTOCHECKBOX "Keep the warning visible while it is active", IDC_OPTIONS_REGION_KEEPALERT, 16, 222, 224, 9
+	LTEXT "Warnings appear in the notification bar. With no area selected, every warning is shown and none is marked as yours.", IDC_OPTIONS_REGION_HINT, 16, 238, 224, 34
+	GROUPBOX "Emergency &warnings", IDC_OPTIONS_REGION_GROUP, 8, 8, 240, 272, WS_CLIPSIBLINGS
+END
+
+IDD_RECORDOPTION DIALOG 0, 0, 224, 294
+STYLE DS_MODALFRAME | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+CAPTION "Recording (Advanced Settings)"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	LTEXT "&File name:", IDC_RECORD_FILENAME_LABEL, 8, 8, 48, 8
+	EDITTEXT IDC_RECORD_FILENAME, 16, 20, 184, 12, ES_AUTOHSCROLL | ES_NOHIDESEL
+	PUSHBUTTON "...", IDC_RECORD_FILENAME_BROWSE, 204, 20, 12, 12
+	PUSHBUTTON "▼", IDC_RECORD_FILENAMEFORMAT, 204, 36, 12, 12
+	LTEXT "Preview:", IDC_RECORD_FILENAMEPREVIEW_LABEL, 16, 36, 40, 8
+	EDITTEXT IDC_RECORD_FILENAMEPREVIEW, 60, 36, 140, 8, ES_READONLY | ES_AUTOHSCROLL | NOT WS_BORDER
+
+	AUTORADIOBUTTON "&Now", IDC_RECORD_START_NOW, 16, 64, 40, 9, WS_GROUP
+	AUTORADIOBUTTON "Specify &time", IDC_RECORD_START_DATETIME, 16, 76, 60, 9
+	AUTORADIOBUTTON "Specify start &delay", IDC_RECORD_START_DELAY, 16, 104, 96, 9
+	CONTROL "", IDC_RECORD_STARTTIME_TIME, DATETIMEPICK_CLASS, WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_GROUP, 24, 88, 92, 12
+	EDITTEXT IDC_RECORD_STARTTIME_HOUR, 24, 116, 24, 12, WS_CLIPSIBLINGS | ES_NUMBER
+	CONTROL "", IDC_RECORD_STARTTIME_HOUR_UD, UPDOWN_CLASS, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_NOTHOUSANDS | UDS_SETBUDDYINT, 38, 116, 10, 12
+	LTEXT "Time", IDC_RECORD_STARTTIME_HOUR_LABEL, 52, 118, 16, 8
+	EDITTEXT IDC_RECORD_STARTTIME_MINUTE, 72, 116, 24, 12, WS_CLIPSIBLINGS | ES_NUMBER
+	CONTROL "", IDC_RECORD_STARTTIME_MINUTE_UD, UPDOWN_CLASS, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_NOTHOUSANDS | UDS_SETBUDDYINT, 86, 116, 10, 12
+	LTEXT "Minute", IDC_RECORD_STARTTIME_MINUTE_LABEL, 100, 118, 8, 8
+	EDITTEXT IDC_RECORD_STARTTIME_SECOND, 112, 116, 24, 12, WS_CLIPSIBLINGS | ES_NUMBER
+	CONTROL "", IDC_RECORD_STARTTIME_SECOND_UD, UPDOWN_CLASS, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_NOTHOUSANDS | UDS_SETBUDDYINT, 126, 116, 10, 12
+	LTEXT "seconds later", IDC_RECORD_STARTTIME_SECOND_LABEL, 140, 118, 16, 8
+	GROUPBOX "Start time", IDC_RECORD_STARTTIME, 8, 52, 208, 84, WS_CLIPSIBLINGS
+
+	AUTOCHECKBOX "&Stop recording at the specified time", IDC_RECORD_STOPSPECTIME, 16, 140, 88, 9
+	AUTORADIOBUTTON "Specify t&ime", IDC_RECORD_STOPDATETIME, 16, 152, 56, 9, WS_GROUP
+	AUTORADIOBUTTON "Specify the time until &recording stops (*Time from recording start)", IDC_RECORD_STOPREMAINTIME, 16, 180, 176, 9
+	CONTROL "", IDC_RECORD_STOPTIME_TIME, DATETIMEPICK_CLASS, WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_GROUP, 24, 164, 92, 12
+	EDITTEXT IDC_RECORD_STOPTIME_HOUR, 24, 192, 24, 12, WS_CLIPSIBLINGS | ES_NUMBER
+	CONTROL "", IDC_RECORD_STOPTIME_HOUR_UD, UPDOWN_CLASS, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_NOTHOUSANDS | UDS_SETBUDDYINT, 38, 192, 10, 12
+	LTEXT "Time", IDC_RECORD_STOPTIME_HOUR_LABEL, 52, 194, 16, 8
+	EDITTEXT IDC_RECORD_STOPTIME_MINUTE, 72, 192, 24, 12, WS_CLIPSIBLINGS | ES_NUMBER
+	CONTROL "", IDC_RECORD_STOPTIME_MINUTE_UD, UPDOWN_CLASS, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_NOTHOUSANDS | UDS_SETBUDDYINT, 86, 192, 10, 12
+	LTEXT "Minute", IDC_RECORD_STOPTIME_MINUTE_LABEL, 100, 194, 8, 8
+	EDITTEXT IDC_RECORD_STOPTIME_SECOND, 112, 192, 24, 12, WS_CLIPSIBLINGS | ES_NUMBER
+	CONTROL "", IDC_RECORD_STOPTIME_SECOND_UD, UPDOWN_CLASS, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_NOTHOUSANDS | UDS_SETBUDDYINT, 126, 192, 10, 12
+	LTEXT "seconds later", IDC_RECORD_STOPTIME_SECOND_LABEL, 140, 194, 16, 8
+	GROUPBOX "", -1, 8, 140, 208, 72, WS_CLIPSIBLINGS
+
+	AUTOCHECKBOX "Record current servi&ce only", IDC_RECORD_CURSERVICEONLY, 8, 216, 120, 9
+	AUTOCHECKBOX "&Save caption data", IDC_RECORD_SAVESUBTITLE, 8, 228, 96, 9
+	AUTOCHECKBOX "Save data broadcasting(&A)", IDC_RECORD_SAVEDATACARROUSEL, 8, 240, 96, 9
+
+	LTEXT "Save &plugin:", IDC_RECORD_WRITEPLUGIN_LABEL, 8, 254, 64, 8
+	COMBOBOX IDC_RECORD_WRITEPLUGIN, 76, 252, 104, 80, WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWNLIST
+	PUSHBUTTON "Settings...", IDC_RECORD_WRITEPLUGINSETTING, 184, 252, 32, 14, WS_DISABLED
+
+	DEFPUSHBUTTON "OK", IDOK, 64, 272, 48, 14
+	PUSHBUTTON "&Cancel", IDCANCEL, 116, 272, 48, 14
+	PUSHBUTTON "Cancel Timer", IDC_RECORD_CANCEL, 168, 272, 48, 14, WS_DISABLED
+END
+
+IDD_EVENTSEARCH DIALOG 0, 0, 300, 176
+STYLE DS_CONTROL | WS_CHILD | WS_VISIBLE
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	RTEXT "Keyword:", -1, 8, 10, 36, 8
+	COMBOBOX IDC_EVENTSEARCH_KEYWORD, 48, 7, 228, 128, WS_VSCROLL | WS_TABSTOP | WS_CLIPSIBLINGS | CBS_DROPDOWN | CBS_AUTOHSCROLL
+	PUSHBUTTON "▼", IDC_EVENTSEARCH_KEYWORDMENU, 278, 7, 14, 14, WS_CLIPSIBLINGS
+	AUTOCHECKBOX "Case sensitive", IDC_EVENTSEARCH_CASESENSITIVE, 48, 26, 60, 9, WS_CLIPSIBLINGS
+	AUTOCHECKBOX "Regular expression", IDC_EVENTSEARCH_REGEXP, 112, 26, 44, 9, WS_CLIPSIBLINGS
+	RTEXT "Search target:", -1, 160, 26, 32, 8
+	COMBOBOX IDC_EVENTSEARCH_KEYWORDTARGET, 196, 23, 96, 64, WS_VSCROLL | WS_TABSTOP | WS_CLIPSIBLINGS | CBS_DROPDOWNLIST
+
+	RTEXT "Genre:", -1, 8, 40, 36, 8
+	CONTROL "", IDC_EVENTSEARCH_GENRE, WC_TREEVIEW, WS_CHILD | WS_VISIBLE | WS_VSCROLL | WS_HSCROLL | WS_BORDER | WS_TABSTOP | WS_CLIPSIBLINGS | TVS_HASBUTTONS | TVS_HASLINES | TVS_LINESATROOT, 48, 40, 120, 136
+	CTEXT "", IDC_EVENTSEARCH_GENRE_STATUS, 8, 60, 36, 8, WS_CLIPSIBLINGS
+	PUSHBUTTON "Select All", IDC_EVENTSEARCH_GENRE_CHECKALL, 8, 146, 36, 14, WS_CLIPSIBLINGS
+	PUSHBUTTON "Deselect All", IDC_EVENTSEARCH_GENRE_UNCHECKALL, 8, 162, 36, 14, WS_CLIPSIBLINGS
+
+	AUTOCHECKBOX "Day of week:", IDC_EVENTSEARCH_DAYOFWEEK, 176, 42, 28, 9, BS_RIGHT | WS_CLIPSIBLINGS
+	AUTOCHECKBOX "Sun", IDC_EVENTSEARCH_DAYOFWEEK_SUNDAY, 208, 40, 12, 12, BS_PUSHLIKE | WS_CLIPSIBLINGS
+	AUTOCHECKBOX "Mon", IDC_EVENTSEARCH_DAYOFWEEK_MONDAY, 220, 40, 12, 12, BS_PUSHLIKE | WS_CLIPSIBLINGS
+	AUTOCHECKBOX "Tue", IDC_EVENTSEARCH_DAYOFWEEK_TUESDAY, 232, 40, 12, 12, BS_PUSHLIKE | WS_CLIPSIBLINGS
+	AUTOCHECKBOX "Wed", IDC_EVENTSEARCH_DAYOFWEEK_WEDNESDAY, 244, 40, 12, 12, BS_PUSHLIKE | WS_CLIPSIBLINGS
+	AUTOCHECKBOX "Thu", IDC_EVENTSEARCH_DAYOFWEEK_THURSDAY, 256, 40, 12, 12, BS_PUSHLIKE | WS_CLIPSIBLINGS
+	AUTOCHECKBOX "Fri", IDC_EVENTSEARCH_DAYOFWEEK_FRIDAY, 268, 40, 12, 12, BS_PUSHLIKE | WS_CLIPSIBLINGS
+	AUTOCHECKBOX "Sat", IDC_EVENTSEARCH_DAYOFWEEK_SATURDAY, 280, 40, 12, 12, BS_PUSHLIKE | WS_CLIPSIBLINGS
+
+	AUTOCHECKBOX "Time:", IDC_EVENTSEARCH_TIME, 176, 58, 28, 9, BS_RIGHT | WS_CLIPSIBLINGS
+	EDITTEXT IDC_EVENTSEARCH_TIME_START_HOUR, 208, 56, 16, 12, ES_NUMBER | ES_AUTOHSCROLL | WS_CLIPSIBLINGS
+	CTEXT ":", IDC_EVENTSEARCH_TIME_START_SEPARATOR, 224, 58, 4, 8, WS_CLIPSIBLINGS
+	EDITTEXT IDC_EVENTSEARCH_TIME_START_MINUTE, 228, 56, 16, 12, ES_NUMBER | ES_AUTOHSCROLL | WS_CLIPSIBLINGS
+	CTEXT "～", IDC_EVENTSEARCH_TIME_RANGE, 244, 58, 12, 8, WS_CLIPSIBLINGS
+	EDITTEXT IDC_EVENTSEARCH_TIME_END_HOUR, 256, 56, 16, 12, ES_NUMBER | ES_AUTOHSCROLL | WS_CLIPSIBLINGS
+	CTEXT ":", IDC_EVENTSEARCH_TIME_END_SEPARATOR, 272, 58, 4, 8, WS_CLIPSIBLINGS
+	EDITTEXT IDC_EVENTSEARCH_TIME_END_MINUTE, 276, 56, 16, 12, ES_NUMBER | ES_AUTOHSCROLL | WS_CLIPSIBLINGS
+
+	AUTOCHECKBOX "Duration:", IDC_EVENTSEARCH_DURATION, 176, 74, 28, 9, BS_RIGHT | WS_CLIPSIBLINGS
+	EDITTEXT IDC_EVENTSEARCH_DURATION_SHORT_INPUT, 208, 72, 32, 12, WS_CLIPSIBLINGS | ES_NUMBER | ES_AUTOHSCROLL | WS_CLIPSIBLINGS
+	CONTROL "", IDC_EVENTSEARCH_DURATION_SHORT_SPIN, UPDOWN_CLASS, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | WS_CLIPSIBLINGS | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_NOTHOUSANDS | UDS_SETBUDDYINT, 130, 72, 10, 12
+	LTEXT "min or more", IDC_EVENTSEARCH_DURATION_SHORT_UNIT, 242, 74, 24, 8, WS_CLIPSIBLINGS
+
+	AUTOCHECKBOX "Video:", IDC_EVENTSEARCH_VIDEO, 176, 90, 28, 9, BS_RIGHT | WS_CLIPSIBLINGS
+	COMBOBOX IDC_EVENTSEARCH_VIDEO_LIST, 208, 88, 32, 64, WS_VSCROLL | WS_TABSTOP | WS_CLIPSIBLINGS | CBS_DROPDOWNLIST
+
+	AUTOCHECKBOX "Free/Pay:", IDC_EVENTSEARCH_CA, 176, 106, 44, 9, BS_RIGHT | WS_CLIPSIBLINGS
+	COMBOBOX IDC_EVENTSEARCH_CA_LIST, 224, 104, 32, 64, WS_VSCROLL | WS_TABSTOP | WS_CLIPSIBLINGS | CBS_DROPDOWNLIST
+
+	AUTOCHECKBOX "&Highlight search results", IDC_EVENTSEARCH_HIGHLIGHT, 176, 124, 88, 9, WS_CLIPSIBLINGS
+
+	COMBOBOX IDC_EVENTSEARCH_SETTINGSLIST, 176, 140, 48, 160, WS_VSCROLL | WS_TABSTOP | WS_CLIPSIBLINGS | CBS_DROPDOWN | CBS_AUTOHSCROLL | CBS_SORT
+	PUSHBUTTON "Save settings", IDC_EVENTSEARCH_SETTINGSLIST_SAVE, 226, 139, 40, 14, WS_CLIPSIBLINGS
+	PUSHBUTTON "Delete", IDC_EVENTSEARCH_SETTINGSLIST_DELETE, 268, 139, 24, 14, WS_CLIPSIBLINGS
+
+	COMBOBOX IDC_EVENTSEARCH_SEARCHTARGET, 176, 161, 64, 80, WS_VSCROLL | WS_TABSTOP | WS_CLIPSIBLINGS | CBS_DROPDOWNLIST
+	PUSHBUTTON "&Search", IDC_EVENTSEARCH_SEARCH, 244, 160, 48, 16, WS_CLIPSIBLINGS
+END
+
+IDD_PROGRAMSEARCH DIALOG 0, 0, 300, 332
+CAPTION "Program search"
+STYLE WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	LTEXT "", IDC_PROGRAMSEARCH_SETTINGSPLACE, 0, 0, 300, 176, NOT WS_VISIBLE | WS_CLIPSIBLINGS
+	RTEXT "", IDC_PROGRAMSEARCH_STATUS, 8, 180, 284, 8
+	LTEXT "", IDC_PROGRAMSEARCH_RESULTPANE, 8, 192, 284, 132, NOT WS_VISIBLE
+	CONTROL "", IDC_PROGRAMSEARCH_RESULT, WC_LISTVIEW, WS_CHILD | WS_VISIBLE | WS_BORDER | WS_HSCROLL | WS_VSCROLL | WS_TABSTOP | WS_CLIPSIBLINGS | LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS, 8, 192, 284, 64
+	CONTROL "", IDC_PROGRAMSEARCH_INFO, "RICHEDIT50W", WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_VSCROLL | WS_CLIPSIBLINGS | ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL | ES_NOHIDESEL, 8, 260, 284, 64, WS_EX_STATICEDGE
+END
+
+IDD_EPGCHANNELSETTINGS DIALOG 0, 0, 232, 262
+CAPTION "Channel Display Settings"
+STYLE WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME
+EXSTYLE WS_EX_DLGMODALFRAME
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	DEFPUSHBUTTON "OK", IDOK, 124, 240, 48, 14, WS_CLIPSIBLINGS
+	PUSHBUTTON "&Cancel", IDCANCEL, 176, 240, 48, 14, WS_CLIPSIBLINGS
+	CONTROL "", IDC_EPGCHANNELSETTINGS_CHANNELLIST, WC_LISTVIEW, WS_CHILD | WS_VISIBLE | WS_BORDER | WS_HSCROLL | WS_VSCROLL | WS_TABSTOP | WS_CLIPSIBLINGS | LVS_REPORT | LVS_SINGLESEL | LVS_NOCOLUMNHEADER, 8, 8, 128, 184
+	PUSHBUTTON "Check &all", IDC_EPGCHANNELSETTINGS_CHECKALL, 144, 8, 80, 14, WS_CLIPSIBLINGS
+	PUSHBUTTON "&Uncheck all", IDC_EPGCHANNELSETTINGS_UNCHECKALL, 144, 26, 80, 14, WS_CLIPSIBLINGS
+	PUSHBUTTON "Invert check(&I)", IDC_EPGCHANNELSETTINGS_INVERTCHECK, 144, 44, 80, 14, WS_CLIPSIBLINGS
+	AUTOCHECKBOX "Display only channels with program information available(&E)", IDC_EPGCHANNELSETTINGS_EXCLUDENOEVENT, 8, 200, 188, 9, WS_CLIPSIBLINGS
+	AUTOCHECKBOX "Hide subchannels showing only the same program as the main &channel", IDC_EPGCHANNELSETTINGS_EXCLUDECOMMONEVENTONLY, 8, 212, 216, 9, WS_CLIPSIBLINGS
+	AUTOCHECKBOX "&Merge main and subchannel programs when identical", IDC_EPGCHANNELSETTINGS_COMBINECOMMONEVENTS, 8, 224, 208, 9, WS_CLIPSIBLINGS
+END
+
+IDD_ERROR DIALOG 0, 0, 256, 56
+STYLE DS_MODALFRAME | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+CAPTION "Error"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	DEFPUSHBUTTON "OK", IDOK, 192, 32, 56, 16
+	CONTROL "", IDC_ERROR_ICON, WC_STATIC, SS_ICON | WS_CHILD | WS_VISIBLE, 8, 8, 16, 16
+	CONTROL "", IDC_ERROR_MESSAGE, "RICHEDIT50W", ES_MULTILINE | ES_READONLY | ES_AUTOHSCROLL | WS_CHILD | WS_VISIBLE | WS_TABSTOP, 32, 8, 216, 16
+END
+
+IDD_STREAMPROPERTIES DIALOG 0, 0, 200, 158
+CAPTION "Stream Information"
+STYLE WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME
+EXSTYLE WS_EX_DLGMODALFRAME
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	CONTROL "", IDC_STREAMPROPERTIES_TAB, WC_TABCONTROL, WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_CLIPSIBLINGS | TCS_FIXEDWIDTH, 0, 0, 200, 158
+END
+
+IDD_STREAMINFO DIALOG 0, 0, 192, 138
+STYLE DS_CONTROL | WS_CHILD
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	LTEXT "Stream:", -1, 8, 8, 40, 8
+	EDITTEXT IDC_STREAMINFO_STREAM, 52, 8, 132, 8, ES_READONLY | ES_AUTOHSCROLL | NOT WS_BORDER
+	LTEXT "Network:", -1, 8, 20, 40, 8
+	EDITTEXT IDC_STREAMINFO_NETWORK, 52, 20, 132, 8, ES_READONLY | ES_AUTOHSCROLL | NOT WS_BORDER
+	CONTROL "", IDC_STREAMINFO_SERVICE, WC_TREEVIEW, WS_CHILD | WS_VISIBLE | WS_VSCROLL | WS_HSCROLL | WS_BORDER | WS_TABSTOP | WS_CLIPSIBLINGS | TVS_HASBUTTONS | TVS_HASLINES | TVS_LINESATROOT | TVS_SHOWSELALWAYS, 8, 32, 176, 80
+	PUSHBUTTON "Copy", IDC_STREAMINFO_COPY, 84, 116, 48, 14, WS_CLIPSIBLINGS
+	PUSHBUTTON "Refresh", IDC_STREAMINFO_UPDATE, 136, 116, 48, 14, WS_CLIPSIBLINGS
+END
+
+IDD_PIDINFO DIALOG 0, 0, 192, 138
+STYLE DS_CONTROL | WS_CHILD
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	CONTROL "", IDC_PIDINFO_LIST, WC_LISTVIEW, WS_CHILD | WS_VISIBLE | WS_VSCROLL | WS_HSCROLL | WS_BORDER | WS_TABSTOP | WS_CLIPSIBLINGS | LVS_REPORT | LVS_SHOWSELALWAYS, 8, 8, 176, 104
+	PUSHBUTTON "Copy", IDC_PIDINFO_COPY, 136, 116, 48, 14, WS_CLIPSIBLINGS
+END
+
+IDD_TSPROCESSORERROR DIALOG 0, 0, 240, 192
+STYLE DS_MODALFRAME | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+CAPTION "TS Processor Error"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	DEFPUSHBUTTON "OK", IDOK, 176, 168, 56, 16
+	CONTROL "", IDC_TSPROCESSORERROR_ICON, WC_STATIC, SS_ICON | WS_CHILD | WS_VISIBLE, 8, 8, 16, 16
+	EDITTEXT IDC_TSPROCESSORERROR_MESSAGE, 32, 8, 200, 48, ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL | WS_VSCROLL | NOT WS_BORDER
+	AUTORADIOBUTTON "&Retry with the selected filter", IDC_TSPROCESSORERROR_RETRY, 8, 64, 152, 9, WS_GROUP
+	AUTORADIOBUTTON "Do &not use a filter", IDC_TSPROCESSORERROR_NOFILTER, 8, 152, 120, 9
+	COMBOBOX IDC_TSPROCESSORERROR_DEVICELIST, 16, 76, 216, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+	LISTBOX IDC_TSPROCESSORERROR_FILTERLIST, 16, 92, 216, 40, LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_TABSTOP | WS_GROUP
+	PUSHBUTTON "Re&search for filters", IDC_TSPROCESSORERROR_SEARCH, 136, 136, 96, 14
+END
+
+IDD_ZOOMOPTIONS DIALOG 0, 0, 208, 178
+STYLE DS_MODALFRAME | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+CAPTION "Zoom Settings"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	DEFPUSHBUTTON "OK", IDOK, 100, 160, 48, 14
+	PUSHBUTTON "&Cancel", IDCANCEL, 152, 160, 48, 14
+	CONTROL "", IDC_ZOOMOPTIONS_LIST, WC_LISTVIEW, WS_CHILD | WS_VISIBLE | WS_BORDER | WS_HSCROLL | WS_VSCROLL | WS_TABSTOP | LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_NOCOLUMNHEADER, 8, 8, 104, 144
+	AUTORADIOBUTTON "Specify &ratio", IDC_ZOOMOPTIONS_TYPE_RATE, 120, 8, 72, 9, WS_GROUP
+	AUTORADIOBUTTON "Specify &size", IDC_ZOOMOPTIONS_TYPE_SIZE, 120, 36, 80, 9
+	LTEXT "&Zoom:", IDC_ZOOMOPTIONS_RATE_LABEL, 128, 22, 32, 8, WS_GROUP
+	EDITTEXT IDC_ZOOMOPTIONS_RATE, 160, 20, 32, 12, ES_NUMBER | ES_AUTOHSCROLL | WS_DISABLED
+	LTEXT "%", IDC_ZOOMOPTIONS_RATE_UNIT, 194, 22, 8, 8
+	LTEXT "&Width:", IDC_ZOOMOPTIONS_WIDTH_LABEL, 128, 50, 32, 8
+	EDITTEXT IDC_ZOOMOPTIONS_WIDTH, 160, 48, 32, 12, ES_NUMBER | ES_AUTOHSCROLL | WS_DISABLED
+	LTEXT "&Height:", IDC_ZOOMOPTIONS_HEIGHT_LABEL, 128, 66, 32, 8
+	EDITTEXT IDC_ZOOMOPTIONS_HEIGHT, 160, 64, 32, 12, ES_NUMBER | ES_AUTOHSCROLL | WS_DISABLED
+	PUSHBUTTON "&Get current size", IDC_ZOOMOPTIONS_GETCURSIZE, 120, 80, 80, 14, WS_DISABLED
+	PUSHBUTTON "&Up", IDC_ZOOMOPTIONS_UP, 120, 102, 48, 14
+	PUSHBUTTON "&Down", IDC_ZOOMOPTIONS_DOWN, 120, 120, 48, 14
+END
+
+IDD_PANANDSCANOPTIONS DIALOG 0, 0, 236, 246
+STYLE DS_MODALFRAME | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+CAPTION "Pan & Scan Settings"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	DEFPUSHBUTTON "OK", IDOK, 112, 224, 56, 14
+	PUSHBUTTON "&Cancel", IDCANCEL, 172, 224, 56, 14
+	CONTROL "", IDC_PANANDSCAN_LIST, WC_LISTVIEW, WS_CHILD | WS_VISIBLE | WS_BORDER | WS_HSCROLL | WS_VSCROLL | WS_TABSTOP | LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_NOSORTHEADER, 8, 8, 160, 120
+	PUSHBUTTON "&Up", IDC_PANANDSCAN_UP, 172, 8, 56, 14
+	PUSHBUTTON "&Down", IDC_PANANDSCAN_DOWN, 172, 26, 56, 14
+	PUSHBUTTON "&Delete", IDC_PANANDSCAN_REMOVE, 172, 48, 56, 14
+	PUSHBUTTON "Delete all(&C)", IDC_PANANDSCAN_CLEAR, 172, 66, 56, 14
+	PUSHBUTTON "&Import...", IDC_PANANDSCAN_IMPORT, 172, 96, 56, 14
+	PUSHBUTTON "Save &As...", IDC_PANANDSCAN_EXPORT, 172, 114, 56, 14
+
+	PUSHBUTTON "&Add", IDC_PANANDSCAN_ADD, 12, 130, 56, 14, WS_DISABLED
+	PUSHBUTTON "Refres&h", IDC_PANANDSCAN_REPLACE, 72, 130, 56, 14, WS_DISABLED
+
+	LTEXT "&Name:", -1, 16, 150, 36, 8
+	EDITTEXT IDC_PANANDSCAN_NAME, 56, 148, 84, 12, ES_AUTOHSCROLL
+	LTEXT "&Position:", -1, 16, 166, 36, 8
+	LTEXT "Horizontal", -1, 56, 166, 8, 8
+	EDITTEXT IDC_PANANDSCAN_XPOS, 64, 164, 32, 12, ES_AUTOHSCROLL
+	LTEXT "Vertical", -1, 100, 166, 8, 8
+	EDITTEXT IDC_PANANDSCAN_YPOS, 108, 164, 32, 12, ES_AUTOHSCROLL
+	LTEXT "%", -1, 144, 166, 8, 8
+	LTEXT "&Size:", -1, 16, 182, 36, 8
+	LTEXT "Horizontal", -1, 56, 182, 8, 8
+	EDITTEXT IDC_PANANDSCAN_WIDTH, 64, 180, 32, 12, ES_AUTOHSCROLL
+	LTEXT "Vertical", -1, 100, 182, 8, 8
+	EDITTEXT IDC_PANANDSCAN_HEIGHT, 108, 180, 32, 12, ES_AUTOHSCROLL
+	LTEXT "%", -1, 144, 182, 8, 8
+	LTEXT "&Aspect ratio:", -1, 16, 198, 36, 8
+	LTEXT "Horizontal", -1, 56, 198, 8, 8
+	EDITTEXT IDC_PANANDSCAN_XASPECT, 64, 196, 32, 12, ES_AUTOHSCROLL | ES_NUMBER
+	LTEXT "Vertical", -1, 100, 198, 8, 8
+	EDITTEXT IDC_PANANDSCAN_YASPECT, 108, 196, 32, 12, ES_AUTOHSCROLL | ES_NUMBER
+	LTEXT "", IDC_PANANDSCAN_PREVIEW, 152, 148, 68, 60, SS_OWNERDRAW
+	GROUPBOX "", -1, 8, 136, 220, 80, WS_CLIPSIBLINGS
+
+	PUSHBUTTON "&Test", IDC_PANANDSCAN_TEST, 8, 224, 56, 14, WS_DISABLED
+END
+
+IDD_ORGANIZEFAVORITES DIALOG 0, 0, 192, 182
+STYLE WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME
+CAPTION "Manage Favorites"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	DEFPUSHBUTTON "OK", IDOK, 84, 162, 48, 14, WS_CLIPSIBLINGS
+	PUSHBUTTON "&Cancel", IDCANCEL, 136, 162, 48, 14, WS_CLIPSIBLINGS
+	CONTROL "", IDC_FAVORITES_FOLDERTREE, WC_TREEVIEW, WS_CHILD | WS_VISIBLE | WS_VSCROLL | WS_HSCROLL | WS_BORDER | WS_TABSTOP | WS_CLIPSIBLINGS | TVS_HASBUTTONS | TVS_HASLINES | TVS_SHOWSELALWAYS | TVS_EDITLABELS, 4, 4, 184, 152
+	PUSHBUTTON "New folder", IDC_FAVORITES_NEWFOLDER, 4, 162, 56, 14, WS_CLIPSIBLINGS
+END
+
+IDD_FAVORITEPROPERTIES DIALOG 0, 0, 212, 114
+STYLE DS_MODALFRAME | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+CAPTION "Favorites Properties"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	DEFPUSHBUTTON "OK", IDOK, 104, 92, 48, 14
+	PUSHBUTTON "&Cancel", IDCANCEL, 156, 92, 48, 14
+	RTEXT "&Name:", -1, 8, 10, 52, 8
+	EDITTEXT IDC_FAVORITEPROP_NAME, 64, 8, 140, 12, ES_AUTOHSCROLL
+	RTEXT "BonDriver(&B):", -1, 8, 26, 52, 8
+	COMBOBOX IDC_FAVORITEPROP_BONDRIVER, 64, 24, 140, 12, CBS_DROPDOWN | WS_VSCROLL | WS_TABSTOP
+	AUTOCHECKBOX "&Force use of the specified BonDriver", IDC_FAVORITEPROP_FORCEBONDRIVERCHANGE, 64, 40, 140, 9
+	RTEXT "Service ID:", -1, 8, 52, 52, 8
+	EDITTEXT IDC_FAVORITEPROP_SERVICEID, 64, 52, 140, 8, ES_READONLY | ES_AUTOHSCROLL | NOT WS_BORDER
+	RTEXT "Network ID:", -1, 8, 64, 52, 8
+	EDITTEXT IDC_FAVORITEPROP_NETWORKID, 64, 64, 140, 8, ES_READONLY | ES_AUTOHSCROLL | NOT WS_BORDER
+	RTEXT "TSID:", -1, 8, 76, 52, 8
+	EDITTEXT IDC_FAVORITEPROP_TRANSPORTSTREAMID, 64, 76, 140, 8, ES_READONLY | ES_AUTOHSCROLL | NOT WS_BORDER
+END
+
+IDD_PROGRAMGUIDEFAVORITES DIALOG 0, 0, 272, 158
+STYLE DS_MODALFRAME | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+CAPTION "Program Guide Selection Buttons"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	DEFPUSHBUTTON "OK", IDOK, 164, 136, 48, 14
+	PUSHBUTTON "&Cancel", IDCANCEL, 216, 136, 48, 14
+	CONTROL "", IDC_PROGRAMGUIDEFAVORITES_LIST, WC_LISTVIEW, WS_CHILD | WS_VISIBLE | WS_BORDER | WS_HSCROLL | WS_VSCROLL | WS_TABSTOP | LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_NOCOLUMNHEADER, 8, 8, 120, 120
+	LTEXT "&Name:", IDC_PROGRAMGUIDEFAVORITES_NAME_LABEL, 136, 10, 32, 8
+	EDITTEXT IDC_PROGRAMGUIDEFAVORITES_NAME, 172, 8, 92, 12, ES_AUTOHSCROLL
+	LTEXT "&Color scheme:", IDC_PROGRAMGUIDEFAVORITES_COLORS_LABEL, 136, 26, 32, 8
+	LTEXT "", IDC_PROGRAMGUIDEFAVORITES_COLORS_PREVIEW, 172, 24, 92, 14, SS_OWNERDRAW | SS_SUNKEN
+	PUSHBUTTON "&Background color...", IDC_PROGRAMGUIDEFAVORITES_BACKCOLOR, 172, 40, 44, 14
+	PUSHBUTTON "&Text color...", IDC_PROGRAMGUIDEFAVORITES_TEXTCOLOR, 220, 40, 44, 14
+	PUSHBUTTON "&Up", IDC_PROGRAMGUIDEFAVORITES_UP, 136, 74, 48, 14
+	PUSHBUTTON "&Down", IDC_PROGRAMGUIDEFAVORITES_DOWN, 136, 92, 48, 14
+	PUSHBUTTON "De&lete", IDC_PROGRAMGUIDEFAVORITES_DELETE, 136, 114, 48, 14
+	AUTOCHECKBOX "&Fit button widths", IDC_PROGRAMGUIDEFAVORITES_FIXEDWIDTH, 8, 136, 88, 9
+END
+
+IDD_PROGRAMGUIDETOOLBAR DIALOG 0, 0, 196, 222
+STYLE DS_MODALFRAME | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+CAPTION "EPG Program Guide Toolbar Settings"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	DEFPUSHBUTTON "OK", IDOK, 88, 200, 48, 14
+	PUSHBUTTON "&Cancel", IDCANCEL, 140, 200, 48, 14
+
+	CONTROL "", IDC_PROGRAMGUIDETOOLBAR_ITEMLIST, WC_LISTVIEW, WS_CHILD | WS_VISIBLE | WS_BORDER | WS_HSCROLL | WS_VSCROLL | WS_TABSTOP | LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_NOCOLUMNHEADER, 16, 20, 112, 60
+	PUSHBUTTON "&Up", IDC_PROGRAMGUIDETOOLBAR_ITEMLIST_UP, 132, 20, 48, 14
+	PUSHBUTTON "&Down", IDC_PROGRAMGUIDETOOLBAR_ITEMLIST_DOWN, 132, 38, 48, 14
+	GROUPBOX "&Item", -1, 8, 8, 180, 80, WS_CLIPSIBLINGS
+
+	LTEXT "Number of &buttons displayed:", -1, 16, 106, 60, 8
+	COMBOBOX IDC_PROGRAMGUIDETOOLBAR_DATEBAR_BUTTONCOUNT, 80, 104, 24, 128, WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWNLIST
+	GROUPBOX "Date bar", -1, 8, 92, 180, 32, WS_CLIPSIBLINGS
+
+	AUTORADIOBUTTON "Specify &interval", IDC_PROGRAMGUIDETOOLBAR_TIMEBAR_TIME_INTERVAL, 16, 142, 60, 9, WS_GROUP
+	AUTORADIOBUTTON "Specify &time", IDC_PROGRAMGUIDETOOLBAR_TIMEBAR_TIME_CUSTOM, 16, 158, 60, 9
+	COMBOBOX IDC_PROGRAMGUIDETOOLBAR_TIMEBAR_INTERVAL, 80, 140, 24, 80, WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWNLIST
+	LTEXT "Time interval", IDC_PROGRAMGUIDETOOLBAR_TIMEBAR_INTERVAL_UNIT, 108, 142, 32, 8
+	EDITTEXT IDC_PROGRAMGUIDETOOLBAR_TIMEBAR_CUSTOMTIME, 80, 156, 100, 12, ES_AUTOHSCROLL
+	LTEXT "Maximum &button count:", -1, 16, 174, 60, 8
+	COMBOBOX IDC_PROGRAMGUIDETOOLBAR_TIMEBAR_MAXBUTTONCOUNT, 80, 172, 24, 128, WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWNLIST
+	GROUPBOX "Time bar", -1, 8, 128, 180, 64, WS_CLIPSIBLINGS
+END
+
+IDD_FEATUREDEVENTS DIALOG 0, 0, 320, 292
+STYLE WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME
+EXSTYLE WS_EX_DLGMODALFRAME
+CAPTION "Featured Programs"
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	DEFPUSHBUTTON "OK", IDOK, 212, 268, 48, 16, WS_CLIPSIBLINGS
+	PUSHBUTTON "&Cancel", IDCANCEL, 264, 268, 48, 16, WS_CLIPSIBLINGS
+	LTEXT "Default channels to search:", -1, 8, 8, 104, 8, WS_CLIPSIBLINGS
+	CONTROL "", IDC_FEATUREDEVENTS_SERVICELIST, WC_LISTVIEW, WS_CHILD | WS_VISIBLE | WS_BORDER | WS_HSCROLL | WS_VSCROLL | WS_TABSTOP | WS_CLIPSIBLINGS | LVS_REPORT | LVS_SINGLESEL | LVS_NOCOLUMNHEADER | LVS_ALIGNTOP, 8, 20, 104, 240
+	PUSHBUTTON "Select &all", IDC_FEATUREDEVENTS_SERVICELIST_CHECKALL, 12, 264, 48, 14, WS_CLIPSIBLINGS
+	PUSHBUTTON "&Clear all", IDC_FEATUREDEVENTS_SERVICELIST_UNCHECKALL, 64, 264, 48, 14, WS_CLIPSIBLINGS
+	LTEXT "Search conditions:", -1, 120, 8, 40, 8, WS_CLIPSIBLINGS
+	CONTROL "", IDC_FEATUREDEVENTS_SEARCHSETTINGSLIST, WC_LISTVIEW, WS_CHILD | WS_VISIBLE | WS_BORDER | WS_HSCROLL | WS_VSCROLL | WS_TABSTOP | WS_CLIPSIBLINGS | LVS_REPORT | LVS_NOSORTHEADER | LVS_SINGLESEL | LVS_SHOWSELALWAYS, 120, 20, 192, 160
+	PUSHBUTTON "&Edit...", IDC_FEATUREDEVENTS_SEARCHSETTINGSLIST_EDIT, 120, 184, 48, 14, WS_CLIPSIBLINGS
+	PUSHBUTTON "De&lete", IDC_FEATUREDEVENTS_SEARCHSETTINGSLIST_DELETE, 120, 202, 48, 14, WS_CLIPSIBLINGS
+	PUSHBUTTON "&Add...", IDC_FEATUREDEVENTS_SEARCHSETTINGSLIST_ADD, 176, 184, 48, 14, WS_CLIPSIBLINGS
+	PUSHBUTTON "&Duplicate...", IDC_FEATUREDEVENTS_SEARCHSETTINGSLIST_DUPLICATE, 176, 202, 48, 14, WS_CLIPSIBLINGS
+	PUSHBUTTON "Up(&P)", IDC_FEATUREDEVENTS_SEARCHSETTINGSLIST_UP, 232, 184, 48, 14, WS_CLIPSIBLINGS
+	PUSHBUTTON "Down", IDC_FEATUREDEVENTS_SEARCHSETTINGSLIST_DOWN, 232, 202, 48, 14, WS_CLIPSIBLINGS
+	RTEXT "Display &range:", IDC_FEATUREDEVENTS_PERIOD_LABEL, 120, 234, 64, 8, WS_CLIPSIBLINGS
+	EDITTEXT IDC_FEATUREDEVENTS_PERIOD, 188, 232, 32, 12, WS_CLIPSIBLINGS | ES_NUMBER | ES_AUTOHSCROLL | WS_CLIPSIBLINGS
+	CONTROL "", IDC_FEATUREDEVENTS_PERIOD_SPIN, UPDOWN_CLASS, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | WS_CLIPSIBLINGS | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_NOTHOUSANDS | UDS_SETBUDDYINT, 210, 232, 10, 12
+	LTEXT "Until after", IDC_FEATUREDEVENTS_PERIOD_UNIT, 222, 234, 40, 8, WS_CLIPSIBLINGS
+	RTEXT "Program information line coun&t:", IDC_FEATUREDEVENTS_EVENTTEXTLINES_LABEL, 120, 250, 64, 8, WS_CLIPSIBLINGS
+	EDITTEXT IDC_FEATUREDEVENTS_EVENTTEXTLINES, 188, 248, 32, 12, WS_CLIPSIBLINGS | ES_NUMBER | ES_AUTOHSCROLL | WS_CLIPSIBLINGS
+	CONTROL "", IDC_FEATUREDEVENTS_EVENTTEXTLINES_SPIN, UPDOWN_CLASS, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | WS_CLIPSIBLINGS | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_NOTHOUSANDS | UDS_SETBUDDYINT, 210, 248, 10, 12
+	LTEXT "lines (1-10)", IDC_FEATUREDEVENTS_EVENTTEXTLINES_UNIT, 222, 250, 40, 8, WS_CLIPSIBLINGS
+END
+
+IDD_FEATUREDEVENTSSEARCH DIALOG 0, 0, 420, 228
+CAPTION "Search conditions"
+STYLE DS_MODALFRAME | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	LTEXT "&Name:", -1, 8, 10, 32, 8
+	EDITTEXT IDC_FEATUREDEVENTSSEARCH_NAME, 40, 8, 80, 12, ES_AUTOHSCROLL
+	LTEXT "", IDC_FEATUREDEVENTSSEARCH_SETTINGSPLACE, 0, 20, 300, 176, NOT WS_VISIBLE
+	AUTOCHECKBOX "Specify target &channels", IDC_FEATUREDEVENTSSEARCH_USESERVICELIST, 308, 8, 96, 9
+	CONTROL "", IDC_FEATUREDEVENTSSEARCH_SERVICELIST, WC_LISTVIEW, WS_CHILD | WS_VISIBLE | WS_BORDER | WS_HSCROLL | WS_VSCROLL | WS_TABSTOP | WS_CLIPSIBLINGS | LVS_REPORT | LVS_SINGLESEL | LVS_NOCOLUMNHEADER | LVS_ALIGNTOP, 308, 20, 104, 160
+	PUSHBUTTON "Select All", IDC_FEATUREDEVENTSSEARCH_SERVICELIST_CHECKALL, 336, 182, 36, 14
+	PUSHBUTTON "Deselect All", IDC_FEATUREDEVENTSSEARCH_SERVICELIST_UNCHECKALL, 376, 182, 36, 14
+	DEFPUSHBUTTON "OK", IDOK, 312, 204, 48, 16
+	PUSHBUTTON "&Cancel", IDCANCEL, 364, 204, 48, 16
+END
+
+IDD_SURROUNDOPTIONS DIALOG 16, 16, 232, 244
+CAPTION "5.1ch Settings"
+STYLE DS_MODALFRAME | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	AUTOCHECKBOX "Specify downmix assignment(&C)", IDC_SURROUND_USECUSTOMDOWNMIXMATRIX, 12, 8, 136, 9
+	CTEXT "Front left", IDC_SURROUND_DOWNMIXMATRIX_FL_LABEL, 52, 20, 24, 8
+	CTEXT "Front right", IDC_SURROUND_DOWNMIXMATRIX_FR_LABEL, 80, 20, 24, 8
+	CTEXT "Center", IDC_SURROUND_DOWNMIXMATRIX_FC_LABEL, 108, 20, 24, 8
+	CTEXT "LFE", IDC_SURROUND_DOWNMIXMATRIX_LFE_LABEL, 136, 20, 24, 8
+	CTEXT "Rear left", IDC_SURROUND_DOWNMIXMATRIX_SL_LABEL, 164, 20, 24, 8
+	CTEXT "Rear right", IDC_SURROUND_DOWNMIXMATRIX_SR_LABEL, 192, 20, 24, 8
+	RTEXT "Left:", IDC_SURROUND_DOWNMIXMATRIX_L_LABEL, 24, 34, 24, 8
+	RTEXT "Right:", IDC_SURROUND_DOWNMIXMATRIX_R_LABEL, 24, 50, 24, 8
+	EDITTEXT IDC_SURROUND_DOWNMIXMATRIX_L_FL, 52, 32, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_DOWNMIXMATRIX_L_FR, 80, 32, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_DOWNMIXMATRIX_L_FC, 108, 32, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_DOWNMIXMATRIX_L_LFE, 136, 32, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_DOWNMIXMATRIX_L_SL, 164, 32, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_DOWNMIXMATRIX_L_SR, 192, 32, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_DOWNMIXMATRIX_R_FL, 52, 48, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_DOWNMIXMATRIX_R_FR, 80, 48, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_DOWNMIXMATRIX_R_FC, 108, 48, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_DOWNMIXMATRIX_R_LFE, 136, 48, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_DOWNMIXMATRIX_R_SL, 164, 48, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_DOWNMIXMATRIX_R_SR, 192, 48, 24, 12, ES_AUTOHSCROLL
+	PUSHBUTTON "&Defaults", IDC_SURROUND_DOWNMIXMATRIX_DEFAULT, 152, 62, 64, 14
+	GROUPBOX "", -1, 8, 8, 216, 76, WS_CLIPSIBLINGS
+
+	AUTOCHECKBOX "Specify channel assignment(&M)", IDC_SURROUND_USECUSTOMMIXINGMATRIX, 12, 88, 120, 9
+	CTEXT "Front left", IDC_SURROUND_MIXINGMATRIX_IN_FL_LABEL, 52, 100, 24, 8
+	CTEXT "Front right", IDC_SURROUND_MIXINGMATRIX_IN_FR_LABEL, 80, 100, 24, 8
+	CTEXT "Center", IDC_SURROUND_MIXINGMATRIX_IN_FC_LABEL, 108, 100, 24, 8
+	CTEXT "LFE", IDC_SURROUND_MIXINGMATRIX_IN_LFE_LABEL, 136, 100, 24, 8
+	CTEXT "Rear left", IDC_SURROUND_MIXINGMATRIX_IN_SL_LABEL, 164, 100, 24, 8
+	CTEXT "Rear right", IDC_SURROUND_MIXINGMATRIX_IN_SR_LABEL, 192, 100, 24, 8
+	RTEXT "Front left:", IDC_SURROUND_MIXINGMATRIX_OUT_FL_LABEL, 24, 114, 24, 8
+	RTEXT "Front right:", IDC_SURROUND_MIXINGMATRIX_OUT_FR_LABEL, 24, 130, 24, 8
+	RTEXT "Center:", IDC_SURROUND_MIXINGMATRIX_OUT_FC_LABEL, 24, 146, 24, 8
+	RTEXT "LFE:", IDC_SURROUND_MIXINGMATRIX_OUT_LFE_LABEL, 24, 162, 24, 8
+	RTEXT "Rear left:", IDC_SURROUND_MIXINGMATRIX_OUT_SL_LABEL, 24, 178, 24, 8
+	RTEXT "Rear right:", IDC_SURROUND_MIXINGMATRIX_OUT_SR_LABEL, 24, 194, 24, 8
+	EDITTEXT IDC_SURROUND_MIXINGMATRIX_FL_FL, 52, 112, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_MIXINGMATRIX_FL_FR, 80, 112, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_MIXINGMATRIX_FL_FC, 108, 112, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_MIXINGMATRIX_FL_LFE, 136, 112, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_MIXINGMATRIX_FL_SL, 164, 112, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_MIXINGMATRIX_FL_SR, 192, 112, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_MIXINGMATRIX_FR_FL, 52, 128, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_MIXINGMATRIX_FR_FR, 80, 128, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_MIXINGMATRIX_FR_FC, 108, 128, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_MIXINGMATRIX_FR_LFE, 136, 128, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_MIXINGMATRIX_FR_SL, 164, 128, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_MIXINGMATRIX_FR_SR, 192, 128, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_MIXINGMATRIX_FC_FL, 52, 144, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_MIXINGMATRIX_FC_FR, 80, 144, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_MIXINGMATRIX_FC_FC, 108, 144, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_MIXINGMATRIX_FC_LFE, 136, 144, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_MIXINGMATRIX_FC_SL, 164, 144, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_MIXINGMATRIX_FC_SR, 192, 144, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_MIXINGMATRIX_LFE_FL, 52, 160, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_MIXINGMATRIX_LFE_FR, 80, 160, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_MIXINGMATRIX_LFE_FC, 108, 160, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_MIXINGMATRIX_LFE_LFE, 136, 160, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_MIXINGMATRIX_LFE_SL, 164, 160, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_MIXINGMATRIX_LFE_SR, 192, 160, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_MIXINGMATRIX_SL_FL, 52, 176, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_MIXINGMATRIX_SL_FR, 80, 176, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_MIXINGMATRIX_SL_FC, 108, 176, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_MIXINGMATRIX_SL_LFE, 136, 176, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_MIXINGMATRIX_SL_SL, 164, 176, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_MIXINGMATRIX_SL_SR, 192, 176, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_MIXINGMATRIX_SR_FL, 52, 192, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_MIXINGMATRIX_SR_FR, 80, 192, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_MIXINGMATRIX_SR_FC, 108, 192, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_MIXINGMATRIX_SR_LFE, 136, 192, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_MIXINGMATRIX_SR_SL, 164, 192, 24, 12, ES_AUTOHSCROLL
+	EDITTEXT IDC_SURROUND_MIXINGMATRIX_SR_SR, 192, 192, 24, 12, ES_AUTOHSCROLL
+	GROUPBOX "", -1, 8, 88, 216, 124, WS_CLIPSIBLINGS
+
+	DEFPUSHBUTTON "OK", IDOK, 124, 220, 48, 16
+	PUSHBUTTON "&Cancel", IDCANCEL, 176, 220, 48, 16
+END
+
+IDD_CHANNELINPUTOPTIONS DIALOG 16, 16, 192, 118
+CAPTION "Channel number entry settings"
+STYLE DS_MODALFRAME | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	DEFPUSHBUTTON "OK", IDOK, 84, 96, 48, 14
+	PUSHBUTTON "&Cancel", IDCANCEL, 136, 96, 48, 14
+	PUSHBUTTON "&Help", IDC_CHANNELINPUT_HELP, 8, 96, 48, 14
+
+	RTEXT "&Digit keys:", -1, 8, 10, 72, 8
+	COMBOBOX IDC_CHANNELINPUT_DIGITKEYMODE, 84, 8, 64, 80, WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWNLIST
+	RTEXT "Numeric keypad(&N):", -1, 8, 26, 72, 8
+	COMBOBOX IDC_CHANNELINPUT_NUMPADKEYMODE, 84, 24, 64, 80, WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWNLIST
+	RTEXT "F1～F12 &keys:", -1, 8, 42, 72, 8
+	COMBOBOX IDC_CHANNELINPUT_FUNCTIONKEYMODE, 84, 40, 64, 80, WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWNLIST
+	RTEXT "Input &timeout:", -1, 8, 62, 72, 8
+	EDITTEXT IDC_CHANNELINPUT_TIMEOUT, 84, 60, 32, 12, ES_NUMBER | ES_AUTOHSCROLL
+	LTEXT "Milliseconds (1/1000 sec)", -1, 120, 62, 64, 8
+	RTEXT "Action on t&imeout:", -1, 8, 78, 72, 8
+	COMBOBOX IDC_CHANNELINPUT_TIMEOUTMODE, 84, 76, 64, 64, WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWNLIST
+END
+
+IDD_DIRECTWRITEOPTIONS DIALOG 16, 16, 236, 154
+CAPTION "DirectWrite Settings"
+STYLE DS_MODALFRAME | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
+BEGIN
+	DEFPUSHBUTTON "OK", IDOK, 132, 132, 48, 14
+	PUSHBUTTON "&Cancel", IDCANCEL, 184, 132, 48, 14
+	PUSHBUTTON "&Test", IDC_DIRECTWRITEOPTIONS_TEST, 8, 132, 48, 14
+
+	AUTOCHECKBOX "Rendering &mode", IDC_DIRECTWRITEOPTIONS_RENDERINGMODE_ENABLE, 8, 10, 88, 9
+	COMBOBOX IDC_DIRECTWRITEOPTIONS_RENDERINGMODE, 100, 8, 128, 80, WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWNLIST
+	AUTOCHECKBOX "&Gamma", IDC_DIRECTWRITEOPTIONS_GAMMA_ENABLE, 8, 26, 88, 9
+	EDITTEXT IDC_DIRECTWRITEOPTIONS_GAMMA, 100, 24, 24, 12, ES_AUTOHSCROLL
+	LTEXT "(0.01～256)", IDC_DIRECTWRITEOPTIONS_GAMMA_RANGE, 128, 26, 48, 8
+	AUTOCHECKBOX "&Contrast", IDC_DIRECTWRITEOPTIONS_ENHANCEDCONTRAST_ENABLE, 8, 42, 88, 9
+	EDITTEXT IDC_DIRECTWRITEOPTIONS_ENHANCEDCONTRAST, 100, 40, 24, 12, ES_AUTOHSCROLL
+	LTEXT "(0～)", IDC_DIRECTWRITEOPTIONS_ENHANCEDCONTRAST_RANGE, 128, 42, 24, 8
+	AUTOCHECKBOX "ClearType &level", IDC_DIRECTWRITEOPTIONS_CLEARTYPELEVEL_ENABLE, 8, 58, 88, 9
+	EDITTEXT IDC_DIRECTWRITEOPTIONS_CLEARTYPELEVEL, 100, 56, 24, 12, ES_AUTOHSCROLL
+	LTEXT "(0.00～1.00)", IDC_DIRECTWRITEOPTIONS_CLEARTYPELEVEL_RANGE, 128, 56, 48, 8
+	AUTOCHECKBOX "&Pixel structure", IDC_DIRECTWRITEOPTIONS_PIXELGEOMETRY_ENABLE, 8, 74, 88, 9
+	COMBOBOX IDC_DIRECTWRITEOPTIONS_PIXELGEOMETRY, 100, 72, 64, 80, WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWNLIST
+	LTEXT "", IDC_DIRECTWRITEOPTIONS_PREVIEW, 8, 92, 220, 32, SS_OWNERDRAW | SS_SUNKEN
+END
+
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION VERSION_MAJOR, VERSION_MINOR, VERSION_BUILD, VERSION_REVISION
+ PRODUCTVERSION VERSION_MAJOR, VERSION_MINOR, VERSION_BUILD, VERSION_REVISION
+ FILEFLAGSMASK 0x3FL
+#ifdef _DEBUG
+ FILEFLAGS 0x1L
+#else
+ FILEFLAGS 0x0L
+#endif
+ FILEOS 0x4L
+ FILETYPE 0x1L
+ FILESUBTYPE 0x0L
+BEGIN
+	BLOCK "StringFileInfo"
+	BEGIN
+		BLOCK "041104B0"
+		BEGIN
+			VALUE "Comments", "pbcnx-tvtest-phl - English UI resources generated from TVTest.rc by docs\\tools\\rc_translate.py\0"
+			VALUE "CompanyName", APP_NAME_A "\0"
+			VALUE "FileDescription", APP_NAME_A "\0"
+			VALUE "FileVersion", VERSION_TEXT_A "\0"
+			VALUE "InternalName", "TVTest.en-US.dll\0"
+			VALUE "LegalCopyright", APP_NAME_A "\0"
+			VALUE "OriginalFilename", "TVTest.en-US.dll\0"
+#ifdef _DEBUG
+			VALUE "PrivateBuild", "\0"
+#endif
+			VALUE "ProductName", APP_NAME_A "\0"
+			VALUE "ProductVersion", VERSION_TEXT_A "\0"
+#ifdef _DEBUG
+			VALUE "SpecialBuild", "\0"
+#endif
+		END
+	END
+	BLOCK "VarFileInfo"
+	BEGIN
+		VALUE "Translation", 0x411, 1200
+	END
+END
+
+
+STRINGTABLE
+BEGIN
+	59000, "General"
+	59001, "Region"
+	59002, "View"
+	59003, "OSD"
+	59004, "Notification bar"
+	59005, "Status bar"
+	59006, "Side bar"
+	59007, "Menu"
+	59008, "Panel"
+	59009, "Theme/Color"
+	59010, "Operation"
+	59011, "Key assignment"
+	59012, "Remote control"
+	59013, "BonDriver settings"
+	59014, "Video"
+	59015, "Audio"
+	59016, "Playback"
+	59017, "Recording"
+	59018, "Capture"
+	59019, "Channel scan"
+	59020, "EPG/Program information"
+	59021, "EPG program guide"
+	59022, "Plugin"
+	59023, "TS processor"
+	59024, "Log"
+	59100, "The language change takes effect after a restart.\nRestart now?"
+	59101, "Emergency Warning:"
+	59102, "Emergency warning has ended"
+	59103, "%d areas"
+	59104, "Emergency &warnings"
+	59105, "Your &location:"
+	59106, "Show All Alerts"
+	59107, "Keep the warning visible while it is active"
+	59108, "Warnings appear in the notification bar. With no area selected, every warning is shown and none is marked as yours."
+	59109, "Service"
+	59110, "Service %d"
+	59111, "Network services"
+	59112, "Language %d"
+	59113, "&Text coding:"
+	59114, "Auto (recommended)"
+	59115, "ARIB (strict)"
+	59116, "Unicode (UTF-8)"
+	59117, "No program information"
+	59118, "Driver name repaired (the driver returned it one byte per character)"
+	59025, "PHILIPPINE REGION SETTING"
+	59026, "PHL Region"
+	59027, "JAPANESE REGION SETTING"
+	59028, "JPN Region"
+	59119, "Area Code: "
+	59120, "Area:"
+	59121, "Unknown"
+	59122, "Philippines"
+	59123, "Japan"
+	59124, "None"
+	59125, "Do nothing"
+	59126, "List order"
+	59127, "Channel number order"
+	59128, "　<Separator>"
+	59129, "(Separator)"
+	59130, "Normal (playback first)"
+	59131, "Higher"
+	59132, "Highest (recording first)"
+	59133, "This region is active."
+	59134, "This region is not active. Switch it with Region on the General page."
+	59135, "Channel"
+	59136, "Video size"
+	59137, "Volume"
+	59138, "Audio"
+	59139, "Recording"
+	59140, "Capture"
+	59141, "Error"
+	59142, "Signal level"
+	59143, "Clock"
+	59144, "Program information"
+	59145, "Buffering"
+	59146, "Tuner"
+	59147, "Bitrate"
+	59148, "Favorites"
+	59149, "The region change takes effect after a restart.\nRestart now?"
+	59150, "Region"
+	59151, "Caution: Program will restart"
+	60000, "Stop recording?"
+	60001, "Confirm stop"
+	60002, "Confirm exit"
+	60003, "Please set the save folder in the settings."
+	60004, "Please set the file name in the settings."
+	60005, "Recording. Change the channel?"
+	60006, "Confirm channel change"
+	60007, "Only the current service is being recorded.\r\n"
+	60008, "Changing the service may stop the recording playing back correctly.\r\n"
+	60009, "Change the service?"
+	60010, "Confirm change"
+	60011, "Recording now.\r\nExit anyway?"
+	60012, "A recording is scheduled.\r\n"
+	60013, "Exiting will cancel the recording.\r\n"
+	60014, "Exit anyway?"
+	60015, "Don't use (TS output)"
+	60016, "Do nothing"
+	60017, "Recording folder:"
+	60018, "The recording folder {} does not exist.\n"
+	60019, "Create it?"
+	60020, "The capture folder {} does not exist.\nCreate it?"
+	60021, "The recording folder {} does not exist.\nCreate it?"
+	60022, "Status bar background 1"
+	60023, "Status bar background 2"
+	60024, "Status bar text"
+	60025, "Status bar item border"
+	60026, "Status bar lower row background 1"
+	60027, "Status bar lower row background 2"
+	60028, "Status bar lower row text"
+	60029, "Status bar lower row border"
+	60030, "Status bar selected background 1"
+	60031, "Status bar selected background 2"
+	60032, "Status bar selected text"
+	60033, "Status bar selected border"
+	60034, "Status bar border"
+	60035, "Status bar recording dot"
+	60036, "Status bar program elapsed background 1"
+	60037, "Status bar program elapsed background 2"
+	60038, "Status bar program elapsed border"
+	60039, "Status bar program elapsed bar 1"
+	60040, "Status bar program elapsed bar 2"
+	60041, "Status bar program elapsed bar border"
+	60042, "Splitter"
+	60043, "Screen border"
+	60044, "Window frame"
+	60045, "Window frame border"
+	60046, "Window active frame"
+	60047, "Window active frame border"
+	60048, "Panel background"
+	60049, "Panel text"
+	60050, "Panel tab background 1"
+	60051, "Panel tab background 2"
+	60052, "Panel tab text"
+	60053, "Panel tab border"
+	60054, "Panel selected tab background 1"
+	60055, "Panel selected tab background 2"
+	60056, "Panel selected tab text"
+	60057, "Panel selected tab border"
+	60058, "Panel tab margin 1"
+	60059, "Panel tab margin 2"
+	60060, "Panel tab margin border"
+	60061, "Panel tab line"
+	60062, "Panel title background 1"
+	60063, "Panel title background 2"
+	60064, "Panel title text"
+	60065, "Panel title border"
+	60066, "Information panel program information background"
+	60067, "Information panel program information text"
+	60068, "Information panel program information border"
+	60069, "Information panel button background 1"
+	60070, "Information panel button background 2"
+	60071, "Information panel button text"
+	60072, "Information panel button border"
+	60073, "Information panel selected button background 1"
+	60074, "Information panel selected button background 2"
+	60075, "Information panel selected button text"
+	60076, "Information panel selected button border"
+	60077, "Program guide panel station name background 1"
+	60078, "Program guide panel station name background 2"
+	60079, "Program guide panel station name text"
+	60080, "Program guide panel station name border"
+	60081, "Program guide panel current station name background 1"
+	60082, "Program guide panel current station name background 2"
+	60083, "Program guide panel current station name text"
+	60084, "Program guide panel current station name border"
+	60085, "Program guide panel button background 1"
+	60086, "Program guide panel button background 2"
+	60087, "Program guide panel button text"
+	60088, "Program guide panel button border"
+	60089, "Program guide panel selected button background 1"
+	60090, "Program guide panel selected button background 2"
+	60091, "Program guide panel selected button text"
+	60092, "Program guide panel selected button border"
+	60093, "Program guide panel program description background 1"
+	60094, "Program guide panel program description background 2"
+	60095, "Program guide panel program description text"
+	60096, "Program guide panel program description border"
+	60097, "Program guide panel current program description background 1"
+	60098, "Program guide panel current program description background 2"
+	60099, "Program guide panel current program description text"
+	60100, "Program guide panel current program description border"
+	60101, "Program guide panel program name background 1"
+	60102, "Program guide panel program name background 2"
+	60103, "Program guide panel program name text"
+	60104, "Program guide panel program name border"
+	60105, "Program guide panel current program name background 1"
+	60106, "Program guide panel current program name background 2"
+	60107, "Program guide panel current program name text"
+	60108, "Program guide panel current program name border"
+	60109, "Channel panel station name background 1"
+	60110, "Channel panel station name background 2"
+	60111, "Channel panel station name text"
+	60112, "Channel panel station name border"
+	60113, "Channel panel current station name background 1"
+	60114, "Channel panel current station name background 2"
+	60115, "Channel panel current station name text"
+	60116, "Channel panel current station name border"
+	60117, "Channel panel program name 1 background 1"
+	60118, "Channel panel program name 1 background 2"
+	60119, "Channel panel program name 1 text"
+	60120, "Channel panel program name 1 border"
+	60121, "Channel panel program name 2 background 1"
+	60122, "Channel panel program name 2 background 2"
+	60123, "Channel panel program name 2 text"
+	60124, "Channel panel program name 2 border"
+	60125, "Channel panel selected program name 1 background 1"
+	60126, "Channel panel selected program name 1 background 2"
+	60127, "Channel panel selected program name 1 text"
+	60128, "Channel panel selected program name 1 border"
+	60129, "Channel panel selected program name 2 background 1"
+	60130, "Channel panel selected program name 2 background 2"
+	60131, "Channel panel selected program name 2 text"
+	60132, "Channel panel selected program name 2 border"
+	60133, "Channel panel highlight mark background 1"
+	60134, "Channel panel highlight mark background 2"
+	60135, "Channel panel highlight mark border"
+	60136, "Channel panel program elapsed bar 1"
+	60137, "Channel panel program elapsed bar 2"
+	60138, "Channel panel program elapsed bar border"
+	60139, "Channel panel selected program elapsed bar 1"
+	60140, "Channel panel selected program elapsed bar 2"
+	60141, "Channel panel selected program elapsed bar border"
+	60142, "Control panel background 1"
+	60143, "Control panel background 2"
+	60144, "Control panel text"
+	60145, "Control panel item border"
+	60146, "Control panel selected background 1"
+	60147, "Control panel selected background 2"
+	60148, "Control panel selected text"
+	60149, "Control panel selected item border"
+	60150, "Control panel check background 1"
+	60151, "Control panel check background 2"
+	60152, "Control panel check text"
+	60153, "Control panel check item border"
+	60154, "Control panel margin"
+	60155, "Caption panel background"
+	60156, "Caption panel text"
+	60157, "Title bar background 1"
+	60158, "Title bar background 2"
+	60159, "Title bar text"
+	60160, "Title bar text border"
+	60161, "Title bar icon background 1"
+	60162, "Title bar icon background 2"
+	60163, "Title bar icon"
+	60164, "Title bar icon border"
+	60165, "Title bar selected background 1"
+	60166, "Title bar selected background 2"
+	60167, "Title bar selected icon"
+	60168, "Title bar selected icon border"
+	60169, "Title bar border"
+	60170, "Side bar background 1"
+	60171, "Side bar background 2"
+	60172, "Side bar icon"
+	60173, "Side bar item border"
+	60174, "Side bar selected background 1"
+	60175, "Side bar selected background 2"
+	60176, "Side bar selected icon"
+	60177, "Side bar selected border"
+	60178, "Side bar check background 1"
+	60179, "Side bar check background 2"
+	60180, "Side bar check icon"
+	60181, "Side bar check border"
+	60182, "Side bar border"
+	60183, "Notification bar background 1"
+	60184, "Notification bar background 2"
+	60185, "Notification bar text"
+	60186, "Notification bar warning text"
+	60187, "Notification bar error text"
+	60188, "Program information popup background"
+	60189, "Program information popup text"
+	60190, "Program information popup program name"
+	60191, "EPG program guide background"
+	60192, "EPG program guide program description"
+	60193, "EPG program guide program name"
+	60194, "EPG program guide search program description"
+	60195, "EPG program guide search program name"
+	60196, "EPG program guide search program background"
+	60197, "EPG program guide search program frame"
+	60198, "EPG program guide highlight mark background 1"
+	60199, "EPG program guide highlight mark background 2"
+	60200, "EPG program guide highlight mark border"
+	60201, "EPG program guide channel name background 1"
+	60202, "EPG program guide channel name background 2"
+	60203, "EPG program guide channel name text"
+	60204, "EPG program guide channel name emphasized text"
+	60205, "EPG program guide channel name selected background 1"
+	60206, "EPG program guide channel name selected background 2"
+	60207, "EPG program guide channel name selected text"
+	60208, "EPG program guide date and time background 1"
+	60209, "EPG program guide date and time background 2"
+	60210, "EPG program guide 00-02 h background 1"
+	60211, "EPG program guide 00-02 h background 2"
+	60212, "EPG program guide 03-05 h background 1"
+	60213, "EPG program guide 03-05 h background 2"
+	60214, "EPG program guide 06-08 h background 1"
+	60215, "EPG program guide 06-08 h background 2"
+	60216, "EPG program guide 09-11 h background 1"
+	60217, "EPG program guide 09-11 h background 2"
+	60218, "EPG program guide 12-14 h background 1"
+	60219, "EPG program guide 12-14 h background 2"
+	60220, "EPG program guide 15-17 h background 1"
+	60221, "EPG program guide 15-17 h background 2"
+	60222, "EPG program guide 18-20 h background 1"
+	60223, "EPG program guide 18-20 h background 2"
+	60224, "EPG program guide 21-23 h background 1"
+	60225, "EPG program guide 21-23 h background 2"
+	60226, "EPG program guide time text"
+	60227, "EPG program guide time line"
+	60228, "EPG program guide current time line"
+	60229, "EPG program guide date button text"
+	60230, "EPG program guide date button Sunday text"
+	60231, "EPG program guide date button Saturday text"
+	60232, "EPG program guide date button background 1"
+	60233, "EPG program guide date button background 2"
+	60234, "EPG program guide date button border"
+	60235, "EPG program guide date button selected text"
+	60236, "EPG program guide date button selected background 1"
+	60237, "EPG program guide date button selected background 2"
+	60238, "EPG program guide date button selected border"
+	60239, "EPG program guide date button hot text"
+	60240, "EPG program guide date button hot background 1"
+	60241, "EPG program guide date button hot background 2"
+	60242, "EPG program guide date button hot border"
+	60243, "EPG program guide News"
+	60244, "EPG program guide Sports"
+	60245, "EPG program guide Information"
+	60246, "EPG program guide Drama"
+	60247, "EPG program guide Music"
+	60248, "EPG program guide Variety"
+	60249, "EPG program guide Film"
+	60250, "EPG program guide Animation/Special effects"
+	60251, "EPG program guide Documentary/Culture"
+	60252, "EPG program guide Theater/Performance"
+	60253, "EPG program guide Hobbies/Education"
+	60254, "EPG program guide Welfare"
+	60255, "EPG program guide Other programs"
+	60256, "Other"
+	60257, "Sports"
+	60258, "(End time not set)"
+	60259, "-"
+	60260, "Program description"
+	60261, "News/Report"
+	60262, "Regular/General"
+	60263, "Weather"
+	60264, "Feature/Documentary"
+	60265, "Politics/Diet"
+	60266, "Economy/Markets"
+	60267, "Overseas/International"
+	60268, "Commentary"
+	60269, "Debate/Meeting"
+	60270, "News special"
+	60271, "Local/Regional"
+	60272, "Transport"
+	60273, "Sports news"
+	60274, "Baseball"
+	60275, "Football"
+	60276, "Golf"
+	60277, "Other ball games"
+	60278, "Sumo/Combat sports"
+	60279, "Olympics/International"
+	60280, "Marathon/Track/Swimming"
+	60281, "Motorsport"
+	60282, "Marine/Winter sports"
+	60283, "Horse racing/Public racing"
+	60284, "Information/Wide show"
+	60285, "Entertainment/Wide show"
+	60286, "Fashion"
+	60287, "Living/Housing"
+	60288, "Health/Medical"
+	60289, "Shopping"
+	60290, "Food/Cooking"
+	60291, "Events"
+	60292, "Program introductions/Notices"
+	60293, "Drama"
+	60294, "Domestic drama"
+	60295, "Foreign drama"
+	60296, "Period drama"
+	60297, "Music"
+	60298, "Domestic rock/pop"
+	60299, "Foreign rock/pop"
+	60300, "Classical/Opera"
+	60301, "Jazz/Fusion"
+	60302, "Kayokyoku/Enka"
+	60303, "Live/Concert"
+	60304, "Rankings/Requests"
+	60305, "Karaoke/Singing"
+	60306, "Folk/Japanese music"
+	60307, "Children's songs/Kids"
+	60308, "Ethnic/World music"
+	60309, "Variety"
+	60310, "Quiz"
+	60311, "Games"
+	60312, "Talk variety"
+	60313, "Comedy"
+	60314, "Music variety"
+	60315, "Travel variety"
+	60316, "Cooking variety"
+	60317, "Film"
+	60318, "Foreign film"
+	60319, "Japanese film"
+	60320, "Animation"
+	60321, "Animation/Special effects"
+	60322, "Domestic animation"
+	60323, "Foreign animation"
+	60324, "Special effects"
+	60325, "Documentary/Culture"
+	60326, "Social affairs/Current events"
+	60327, "History/Travelogue"
+	60328, "Nature/Animals/Environment"
+	60329, "Space/Science/Medicine"
+	60330, "Culture/Traditional culture"
+	60331, "Literature"
+	60332, "Documentaries in general"
+	60333, "Interviews/Debate"
+	60334, "Theater/Performance"
+	60335, "Modern drama/New drama"
+	60336, "Musical"
+	60337, "Dance/Ballet"
+	60338, "Rakugo/Entertainment"
+	60339, "Kabuki/Classics"
+	60340, "Hobbies/Education"
+	60341, "Travel/Fishing/Outdoors"
+	60342, "Gardening/Pets/Crafts"
+	60343, "Music/Art/Crafts"
+	60344, "Go/Shogi"
+	60345, "Mahjong/Pachinko"
+	60346, "Cars/Motorcycles"
+	60347, "Computers/TV games"
+	60348, "Conversation/Languages"
+	60349, "Preschool/Primary school"
+	60350, "Lower/Upper secondary"
+	60351, "University/Exams"
+	60352, "Lifelong learning/Qualifications"
+	60353, "Education issues"
+	60354, "Welfare"
+	60355, "Elderly"
+	60356, "Disabled"
+	60357, "Social welfare"
+	60358, "Volunteering"
+	60359, "Sign language"
+	60360, "Text (captions)"
+	60361, "Audio description"
+	60362, "Minute"
+	60363, "Minute (2 digits)"
+	60364, "Second"
+	60365, "Second (2 digits)"
+	60366, "Date (year/month/day)"
+	60367, "Year"
+	60368, "Year (last 2 digits)"
+	60369, "Month"
+	60370, "Month (2 digits)"
+	60371, "Day"
+	60372, "Day (2 digits)"
+	60373, "Time (hour+minute+second)"
+	60374, "Hour"
+	60375, "Hour (2 digits)"
+	60376, "Day of week (kanji)"
+	60377, "Hours"
+	60378, "Hours (2 digits)"
+	60379, "Channel name"
+	60380, "Channel number"
+	60381, "Channel number (2 digits)"
+	60382, "Channel number (3 digits)"
+	60383, "Program name"
+	60384, "Program title"
+	60385, "Program information marks"
+	60386, "Event ID"
+	60387, "Service name"
+	60388, "Service ID"
+	60389, "Tuner file name"
+	60390, "Tuner name"
+	60391, "Hyphen separated"
+	60392, "Slash separated"
+	60393, "Backslash separated"
+	60394, "Current date and time"
+	60395, "Program start date and time"
+	60396, "Program end date and time"
+	60397, "TOT date and time"
+	60398, "Program length"
+	60399, "Separator"
+	60400, "Africa Central TV"
+	60401, "ACTV 1"
+	60402, "[Dual][Sub] Today's news"
+	60403, "This is today's news."
+	60404, "Panel"
+	60405, "Main"
+	60406, "Sub {}"
+	60407, " (Rain-adaptive broadcast)"
+	60408, "Information"
+	60409, "Program guide"
+	60410, "Channel"
+	60411, "Control"
+	60412, "Captions"
+	60413, "Received the notification to enter suspend."
+	60414, "Received the notification to resume from suspend."
+	60415, "This channel is off the air."
+	60416, "Service changed. (SID {})"
+	60417, "An error occurred while writing to the file."
+	60418, "Notifying the emergency warning with a tray balloon."
+	60419, "S/PDIF passthrough output error"
+	60420, "Starting..."
+	60421, "&About"
+	60422, "To use the remote control, enable it under [Plugins] -> [HDUS Remote] in the menu."
+	60423, "Notice"
+	60424, " is running low on free space for recording."
+	60425, "Free space is running low."
+	60426, "The recording folder is running low on free space"
+	60427, "Main audio"
+	60428, "Sub audio"
+	60429, "Main+Sub audio"
+	60430, "Audio {}"
+	60431, "No audio"
+	60432, ": Video {}"
+	60433, "Video {}"
+	60434, "{}{}: Video {}"
+	60435, "No video"
+	60436, "Closing the window..."
+	60437, "● Rec"
+	60438, "■ Stop rec"
+	60439, "Loading the EPG file..."
+	60440, "Entering standby."
+	60441, "Resuming from standby."
+	60442, "Starting {} digit channel entry\n"
+	60443, "Channel entry finished\n"
+	60444, "&Left"
+	60445, "&Right"
+	60446, "&Up"
+	60447, "&Down"
+	60448, "&Copy"
+	60449, "&Expand tree"
+	60450, "Video"
+	60451, "Audio"
+	60452, "Caption{0} : PID {1:#04x} ({1}) / component tag {2:#02x}"
+	60453, "Data{0} : PID {1:#04x} ({1}) / component tag {2:#02x}"
+	60454, "Channel file format"
+	60455, "Network TS (NIT)"
+	60456, "Broadcaster (BIT)"
+	60457, "Network{0} : ONID {1:#04x} ({1})"
+	60458, "SI transmission parameters"
+	60459, "Version {} / updated {}/{:02}/{:02}"
+	60460, "Media type {}({}) / operational pattern {} / EIT[other] flag {} / transmission range {} days / cycle {} s"
+	60461, "Segments {} / cycle {} s"
+	60462, "NIT : cycle {} s"
+	60463, "SDT[actual] : cycle {} s"
+	60464, "SDT[other] : cycle {} s"
+	60465, "EIT[p/f actual] : H-EIT[p/f] cycle {} s / M-EIT cycle {} s / L-EIT cycle {} s / M-EIT programs {} / L-EIT programs {}"
+	60466, "EIT[p/f actual] : cycle {} s"
+	60467, "EIT[p/f other] : cycle {} s"
+	60468, "SDTT : cycle {} s"
+	60469, "BIT : cycle {} s"
+	60470, "NBIT[msg] : cycle {} s"
+	60471, "NBIT[ref] : cycle {} s"
+	60472, "LDT : cycle {} s"
+	60473, "CDT : cycle {} s"
+	60474, "Broadcaster"
+	60475, "Terrestrial broadcaster ID {} / broadcaster type {} / affiliation ID [{}]"
+	60476, "Related BS/CS broadcaster{0} : ONID {1:#04x} ({1}) / broadcaster ID {2}"
+	60477, "Broadcaster ID {} / {}"
+	60478, "Terrestrial distribution system"
+	60479, "TSID {0:#04x} ({0}) / area {1} / guard interval {2} / transmission mode {3}"
+	60480, "Frequency {} : {} MHz"
+	60481, "Satellite distribution system"
+	60482, "TS{0} : TSID {1:#04x} ({1}) / frequency {2}.{3:05} GHz"
+	60483, "Cable distribution system"
+	60484, "TS{0} : TSID {1:#04x} ({1}) / frequency {2}.{3:04} MHz / {4} / modulation {5}"
+	60485, "TSMF [53,15] single TS only"
+	60486, "Single TS"
+	60487, "Input"
+	60488, "Output"
+	60489, "Dropped"
+	60490, "Error"
+	60491, "Encrypted"
+	60492, "Content"
+	60493, "Data"
+	60494, "[Rpt]"
+	60495, "One week"
+	60496, "One day back"
+	60497, "One day forward"
+	60498, "Today"
+	60499, "{}{}{}/{}({}) {}:00-"
+	60500, "Now"
+	60501, "{}:00-"
+	60502, "EPG program guide"
+	60503, "All channels"
+	60504, "Tuning space {}"
+	60505, "From this guide"
+	60506, "From all programs"
+	60507, " - Building the program guide..."
+	60508, "Building the program guide..."
+	60509, "[New]"
+	60510, "{}/{}({}) {}"
+	60511, " - Fetching the program guide... [{}/{}] about {} min left"
+	60512, " - {}{}{}/{}({}) {}:00 - {}/{}({}) {}:00"
+	60513, " - {} {}/{}({}) - {}/{}({})"
+	60514, "Show the channel list"
+	60515, "Tomorrow"
+	60516, "In 2 days"
+	60517, "In 3 days"
+	60518, "In 4 days"
+	60519, "In 5 days"
+	60520, "In 6 days"
+	60521, "In 7 days"
+	60522, " {}/{}({}) {}:00-"
+	60523, "&Search the selected text"
+	60524, "Tuner"
+	60525, "Date and time"
+	60526, "Previous"
+	60527, "Next"
+	60528, "{:02}:00-"
+	60529, "Tuner menu"
+	60530, "Date menu"
+	60531, "Program guide select button"
+	60532, "Date bar"
+	60533, "Time bar"
+	60534, "None"
+	60535, "Already assigned to [{}].\nAssign it anyway?"
+	60536, "Confirm"
+	60537, "Volume up"
+	60538, "Volume down"
+	60539, "Mute"
+	60540, "Play/Pause"
+	60541, "Play"
+	60542, "Pause"
+	60543, "Stop"
+	60544, "Record"
+	60545, "Channel up"
+	60546, "Channel down"
+	60547, "Previous track"
+	60548, "Next track"
+	60549, "Rewind"
+	60550, "Fast forward"
+	60551, "Back"
+	60552, "Forward"
+	60553, "Home"
+	60554, "Cancel"
+	60555, "Favorites"
+	60556, "Refresh"
+	60557, "Web search"
+	60558, "New"
+	60559, "Open"
+	60560, "Save"
+	60561, "Print"
+	60562, "Close"
+	60563, "Undo"
+	60564, "Redo"
+	60565, "Cut"
+	60566, "Copy"
+	60567, "Paste"
+	60568, "Find"
+	60569, "Help"
+	60570, "Suggestions"
+	60571, "Spell check"
+	60572, "Function"
+	60573, "Key"
+	60574, "Multimedia keys"
+	60575, "Data : "
+	60576, "\n(If you tell us the key and its data, we may be able to support it.)"
+	60577, "An unsupported key was pressed."
+	60578, "Sorry"
+	60579, "Channel scan"
+	60580, "・{}\n"
+	60581, "Saved the channel file to {}."
+	60582, "Cannot save the channel file {}."
+	60583, "{} s"
+	60584, "Please enter a name."
+	60585, "Please"
+	60586, "Added the new service {} {} (NID {} TSID {:#04x})."
+	60587, "A new service {} {} (NID {} TSID {:#04x}) was detected, but its TS was not found."
+	60588, "The service {} {} moved from TS {:#04x} to {:#04x}."
+	60589, "The service {} {} was seen moving from TS {:#04x} to {:#04x}, but the destination TS was not found."
+	60590, "The service {} {} was removed."
+	60591, "Promotional video"
+	60592, "Data/One-seg"
+	60593, "Other ({:02x})"
+	60594, "Load presets"
+	60595, "Name"
+	60596, "Type"
+	60597, "Remote control key"
+	60598, "Index"
+	60599, "Of the channels that were there before, the following {}{} were not found.\n\n"
+	60600, " channel(s)"
+	60601, "\nKeep the channels that were not found?"
+	60602, "Prompt"
+	60603, "No channels were found."
+	60604, "\nThe signal level is too low, or it cannot be read."
+	60605, "\nTry scanning with [Ignore the signal level] checked."
+	60606, "\nThe stream cannot be received."
+	60607, "Scan results"
+	60608, "Apply the channel scan results for {}\nto the following BonDriver as well?\n\n"
+	60609, "Scanning channel {}/{}... (about {}:{:02} left)"
+	60610, "The scan could not run because the BonDriver did not accept the channel change request."
+	60611, "The channel could not be changed because of a timeout."
+	60612, "Stopping the channel scan thread."
+	60613, " "
+	60614, "Cannot open the settings file {}."
+	60615, "Command line options : {}"
+	60616, "Cannot create the window."
+	60617, "The shutdown timed out ({} ms). The process will be terminated."
+	60618, "Loading the settings..."
+	60619, "Saving the settings..."
+	60620, "Multiple instances are not allowed."
+	60621, "Cannot send a message to the running instance."
+	60622, "Loading the tuner definitions from {}..."
+	60623, "Loading the style settings from {}..."
+	60624, "Loading the plugins..."
+	60625, "Loading the plugins from {}..."
+	60626, "Loading the BonDriver..."
+	60627, "Cannot initialize the BonDriver."
+	60628, "There is no default BonDriver."
+	60629, "Looking for a free port..."
+	60630, "Loading the channel settings..."
+	60631, "Loading the logos..."
+	60632, "Loading the DRCS map..."
+	60633, "Loading the keyword search settings..."
+	60634, "Confirm channel scan"
+	60635, "The path of the folder {} is too long."
+	60636, "Confirm folder creation"
+	60637, "Cannot create the folder {}. (error code {:#x})"
+	60638, "Created the folder {}."
+	60639, "Received an unknown message {}."
+	60640, "Received new command line options."
+	60641, "The command {} is not valid."
+	60642, ", "
+	60643, "Could not write to the emergency alert bus."
+	60644, "The emergency warning has ended."
+	60645, "Received an emergency warning: {}"
+	60646, "General"
+	60647, "Philippine region"
+	60648, "Philippines"
+	60649, "Japan region"
+	60650, "Japan"
+	60651, "View"
+	60652, "Notification bar"
+	60653, "Status bar"
+	60654, "Side bar"
+	60655, "Menu"
+	60656, "Theme/Colors"
+	60657, "Key assignment"
+	60658, "Remote control"
+	60659, "BonDriver settings"
+	60660, "Recording"
+	60661, "Capture"
+	60662, "EPG/Program information"
+	60663, "Plugins"
+	60664, "TS processor"
+	60665, "Log"
+	60666, "Cannot start recording."
+	60667, "Recording started {}"
+	60668, "Loaded the channel settings from {}."
+	60669, "The channel list is old; scanning again is recommended."
+	60670, "Favorite channel updated : {} -> {} / NID {} -> {} / TSID {:04x} -> {:04x} / SID {} -> {}\n"
+	60671, "Requesting a channel change from the BonDriver. (tuning space {}[{}] / Ch {}[{}] / Sv {})"
+	60672, "The channel given on the command line was not found."
+	60673, "A change in the stream was detected. (TSID {} / SID {})"
+	60674, "Selecting the default service..."
+	60675, "Selecting the service..."
+	60676, "Selecting the service (SID {})..."
+	60677, "Cannot select the service."
+	60678, "Loaded {}."
+	60679, "Turning One-seg mode {}."
+	60680, "On"
+	60681, "Off"
+	60682, "Cannot build the recording file path."
+	60683, "The recording folder is not valid, or the path is too long."
+	60684, "Cannot create the recording folder {}."
+	60685, "Recording stopped {} (TS written {} bytes / write errors {})"
+	60686, "Recording paused"
+	60687, "Recording resumed"
+	60688, "Cannot switch the recording file."
+	60689, "Switched the recording file to {}"
+	60690, "Recording requested from the command line. (starts {}/{}/{} {}:{:02}:{:02})"
+	60691, "Recording requested from the command line. (starts in {} s)"
+	60692, "Recording requested from the command line."
+	60693, "Cannot load the DLL. (error code {:#x})"
+	60694, "It may not be a {}-bit plugin, or the file may be damaged."
+	60695, "A required runtime may not be installed."
+	60696, "Cannot find the address of TVTGetVersion()."
+	60697, "The version is not supported."
+	60698, "Cannot find the address of TVTGetPluginInfo()."
+	60699, "Cannot get the plugin information."
+	60700, "Cannot find the address of TVTInitialize()."
+	60701, "The plugin failed to initialize."
+	60702, "Shutting down {}..."
+	60703, "Cannot find the address of TVTFinalize() in {}."
+	60704, "Released {}."
+	60705, "The plugin is not responding, so its message cannot be processed. ({} : {})"
+	60706, "{} is excluded and will not be loaded."
+	60707, "Cannot load the plugins."
+	60708, "File name"
+	60709, "Plugin name"
+	60710, "Description"
+	60711, "Copyright"
+	60712, "Confirm recording start"
+	60713, "BonDriver change : {}"
+	60714, "Plugin enable/disable : {}"
+	60715, "{} enable/disable"
+	60716, "Capture image"
+	60717, "Cannot put the data on the clipboard."
+	60718, "An error occurred while saving the image."
+	60719, "Starting the automatic channel list update\n"
+	60720, "Updated the channel list automatically."
+	60721, "Setting the clock from the TOT is disabled. (This build does not change the system clock.)"
+	60722, "Select the BonDriver"
+	60723, "<Tuner>"
+	60724, "Invalid call."
+	60725, "(Not specified)"
+	60726, "All"
+	60727, "Auto"
+	60728, "Not specified"
+	60729, "Select &All"
+	60730, "Tuning space {}"
+	60731, "A virtual device name cannot be used as a file name."
+	60732, "Terrestrial"
+	60733, "Disabled"
+	60734, "Terrestrial"
+	60735, "Cannot save."
+	60736, "Command"
+	60737, "<Channel>"
+	60738, "<Audio>"
+	60739, "ms (0-{})"
+	60740, "Favorite channels"
+	60742, "The selected renderer is not available in this environment."
+	60743, "<No decoder found>"
+	60744, "Network ID"
+	60745, "-{}:{:02}"
+	60746, "Save settings"
+	60747, "This region is not active. Switch it with Region on the General page."
+	60748, "Cannot open the TS filter."
+	60749, "&A: All"
+	60750, "The driver name was passed one byte per character, so it was repaired"
+	60751, "is already running"
+	60752, "was found. (UDP port {})"
+	60753, "Default"
+	60754, "Do not use passthrough output"
+	60755, "Always use passthrough output"
+	60756, "Use passthrough output depending on the audio format"
+	60757, "(Sub audio)"
+	60758, "Save captions"
+	60759, "Cannot save the file."
+	60760, "Language %d"
+	60761, "Cannot save the image."
+	60762, "Image width"
+	60763, "Image height"
+	60764, "Cannot create the capture folder {}."
+	60765, "Original size"
+	60766, "Displayed size"
+	60767, "Image folder:"
+	60768, "Single key"
+	60769, "Sequence"
+	60770, "Enter"
+	60771, "Cancel"
+	60772, "Default theme"
+	60773, "Current theme"
+	60774, "Saved the theme."
+	60775, "Delete the selected theme?"
+	60776, "Confirm delete"
+	60777, "Cannot delete the file."
+	60778, "&Copy color codes"
+	60779, "&Copy border settings"
+	60780, "Ignoring the unknown command line option {}."
+	60781, "Button"
+	60782, "The tuner is already open."
+	60783, "Cannot get the BonDriver path."
+	60784, "No anti-aliasing"
+	60785, "GDI compatible (1-bit)"
+	60786, "GDI compatible"
+	60787, "Horizontal anti-aliasing"
+	60788, "Horizontal/vertical anti-aliasing"
+	60789, "Outline"
+	60790, "Flat"
+	60791, "Meiryo"
+	60792, "Select the BonDriver to use"
+	60793, "The command line options say not to get EPG information,\nso the program guide cannot be fetched."
+	60794, "The program guide cannot be fetched while recording."
+	60795, "The program guide cannot be fetched for network or file playback."
+	60796, "Fetching the program guide."
+	60797, "Finished fetching the program guide."
+	60798, "Waiting for the EPG loading thread to finish..."
+	60799, "Stopping the EPG loading thread."
+	60800, "Cannot save: the EPG file is locked."
+	60801, "Cannot read: the EPG file is locked."
+	60802, "Saving the EPG data to {}..."
+	60803, "Loading the logo data from {}..."
+	60804, "An error occurred while loading the logo file."
+	60805, "Loading the logo settings from {}..."
+	60806, "Saving the logo data to {}..."
+	60807, "An error occurred while saving the logo file."
+	60808, "Saving the logo settings to {}..."
+	60809, "EPG file name"
+	60810, "EPG data folder"
+	60811, "Logo file name"
+	60812, "Logo folder"
+	60813, "Loading the EPG data from {}..."
+	60814, "Loading the EDCB EPG data from {}..."
+	60815, "Summary"
+	60816, "\r\n■ Video: {}"
+	60817, "\r\n■ Audio: "
+	60818, "Main: "
+	60819, " / Sub: "
+	60820, "\r\n■ Genre: {}"
+	60821, "\r\n■ Event ID: {:#04x}"
+	60822, " (shared event, service ID {:#04x} / event ID {:#04x})"
+	60823, "Mono bilingual"
+	60824, "&Copy program name"
+	60825, "Copy program &name"
+	60826, "&Delete"
+	60827, "&Rename"
+	60828, "&Properties..."
+	60829, "New folder"
+	60830, "Select"
+	60831, "{0}\r\nService: {1} ({1:#04x})\r\nNetwork ID: {2} ({2:#04x})\r\nTSID: {3} ({3:#04x})"
+	60832, "Select all"
+	60833, "Select none"
+	60834, "Invert selection"
+	60835, "Keyword"
+	60836, "Genre"
+	60837, "("
+	60838, ")"
+	60839, "Japanese"
+	60840, "Select the BonDriver search folder."
+	60841, "The language change takes effect after a restart.\nRestart now?"
+	60842, "The region change takes effect after a restart.\nRestart now?"
+	60843, "Recently viewed channels"
+	60844, "Highlighted programs"
+	60845, "To show highlighted programs, register search conditions from [Highlighted program settings] in the right-click menu."
+	60846, "No programs were found."
+	60847, "Video {} kbps"
+	60848, "Video {:.2f} Mbps"
+	60849, " / Audio {} kbps"
+	60850, " / {}.{:02} GB free"
+	60851, "■ <Not recording>"
+	60852, "Next: "
+	60853, "\r\n\r\n(series"
+	60854, " [Rpt]"
+	60855, " Ep. {} / {}"
+	60856, " Ends {}/{}/{}"
+	60857, "Current program"
+	60858, "Next program"
+	60859, "New setting : {}={}\n"
+	60860, "Warning"
+	60861, "Search with {}"
+	60862, "Service %d"
+	60863, "Saved the log to {}."
+	60864, "Save log"
+	60865, "Initializing DirectShow ({})..."
+	60866, "Cannot initialize DirectShow."
+	60867, "Initialized DirectShow."
+	60868, "\n\nWindows error message :\n"
+	60869, "Windows error message:\n"
+	60870, "Logo and text"
+	60871, "Text only"
+	60872, "Logo only"
+	60877, "Settings"
+	60878, "Load pan & scan settings"
+	60879, "Save pan & scan settings"
+	60880, "The value entered is not valid."
+	60881, "Cannot create the file."
+	60882, "Pan & scan {}"
+	60883, "&Close"
+	60884, "&Undock"
+	60885, "&Dock"
+	60886, "Last shown tab"
+	60887, "Text only"
+	60888, "Icon only"
+	60889, "Icon and text"
+	60890, "Current hour"
+	60891, "{}"
+	60892, "Run the iEPG association"
+	60893, "Stream ID"
+	60894, "iEPG file"
+	60895, "Program length (seconds)"
+	60896, "Program length (minutes)"
+	60897, "The path is too long."
+	60898, "Cannot write the iEPG file."
+	60899, "Running an external tool : {}, {}\n"
+	60900, "Fetching the program guide..."
+	60901, "Program name and information"
+	60902, "Program information"
+	60903, "Free"
+	60904, "Pay"
+	60905, "Setting name"
+	60906, "{} the setting {}."
+	60907, "Deleted the setting {}."
+	60908, "Delete settings"
+	60909, "{} selected"
+	60910, "{:02}/{:02}({}) {:02}:{:02}-{:02}:{:02}"
+	60911, "Regular expressions are not available."
+	60912, "From the chosen genre"
+	60913, "Programs matching {}"
+	60914, "Programs of the chosen genre"
+	60915, "All programs"
+	60916, " {} found ({}.{:02} s)"
+	60917, "Cannot load the output plugin {}, so TS output will be used."
+	60918, "Already recording."
+	60919, "File name to save"
+	60920, "The start time given has already passed."
+	60921, "The stop time given has already passed."
+	60922, "Please enter a file name."
+	60923, "Please enter the save folder."
+	60924, "&Keep the warning on screen while it lasts"
+	60925, "■ Recording standby"
+	60926, "■ <Recording>"
+	60927, "\r\nSize: {}.{:02} MB"
+	60928, "\r\nFree space: {}.{:02} GB"
+	60929, "1:00-1:30 Today's news"
+	60930, "Next: "
+	60931, "Terrestrial digital"
+	60932, "Caution: Program will restart"
+	60933, "Cannot set the AppID {}. ({:08x})"
+	60934, "Recording"
+	60935, "Cannot create the jump list icon folder {}."
+	60936, "Created the jump list icon folder {}."
+	60937, "Cannot create the shared memory ({})."
+	60938, "Cannot initialize DirectWrite."
+	60939, "Minimize"
+	60940, "Maximize"
+	60941, "Full screen"
+	60942, "Restore"
+	60943, "Leave full screen"
+	60944, "The module is not available."
+	60945, "The filter is not available."
+	60946, "No filter was found."
+	60947, "Results"
+	60948, "Please select a filter."
+	60949, "Cannot load {}."
+	60950, "Loaded the module {} ({} {})."
+	60951, "There is no default device for the TS filter."
+	60952, "Cannot open {} for the TS filter {}."
+	60953, "Cannot open the TS filter {}."
+	60954, "Released the module {}."
+	60955, "Processing"
+	60956, "Module"
+	60957, "Device"
+	60958, "Filter"
+	60959, "There is no TS processor"
+	60960, "Enabled"
+	60961, "Loaded the EPG data."
+	60962, "Could not load the EPG data."
+	60963, "Loaded the EDCB EPG data."
+	60964, "Could not load the EDCB EPG data."
+	60966, "******** exit ********"
+	60967, "[Dual]"
+	60968, "Audio {}: {}"
+	60969, "Browse..."
+	60970, "Program start-end time"
+	60971, "Rec ●"
+	60972, "?"
+	60973, "No file name was given."
+	60974, "The file name is too long."
+	60975, "The file name contains a character that cannot be used: {:#02x}."
+	60976, "The file name contains a character that cannot be used: {:c}."
+	60977, "A file name cannot end with a space or a full stop."
+	60978, "The second byte of a double-byte character is missing."
+	60979, "System default"
+	60982, "Do not change the size"
+	60983, "Change the width only"
+	60984, "Change the width and height"
+	60985, "Select a logo image"
+	60986, "[Dual] "
+	60987, "From the chosen genre "
+	60988, "2.39:1 CinemaScope"
+	60989, "2.35:1 CinemaScope"
+	60990, "1.85:1 Vista (US)"
+	60991, "1.66:1 Vista (EU)"
+	60992, "Service name / program time program name -"
+	60993, "Service name / program name -"
+	60994, ") started ********"
+	59152, "Open address"
+	59153, "Copy address"
+	59154, "Opened in your browser"
+	59155, "Could not open the address"
+	59156, "Sun"
+	59157, "Mon"
+	59158, "Tue"
+	59159, "Wed"
+	59160, "Thu"
+	59161, "Fri"
+	59162, "Sat"
+END

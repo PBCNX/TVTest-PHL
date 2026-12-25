@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "AppMain.h"
 #include "EventInfoUtil.h"
@@ -43,8 +44,8 @@ bool EventInfoContextMenu(HWND hwndParent, HWND hwndEdit)
 	CPopupMenu Menu;
 
 	Menu.Create();
-	Menu.Append(COMMAND_COPY, TEXT("コピー(&C)"));
-	Menu.Append(COMMAND_SELECTALL, TEXT("すべて選択(&A)"));
+	Menu.Append(COMMAND_COPY, GetUIStringCached(60448, TEXT("コピー(&C)")));
+	Menu.Append(COMMAND_SELECTALL, GetUIStringCached(60729, TEXT("すべて選択(&A)")));
 
 	if (CRichEditUtil::IsSelected(hwndEdit)) {
 		const CKeywordSearch &KeywordSearch = GetAppClass().KeywordSearch;

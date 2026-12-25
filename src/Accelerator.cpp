@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "AppMain.h"
 #include "Accelerator.h"
@@ -151,41 +152,41 @@ static const struct {
 	int Command;
 	LPCTSTR pszText;
 } AppCommandList[] = {
-	{APPCOMMAND_VOLUME_UP,                         TEXT("音量+")},
-	{APPCOMMAND_VOLUME_DOWN,                       TEXT("音量-")},
-	{APPCOMMAND_VOLUME_MUTE,                       TEXT("消音")},
-	{APPCOMMAND_MEDIA_PLAY_PAUSE,                  TEXT("再生/一時停止")},
-	{APPCOMMAND_MEDIA_PLAY,                        TEXT("再生")},
-	{APPCOMMAND_MEDIA_PAUSE,                       TEXT("一時停止")},
-	{APPCOMMAND_MEDIA_STOP,                        TEXT("停止")},
-	{APPCOMMAND_MEDIA_RECORD,                      TEXT("録音/録画")},
-	{APPCOMMAND_MEDIA_CHANNEL_UP,                  TEXT("チャンネル+")},
-	{APPCOMMAND_MEDIA_CHANNEL_DOWN,                TEXT("チャンネル-")},
-	{APPCOMMAND_MEDIA_PREVIOUSTRACK,               TEXT("前のトラック")},
-	{APPCOMMAND_MEDIA_NEXTTRACK,                   TEXT("次のトラック")},
-	{APPCOMMAND_MEDIA_REWIND,                      TEXT("巻き戻し")},
-	{APPCOMMAND_MEDIA_FAST_FORWARD,                TEXT("早送り")},
-	{APPCOMMAND_BROWSER_BACKWARD,                  TEXT("戻る")},
-	{APPCOMMAND_BROWSER_FORWARD,                   TEXT("進む")},
-	{APPCOMMAND_BROWSER_HOME,                      TEXT("ホーム")},
-	{APPCOMMAND_BROWSER_STOP,                      TEXT("中止")},
-	{APPCOMMAND_BROWSER_FAVORITES,                 TEXT("お気に入り")},
-	{APPCOMMAND_BROWSER_REFRESH,                   TEXT("更新")},
-	{APPCOMMAND_BROWSER_SEARCH,                    TEXT("Web検索")},
-	{APPCOMMAND_NEW,                               TEXT("新規作成")},
-	{APPCOMMAND_OPEN,                              TEXT("開く")},
-	{APPCOMMAND_SAVE,                              TEXT("保存")},
-	{APPCOMMAND_PRINT,                             TEXT("印刷")},
-	{APPCOMMAND_CLOSE,                             TEXT("閉じる")},
-	{APPCOMMAND_UNDO,                              TEXT("元に戻す")},
-	{APPCOMMAND_REDO,                              TEXT("やり直し")},
-	{APPCOMMAND_CUT,                               TEXT("切り取り")},
-	{APPCOMMAND_COPY,                              TEXT("コピー")},
-	{APPCOMMAND_PASTE,                             TEXT("貼り付け")},
-	{APPCOMMAND_FIND,                              TEXT("検索")},
-	{APPCOMMAND_HELP,                              TEXT("ヘルプ")},
-	{APPCOMMAND_CORRECTION_LIST,                   TEXT("訂正候補")},
-	{APPCOMMAND_SPELL_CHECK,                       TEXT("スペルチェック")},
+	{APPCOMMAND_VOLUME_UP,                         GetUIStringCached(60537, TEXT("音量+"))},
+	{APPCOMMAND_VOLUME_DOWN,                       GetUIStringCached(60538, TEXT("音量-"))},
+	{APPCOMMAND_VOLUME_MUTE,                       GetUIStringCached(60539, TEXT("消音"))},
+	{APPCOMMAND_MEDIA_PLAY_PAUSE,                  GetUIStringCached(60540, TEXT("再生/一時停止"))},
+	{APPCOMMAND_MEDIA_PLAY,                        GetUIStringCached(60541, TEXT("再生"))},
+	{APPCOMMAND_MEDIA_PAUSE,                       GetUIStringCached(60542, TEXT("一時停止"))},
+	{APPCOMMAND_MEDIA_STOP,                        GetUIStringCached(60543, TEXT("停止"))},
+	{APPCOMMAND_MEDIA_RECORD,                      GetUIStringCached(60544, TEXT("録音/録画"))},
+	{APPCOMMAND_MEDIA_CHANNEL_UP,                  GetUIStringCached(60545, TEXT("チャンネル+"))},
+	{APPCOMMAND_MEDIA_CHANNEL_DOWN,                GetUIStringCached(60546, TEXT("チャンネル-"))},
+	{APPCOMMAND_MEDIA_PREVIOUSTRACK,               GetUIStringCached(60547, TEXT("前のトラック"))},
+	{APPCOMMAND_MEDIA_NEXTTRACK,                   GetUIStringCached(60548, TEXT("次のトラック"))},
+	{APPCOMMAND_MEDIA_REWIND,                      GetUIStringCached(60549, TEXT("巻き戻し"))},
+	{APPCOMMAND_MEDIA_FAST_FORWARD,                GetUIStringCached(60550, TEXT("早送り"))},
+	{APPCOMMAND_BROWSER_BACKWARD,                  GetUIStringCached(60551, TEXT("戻る"))},
+	{APPCOMMAND_BROWSER_FORWARD,                   GetUIStringCached(60552, TEXT("進む"))},
+	{APPCOMMAND_BROWSER_HOME,                      GetUIStringCached(60553, TEXT("ホーム"))},
+	{APPCOMMAND_BROWSER_STOP,                      GetUIStringCached(60554, TEXT("中止"))},
+	{APPCOMMAND_BROWSER_FAVORITES,                 GetUIStringCached(60555, TEXT("お気に入り"))},
+	{APPCOMMAND_BROWSER_REFRESH,                   GetUIStringCached(60556, TEXT("更新"))},
+	{APPCOMMAND_BROWSER_SEARCH,                    GetUIStringCached(60557, TEXT("Web検索"))},
+	{APPCOMMAND_NEW,                               GetUIStringCached(60558, TEXT("新規作成"))},
+	{APPCOMMAND_OPEN,                              GetUIStringCached(60559, TEXT("開く"))},
+	{APPCOMMAND_SAVE,                              GetUIStringCached(60560, TEXT("保存"))},
+	{APPCOMMAND_PRINT,                             GetUIStringCached(60561, TEXT("印刷"))},
+	{APPCOMMAND_CLOSE,                             GetUIStringCached(60562, TEXT("閉じる"))},
+	{APPCOMMAND_UNDO,                              GetUIStringCached(60563, TEXT("元に戻す"))},
+	{APPCOMMAND_REDO,                              GetUIStringCached(60564, TEXT("やり直し"))},
+	{APPCOMMAND_CUT,                               GetUIStringCached(60565, TEXT("切り取り"))},
+	{APPCOMMAND_COPY,                              GetUIStringCached(60566, TEXT("コピー"))},
+	{APPCOMMAND_PASTE,                             GetUIStringCached(60567, TEXT("貼り付け"))},
+	{APPCOMMAND_FIND,                              GetUIStringCached(60568, TEXT("検索"))},
+	{APPCOMMAND_HELP,                              GetUIStringCached(60569, TEXT("ヘルプ"))},
+	{APPCOMMAND_CORRECTION_LIST,                   GetUIStringCached(60570, TEXT("訂正候補"))},
+	{APPCOMMAND_SPELL_CHECK,                       GetUIStringCached(60571, TEXT("スペルチェック"))},
 	{APPCOMMAND_BASS_BOOST,                        TEXT("Bass boost")},
 	{APPCOMMAND_BASS_DOWN,                         TEXT("Bass down")},
 	{APPCOMMAND_BASS_UP,                           TEXT("Bass up")},
@@ -787,9 +788,9 @@ INT_PTR CAccelerator::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 			m_ListView.SetExtendedStyle(
 				LVS_EX_FULLROWSELECT | LVS_EX_GRIDLINES | LVS_EX_LABELTIP | LVS_EX_DOUBLEBUFFER);
 
-			m_ListView.InsertColumn(COLUMN_COMMAND, TEXT("機能"));
-			m_ListView.InsertColumn(COLUMN_KEY, TEXT("キー"));
-			m_ListView.InsertColumn(COLUMN_APPCOMMAND, TEXT("マルチメディアキー"));
+			m_ListView.InsertColumn(COLUMN_COMMAND, GetUIStringCached(60572, TEXT("機能")));
+			m_ListView.InsertColumn(COLUMN_KEY, GetUIStringCached(60573, TEXT("キー")));
+			m_ListView.InsertColumn(COLUMN_APPCOMMAND, GetUIStringCached(60574, TEXT("マルチメディアキー")));
 
 			CCommandManager::CCommandLister CommandLister(*m_pCommandManager);
 			int Command;
@@ -836,10 +837,10 @@ INT_PTR CAccelerator::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 
 			m_ListView.AdjustColumnWidth(true);
 
-			DlgComboBox_AddString(hDlg, IDC_ACCELERATOR_KEY, TEXT("なし"));
+			DlgComboBox_AddString(hDlg, IDC_ACCELERATOR_KEY, GetUIStringCached(60534, TEXT("なし")));
 			for (auto &e : AccelKeyList)
 				DlgComboBox_AddString(hDlg, IDC_ACCELERATOR_KEY, e.pszText);
-			DlgComboBox_AddString(hDlg, IDC_ACCELERATOR_APPCOMMAND, TEXT("なし"));
+			DlgComboBox_AddString(hDlg, IDC_ACCELERATOR_APPCOMMAND, GetUIStringCached(60534, TEXT("なし")));
 			for (const auto &e : m_MediaKeyList)
 				DlgComboBox_AddString(hDlg, IDC_ACCELERATOR_APPCOMMAND, e.pszText);
 
@@ -892,11 +893,11 @@ INT_PTR CAccelerator::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 						TCHAR szCommand[CCommandManager::MAX_COMMAND_TEXT], szText[CCommandManager::MAX_COMMAND_TEXT + 128];
 
 						m_ListView.GetItemText(i, 0, szCommand, lengthof(szCommand));
-						StringFormat(
+						StringVFormat(
 							szText,
-							TEXT("既に [{}] に割り当てられています。\n割り当て直しますか?"),
+							GetUIStringCached(60535, TEXT("既に [{}] に割り当てられています。\n割り当て直しますか?")),
 							szCommand);
-						if (::MessageBox(hDlg, szText, TEXT("確認"), MB_YESNO | MB_ICONEXCLAMATION) != IDYES)
+						if (::MessageBox(hDlg, szText, GetUIStringCached(60536, TEXT("確認")), MB_YESNO | MB_ICONEXCLAMATION) != IDYES)
 							return TRUE;
 						SetAccelItem(
 							i, 0, 0, false,
@@ -935,11 +936,11 @@ INT_PTR CAccelerator::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 						TCHAR szCommand[CCommandManager::MAX_COMMAND_TEXT], szText[CCommandManager::MAX_COMMAND_TEXT + 128];
 
 						m_ListView.GetItemText(i, 0, szCommand, lengthof(szCommand));
-						StringFormat(
+						StringVFormat(
 							szText,
-							TEXT("既に [{}] に割り当てられています。\n割り当て直しますか?"),
+							GetUIStringCached(60535, TEXT("既に [{}] に割り当てられています。\n割り当て直しますか?")),
 							szCommand);
-						if (::MessageBox(hDlg, szText, TEXT("確認"), MB_YESNO | MB_ICONEXCLAMATION) != IDYES)
+						if (::MessageBox(hDlg, szText, GetUIStringCached(60536, TEXT("確認")), MB_YESNO | MB_ICONEXCLAMATION) != IDYES)
 							return TRUE;
 						const LPARAM Param = m_ListView.GetItemParam(i);
 						SetAccelItem(i, GET_ACCEL_MOD(Param), GET_ACCEL_KEY(Param), GET_ACCEL_GLOBAL(Param), 0);
@@ -1189,7 +1190,7 @@ void CAccelerator::OnUnknownInput(const BYTE *pData, int Size)
 		static const LPCTSTR pszHex = TEXT("0123456789ABCDEF");
 		TCHAR szText[256];
 
-		::lstrcpy(szText, TEXT("データ : "));
+		::lstrcpy(szText, GetUIStringCached(60575, TEXT("データ : ")));
 		int i = ::lstrlen(szText);
 		for (int j = 0; j < std::min(Size, 16); j++) {
 			szText[i++] = pszHex[pData[j] >> 4];
@@ -1199,11 +1200,11 @@ void CAccelerator::OnUnknownInput(const BYTE *pData, int Size)
 			::lstrcpy(szText + i, TEXT(" ..."));
 			i += 4;
 		}
-		::lstrcpy(szText + i, TEXT("\n(押したキーとデータを教えてもらえれば対応できるかも知れません。)"));
+		::lstrcpy(szText + i, GetUIStringCached(60576, TEXT("\n(押したキーとデータを教えてもらえれば対応できるかも知れません。)")));
 		CMessageDialog MessageDialog;
 		MessageDialog.Show(
 			m_hDlg, CMessageDialog::MessageType::Info, szText,
-			TEXT("対応していないキーが押されました。"), nullptr, TEXT("ごめん"));
+			GetUIStringCached(60577, TEXT("対応していないキーが押されました。")), nullptr, GetUIStringCached(60578, TEXT("ごめん")));
 	}
 	*/
 }

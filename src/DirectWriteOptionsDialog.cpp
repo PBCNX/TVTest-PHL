@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "AppMain.h"
 #include "DirectWriteOptionsDialog.h"
@@ -64,13 +65,13 @@ INT_PTR CDirectWriteOptionsDialog::DlgProc(
 			bool fEnable;
 
 			static const LPCTSTR RenderingModeList[] = {
-				TEXT("自動"),
-				TEXT("アンチエイリアシングなし"),
-				TEXT("GDI互換(2値互換)"),
-				TEXT("GDI互換"),
-				TEXT("水平アンチエイリアシング"),
-				TEXT("水平/垂直アンチエイリアシング"),
-				TEXT("アウトライン"),
+				GetUIStringCached(60727, TEXT("自動")),
+				GetUIStringCached(60784, TEXT("アンチエイリアシングなし")),
+				GetUIStringCached(60785, TEXT("GDI互換(2値互換)")),
+				GetUIStringCached(60786, TEXT("GDI互換")),
+				GetUIStringCached(60787, TEXT("水平アンチエイリアシング")),
+				GetUIStringCached(60788, TEXT("水平/垂直アンチエイリアシング")),
+				GetUIStringCached(60789, TEXT("アウトライン")),
 			};
 			fEnable = !!(m_pParams->Mask & CDirectWriteRenderer::RenderingParams::ParamFlag::RenderingMode);
 			DlgCheckBox_Check(hDlg, IDC_DIRECTWRITEOPTIONS_RENDERINGMODE_ENABLE, fEnable);
@@ -110,7 +111,7 @@ INT_PTR CDirectWriteOptionsDialog::DlgProc(
 			SetItemFloatValue(IDC_DIRECTWRITEOPTIONS_CLEARTYPELEVEL, m_pParams->ClearTypeLevel);
 
 			static const LPCTSTR PixelGeometryList[] = {
-				TEXT("フラット"),
+				GetUIStringCached(60790, TEXT("フラット")),
 				TEXT("RGB"),
 				TEXT("BGR"),
 			};

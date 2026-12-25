@@ -23,6 +23,7 @@
 #include "AppMain.h"
 #include "OperationOptions.h"
 #include "DialogUtil.h"
+#include "Localization.h"
 #include "resource.h"
 #include "Common/DebugDef.h"
 
@@ -208,7 +209,8 @@ INT_PTR COperationOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM l
 
 			int LeftDoubleClick = 0, RightClick = 0, MiddleClick = 0;
 			for (int i = IDC_OPTIONS_MOUSECOMMAND_FIRST; i <= IDC_OPTIONS_MOUSECOMMAND_LAST; i++) {
-				DlgComboBox_AddString(hDlg, i, TEXT("なし"));
+				DlgComboBox_AddString(
+					hDlg, i, GetUIString(IDS_UI_COMMAND_NONE, TEXT("なし")).c_str());
 				DlgComboBox_SetItemData(hDlg, i, 0, 0);
 			}
 			CCommandManager::CCommandLister CommandLister(*m_pCommandManager);
@@ -238,12 +240,13 @@ INT_PTR COperationOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM l
 			DlgEdit_SetInt(hDlg, IDC_OPTIONS_AUDIODELAYSTEP, m_AudioDelayStep);
 			DlgUpDown_SetRange(hDlg, IDC_OPTIONS_AUDIODELAYSTEP_UD, 1, 1000);
 
-			static const LPCTSTR ChannelUpDownOrderList[] = {
-				TEXT("リストの並び順"),
-				TEXT("チャンネル番号順"),
+			// Strings first: c_str() pointers to these GetUIString() temporaries would dangle in the loop.
+			const String ChannelUpDownOrderList[] = {
+				GetUIString(IDS_UI_CHANNELORDER_LIST, TEXT("リストの並び順")),
+				GetUIString(IDS_UI_CHANNELORDER_NUMBER, TEXT("チャンネル番号順")),
 			};
-			for (LPCTSTR pszText : ChannelUpDownOrderList) {
-				DlgComboBox_AddString(hDlg, IDC_OPTIONS_CHANNELUPDOWNORDER, pszText);
+			for (const String &Text : ChannelUpDownOrderList) {
+				DlgComboBox_AddString(hDlg, IDC_OPTIONS_CHANNELUPDOWNORDER, Text.c_str());
 			}
 			DlgComboBox_SetCurSel(hDlg, IDC_OPTIONS_CHANNELUPDOWNORDER, static_cast<int>(m_ChannelUpDownOrder));
 
@@ -320,7 +323,8 @@ void COperationOptions::InitWheelSettings(int ID, int CurCommand) const
 	const int CommandCount = m_WheelCommandManager.GetCommandCount();
 	int Sel = 0;
 
-	DlgComboBox_AddString(m_hDlg, ID, TEXT("何もしない"));
+	DlgComboBox_AddString(
+		m_hDlg, ID, GetUIString(IDS_UI_COMMAND_NOTHING, TEXT("何もしない")).c_str());
 	DlgComboBox_SetItemData(m_hDlg, ID, 0, 0);
 
 	for (int i = 0; i < CommandCount; i++) {

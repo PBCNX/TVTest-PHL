@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "ViewOptions.h"
 #include "AppMain.h"
@@ -39,11 +40,11 @@ static const struct {
 } TitleTextFormatPresets[] =
 {
 	{
-		TEXT("サービス名 / 番組時間 番組名 - ") APP_NAME,
+		TEXT("サービス名 / 番組時間 番組名 -"),
 		TEXT("%rec-circle% %service-name% %sep-slash% %event-time% %event-name% %sep-hyphen% ") APP_NAME
 	},
 	{
-		TEXT("サービス名 / 番組名 - ") APP_NAME,
+		TEXT("サービス名 / 番組名 -"),
 		TEXT("%rec-circle% %service-name% %sep-slash% %event-name% %sep-hyphen% ") APP_NAME
 	},
 };
@@ -184,9 +185,9 @@ INT_PTR CViewOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 			DlgCheckBox_Check(hDlg, IDC_OPTIONS_ZOOMKEEPASPECTRATIO, m_fZoomKeepAspectRatio);
 			{
 				static const LPCTSTR AdjustWindowModeList[] = {
-					TEXT("サイズを変えない"),
-					TEXT("幅のみ変える"),
-					TEXT("幅と高さを変える"),
+					GetUIStringCached(60982, TEXT("サイズを変えない")),
+					GetUIStringCached(60983, TEXT("幅のみ変える")),
+					GetUIStringCached(60984, TEXT("幅と高さを変える")),
 				};
 				for (const LPCTSTR e : AdjustWindowModeList) {
 					DlgComboBox_AddString(hDlg, IDC_OPTIONS_PANSCANADJUSTWINDOW, e);
@@ -244,8 +245,13 @@ INT_PTR CViewOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 				::GetWindowRect(::GetDlgItem(hDlg, IDC_OPTIONS_TITLETEXTFORMAT_PRESETS), &rc);
 				CPopupMenu Menu;
 				Menu.Create();
-				for (int i = 0; i < lengthof(TitleTextFormatPresets); i++)
-					Menu.Append(i + 1, TitleTextFormatPresets[i].pszDescript);
+				for (int i = 0; i < lengthof(TitleTextFormatPresets); i++) {
+					String Descript = GetUIStringCached(IDS_UI_TITLEFORMAT_FIRST + i,
+						TitleTextFormatPresets[i].pszDescript);
+					Descript += TEXT(" ");
+					Descript += APP_NAME;
+					Menu.Append(i + 1, Descript.c_str());
+				}
 				const POINT pt = {rc.left, rc.bottom};
 				const int Result = Menu.Show(hDlg, &pt, TPM_RETURNCMD, &rc);
 				if (Result > 0 && Result <= lengthof(TitleTextFormatPresets)) {
@@ -299,7 +305,7 @@ INT_PTR CViewOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 				ofn.lpstrFile = szFileName;
 				ofn.nMaxFile = lengthof(szFileName);
 				ofn.lpstrInitialDir = InitDir.c_str();
-				ofn.lpstrTitle = TEXT("ロゴ画像の選択");
+				ofn.lpstrTitle = GetUIStringCached(60985, TEXT("ロゴ画像の選択"));
 				ofn.Flags = OFN_HIDEREADONLY | OFN_FILEMUSTEXIST | OFN_EXPLORER;
 				if (FileOpenDialog(&ofn)) {
 					::SetDlgItemText(hDlg, IDC_OPTIONS_LOGOFILENAME, szFileName);

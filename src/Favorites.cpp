@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "Favorites.h"
 #include "AppMain.h"
@@ -322,7 +323,7 @@ bool CFavoritesManager::SetMenu(HMENU hmenu)
 		int Command = CM_FAVORITECHANNEL_FIRST;
 		SetFolderMenu(hmenu, 0, &Command, &m_RootFolder);
 	} else {
-		::InsertMenu(hmenu, 0, MF_BYPOSITION | MF_STRING | MF_GRAYED, 0, TEXT("なし"));
+		::InsertMenu(hmenu, 0, MF_BYPOSITION | MF_STRING | MF_GRAYED, 0, GetUIStringCached(60534, TEXT("なし")));
 	}
 
 	return true;
@@ -452,11 +453,32 @@ bool CFavoritesManager::Load(LPCTSTR pszFileName)
 		if (Buffer[0] == 0xFF && Buffer[1] == 0xFE) {
 			pszBuffer = reinterpret_cast<LPWSTR>(Buffer.get() + 2);
 		} else {
-			const int Length = ::MultiByteToWideChar(CP_ACP, 0, reinterpret_cast<char*>(Buffer.get()), FileSize.LowPart, nullptr, 0);
-			std::unique_ptr<BYTE[]> ConvertedBuffer(new BYTE[(Length + 1) * sizeof(WCHAR)]);
+			// No BOM: not written by Save(). Try UTF-8, CP932 (Japanese TVTest), CP_ACP; CP_ACP mojibakes both on English (1252).
+			static const auto Decode = [](UINT CodePage, DWORD Flags, const BYTE *pData, DWORD Size) -> String {
+				const int Length = ::MultiByteToWideChar(
+					CodePage, Flags, reinterpret_cast<const char*>(pData),
+					static_cast<int>(Size), nullptr, 0);
+				if (Length <= 0)
+					return String();
+				String Text(static_cast<size_t>(Length), _T('\0'));
+				::MultiByteToWideChar(
+					CodePage, Flags, reinterpret_cast<const char*>(pData),
+					static_cast<int>(Size), &Text[0], Length);
+				return Text;
+			};
+
+			String Text = Decode(CP_UTF8, MB_ERR_INVALID_CHARS, Buffer.get(), FileSize.LowPart);
+			if (Text.empty())
+				Text = Decode(932, MB_ERR_INVALID_CHARS, Buffer.get(), FileSize.LowPart);
+			if (Text.empty())
+				Text = Decode(CP_ACP, 0, Buffer.get(), FileSize.LowPart);
+
+			std::unique_ptr<BYTE[]> ConvertedBuffer(new BYTE[(Text.size() + 2) * sizeof(WCHAR)]);
 			LPWSTR pszDst = reinterpret_cast<LPWSTR>(ConvertedBuffer.get());
-			::MultiByteToWideChar(CP_ACP, 0, reinterpret_cast<char*>(Buffer.get()), FileSize.LowPart, pszDst, Length);
-			pszDst[Length] = L'\0';
+			if (!Text.empty())
+				std::memcpy(pszDst, Text.c_str(), Text.size() * sizeof(WCHAR));
+			pszDst[Text.size()] = L'\0';
+			pszDst[Text.size() + 1] = L'\0';
 			Buffer = std::move(ConvertedBuffer);
 			pszBuffer = pszDst;
 		}
@@ -833,7 +855,7 @@ bool CFavoritesMenu::Create(
 	} else {
 		m_LastCommand = Command;
 
-		::AppendMenu(hmenu, MF_STRING | MF_GRAYED, 0, TEXT("なし"));
+		::AppendMenu(hmenu, MF_STRING | MF_GRAYED, 0, GetUIStringCached(60534, TEXT("なし")));
 		::AppendMenu(hmenu, MF_SEPARATOR, 0, nullptr);
 		::LoadString(hinstRes, IDS_MENU_ADDTOFAVORITES, szText, lengthof(szText));
 		::AppendMenu(hmenu, MF_STRING | MF_ENABLED, CM_ADDTOFAVORITES, szText);
@@ -1541,10 +1563,10 @@ INT_PTR COrganizeFavoritesDialog::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, L
 
 					CPopupMenu Menu;
 					Menu.Create();
-					Menu.Append(IDC_FAVORITES_DELETE, TEXT("削除(&D)"));
-					Menu.Append(IDC_FAVORITES_RENAME, TEXT("名前の変更(&R)"));
+					Menu.Append(IDC_FAVORITES_DELETE, GetUIStringCached(60826, TEXT("削除(&D)")));
+					Menu.Append(IDC_FAVORITES_RENAME, GetUIStringCached(60827, TEXT("名前の変更(&R)")));
 					if (pItem->GetType() == CFavoriteItem::ItemType::Channel)
-						Menu.Append(IDC_FAVORITES_PROPERTIES, TEXT("プロパティ(&P)..."));
+						Menu.Append(IDC_FAVORITES_PROPERTIES, GetUIStringCached(60828, TEXT("プロパティ(&P)...")));
 
 					const int Result = Menu.Show(hDlg, &pt, TPM_RIGHTBUTTON | TPM_RETURNCMD);
 					switch (Result) {
@@ -1601,7 +1623,7 @@ INT_PTR COrganizeFavoritesDialog::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, L
 				const HTREEITEM hSelItem = TreeView_GetSelection(hwndTree);
 
 				CFavoriteFolder *pNewFolder = new CFavoriteFolder;
-				pNewFolder->SetName(TEXT("新規フォルダ"));
+				pNewFolder->SetName(GetUIStringCached(60829, TEXT("新規フォルダ")));
 
 				TVINSERTSTRUCT tvis;
 				if (hSelItem == nullptr) {

@@ -64,9 +64,21 @@ namespace TVTest
 		bool GetNoMonitorLowPower() const { return m_fNoMonitorLowPower; }
 		bool GetNoMonitorLowPowerActiveOnly() const { return m_fNoMonitorLowPowerActiveOnly; }
 
+		enum Language {
+			LANGUAGE_JAPANESE,
+			LANGUAGE_ENGLISH
+		};
+		Language GetLanguage() const { return m_Language; }
+		void SetLanguage(Language Language) { m_Language = Language; }
+
+		bool RestartForRegion();
+
 	private:
 	// CBasicDialog
 		INT_PTR DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam) override;
+
+		bool RestartForLanguage(Language Language);
+	bool RestartApplication();
 
 		enum {
 			UPDATE_RESIDENT     = 0x00000001UL,
@@ -75,6 +87,8 @@ namespace TVTest
 
 		String m_BonDriverDirectory;
 		DefaultDriverType m_DefaultDriverType = DefaultDriverType::Last;
+		Language m_Language = LANGUAGE_ENGLISH;
+
 		String m_DefaultBonDriverName;
 		String m_LastBonDriverName;
 		bool m_fResident = false;

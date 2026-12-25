@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include <math.h>
 #include "TVTest.h"
 #include "Util.h"
@@ -349,9 +350,17 @@ int CalcDayOfWeek(int Year, int Month, int Day)
 
 LPCTSTR GetDayOfWeekText(int DayOfWeek)
 {
+	static const UINT IDs[7] = {
+		IDS_UI_WEEKDAY_SUN, IDS_UI_WEEKDAY_MON, IDS_UI_WEEKDAY_TUE, IDS_UI_WEEKDAY_WED,
+		IDS_UI_WEEKDAY_THU, IDS_UI_WEEKDAY_FRI, IDS_UI_WEEKDAY_SAT
+	};
+	static const LPCTSTR Names[7] = {
+		TEXT("日"), TEXT("月"), TEXT("火"), TEXT("水"), TEXT("木"), TEXT("金"), TEXT("土")
+	};
+
 	if (DayOfWeek < 0 || DayOfWeek > 6)
-		return TEXT("？");
-	return TEXT("日\0月\0火\0水\0木\0金\0土") + DayOfWeek * ((3 - sizeof(TCHAR)) + 1);
+		return GetUIStringCached(60972, TEXT("？"));
+	return GetUIStringCached(IDs[DayOfWeek], Names[DayOfWeek]);
 }
 
 
@@ -458,11 +467,41 @@ void InitOpenFileName(OPENFILENAME *pofn)
 }
 
 
+// Shell dialogs can raise 0xE06D7363 while enumerating icons/overlays, which C++ catch (...) misses, so these use SEH.
+// Keep them free of objects that need unwinding: separate functions.
+static BOOL SehGetOpenFileName(OPENFILENAME *pofn)
+{
+	__try {
+		return ::GetOpenFileName(pofn);
+	} __except (EXCEPTION_EXECUTE_HANDLER) {
+		return FALSE;
+	}
+}
+
+static BOOL SehGetSaveFileName(OPENFILENAME *pofn)
+{
+	__try {
+		return ::GetSaveFileName(pofn);
+	} __except (EXCEPTION_EXECUTE_HANDLER) {
+		return FALSE;
+	}
+}
+
+static PIDLIST_ABSOLUTE SehSHBrowseForFolder(BROWSEINFO *pbi)
+{
+	__try {
+		return ::SHBrowseForFolder(pbi);
+	} __except (EXCEPTION_EXECUTE_HANDLER) {
+		return nullptr;
+	}
+}
+
+
 bool FileOpenDialog(OPENFILENAME *pofn)
 {
 	CommonDialogDPIBlock SystemDPI;
 
-	return ::GetOpenFileName(pofn) != FALSE;
+	return SehGetOpenFileName(pofn) != FALSE;
 }
 
 
@@ -470,7 +509,7 @@ bool FileSaveDialog(OPENFILENAME *pofn)
 {
 	CommonDialogDPIBlock SystemDPI;
 
-	return ::GetSaveFileName(pofn) != FALSE;
+	return SehGetSaveFileName(pofn) != FALSE;
 }
 
 
@@ -575,7 +614,34 @@ bool BrowseFolderDialog(HWND hwndOwner, LPTSTR pszDirectory, LPCTSTR pszTitle)
 	{
 		CommonDialogDPIBlock SystemDPI;
 
-		pidl = SHBrowseForFolder(&bi);
+		pidl = SehSHBrowseForFolder(&bi);
+		if (pidl == nullptr)
+			return false;
+	}
+
+	const BOOL fRet = SHGetPathFromIDList(pidl, pszDirectory);
+	CoTaskMemFree(pidl);
+	return fRet != FALSE;
+}
+
+
+bool BrowseFolderDialogClassic(HWND hwndOwner, LPTSTR pszDirectory, LPCTSTR pszTitle)
+{
+	BROWSEINFO bi;
+	PIDLIST_ABSOLUTE pidl;
+
+	bi.hwndOwner = hwndOwner;
+	bi.pidlRoot = nullptr;
+	bi.pszDisplayName = pszDirectory;
+	bi.lpszTitle = pszTitle;
+	bi.ulFlags = BIF_RETURNONLYFSDIRS;
+	bi.lpfn = BrowseFolderCallback;
+	bi.lParam = reinterpret_cast<LPARAM>(pszDirectory);
+
+	{
+		CommonDialogDPIBlock SystemDPI;
+
+		pidl = SehSHBrowseForFolder(&bi);
 		if (pidl == nullptr)
 			return false;
 	}
@@ -672,13 +738,13 @@ bool IsValidFileName(LPCTSTR pszFileName, FileNameValidateFlag Flags, String *pM
 {
 	if (pszFileName == nullptr || pszFileName[0] == _T('\0')) {
 		if (pMessage != nullptr)
-			*pMessage = TEXT("ファイル名が指定されていません。");
+			*pMessage = GetUIStringCached(60973, TEXT("ファイル名が指定されていません。"));
 		return false;
 	}
 	const int Length = lstrlen(pszFileName);
 	if (Length >= MAX_PATH) {
 		if (pMessage != nullptr)
-			*pMessage = TEXT("ファイル名が長すぎます。");
+			*pMessage = GetUIStringCached(60974, TEXT("ファイル名が長すぎます。"));
 		return false;
 	}
 	if (Length == 3) {
@@ -688,7 +754,7 @@ bool IsValidFileName(LPCTSTR pszFileName, FileNameValidateFlag Flags, String *pM
 		for (const LPCTSTR e : pszNGList) {
 			if (lstrcmpi(e, pszFileName) == 0) {
 				if (pMessage != nullptr)
-					*pMessage = TEXT("仮想デバイス名はファイル名に使用できません。");
+					*pMessage = GetUIStringCached(60731, TEXT("仮想デバイス名はファイル名に使用できません。"));
 				return false;
 			}
 		}
@@ -699,7 +765,7 @@ bool IsValidFileName(LPCTSTR pszFileName, FileNameValidateFlag Flags, String *pM
 			StringFormat(szName, TEXT("COM{}"), i);
 			if (lstrcmpi(szName, pszFileName) == 0) {
 				if (pMessage != nullptr)
-					*pMessage = TEXT("仮想デバイス名はファイル名に使用できません。");
+					*pMessage = GetUIStringCached(60731, TEXT("仮想デバイス名はファイル名に使用できません。"));
 				return false;
 			}
 		}
@@ -707,7 +773,7 @@ bool IsValidFileName(LPCTSTR pszFileName, FileNameValidateFlag Flags, String *pM
 			StringFormat(szName, TEXT("LPT{}"), i);
 			if (lstrcmpi(szName, pszFileName) == 0) {
 				if (pMessage != nullptr)
-					*pMessage = TEXT("仮想デバイス名はファイル名に使用できません。");
+					*pMessage = GetUIStringCached(60731, TEXT("仮想デバイス名はファイル名に使用できません。"));
 				return false;
 			}
 		}
@@ -724,27 +790,27 @@ bool IsValidFileName(LPCTSTR pszFileName, FileNameValidateFlag Flags, String *pM
 				|| (!fAllowDelimiter && *p == _T('\\'))) {
 			if (pMessage != nullptr) {
 				if (*p <= 31) {
-					StringFormat(
+					StringVFormat(
 						pMessage,
-						TEXT("ファイル名に使用できない文字 {:#02x} が含まれています。"), *p);
+						GetUIStringCached(60975, TEXT("ファイル名に使用できない文字 {:#02x} が含まれています。")), *p);
 				} else {
-					StringFormat(
+					StringVFormat(
 						pMessage,
-						TEXT("ファイル名に使用できない文字 {:c} が含まれています。"), *p);
+						GetUIStringCached(60976, TEXT("ファイル名に使用できない文字 {:c} が含まれています。")), *p);
 				}
 			}
 			return false;
 		}
 		if ((*p == _T(' ') || *p == _T('.')) && *(p + 1) == _T('\0')) {
 			if (pMessage != nullptr)
-				*pMessage = TEXT("ファイル名の末尾に半角空白及び . は使用できません。");
+				*pMessage = GetUIStringCached(60977, TEXT("ファイル名の末尾に半角空白及び . は使用できません。"));
 			return false;
 		}
 #ifndef UNICODE
 		if (IsDBCSLeadByteEx(CP_ACP, *p)) {
 			if (*(p + 1) == _T('\0')) {
 				if (pMessage != nullptr)
-					*pMessage = TEXT("2バイト文字の2バイト目が欠けています。");
+					*pMessage = GetUIStringCached(60978, TEXT("2バイト文字の2バイト目が欠けています。"));
 				return false;
 			}
 			p++;

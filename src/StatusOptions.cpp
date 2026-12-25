@@ -76,6 +76,7 @@ CStatusOptions::CStatusOptions(CStatusView *pStatusView)
 		{STATUS_ITEM_PROGRAMINFO,  false},
 		{STATUS_ITEM_BUFFERING,    false},
 		{STATUS_ITEM_MEDIABITRATE, false},
+		{STATUS_ITEM_REGION,      true},
 	};
 
 	m_AvailItemList.reserve(lengthof(DefaultItemList));

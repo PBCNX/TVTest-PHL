@@ -121,7 +121,9 @@ bool CSignalGraph::GetPluginInfo(TVTest::PluginInfo *pInfo)
 	pInfo->Flags          = 0;
 	pInfo->pszPluginName  = L"Signal Graph";
 	pInfo->pszCopyright   = L"Public Domain";
-	pInfo->pszDescription = L"信号レベルとビットレートをグラフ表示します。";
+	pInfo->pszDescription = TVTest::IsHostUiEnglishFromIni()
+		? L"Plots the signal level and the bit rate."
+		: L"信号レベルとビットレートをグラフ表示します。";
 	return true;
 }
 

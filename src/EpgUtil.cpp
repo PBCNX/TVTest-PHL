@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "EpgUtil.h"
 #include "AppMain.h"
@@ -133,7 +134,7 @@ int FormatEventTime(
 			}
 		} else {
 			if (!!(Flags & FormatEventTimeFlag::UndecidedText))
-				StringCopy(szEndTime, TEXT("(終了未定)"));
+				StringCopy(szEndTime, GetUIStringCached(60258, TEXT("(終了未定)")));
 		}
 	}
 
@@ -141,7 +142,7 @@ int FormatEventTime(
 		pszTime, MaxLength, TEXT("{}{}{}{}"),
 		szDate,
 		szStartTime,
-		!(Flags & FormatEventTimeFlag::StartOnly) ? TEXT("～") : TEXT(""),
+		!(Flags & FormatEventTimeFlag::StartOnly) ? GetUIStringCached(60259, TEXT("～")) : TEXT(""),
 		szEndTime));
 }
 
@@ -402,7 +403,7 @@ String GetEventDisplayText(const LibISDB::EventInfo &EventInfo, bool fUseARIBSym
 		for (auto it = EventInfo.ExtendedText.begin(); it != EventInfo.ExtendedText.end(); ++it) {
 			if (!it->Description.empty()
 					&& (it != EventInfo.ExtendedText.begin()
-						|| it->Description.find(TEXT("番組内容")) == String::npos)) {
+						|| it->Description.find(GetUIStringCached(60260, TEXT("番組内容"))) == String::npos)) {
 				Text += it->Description;
 				Text += TEXT("\r\n");
 			}
@@ -553,58 +554,58 @@ LPCTSTR CEpgGenre::GetText(int Level1, int Level2) const
 		LPCTSTR pszSubText[16];
 	} GenreList[] = {
 		{
-			TEXT("ニュース／報道"),
+			GetUIStringCached(60261, TEXT("ニュース／報道")),
 			{
-				TEXT("定時・総合"),
-				TEXT("天気"),
-				TEXT("特集・ドキュメント"),
-				TEXT("政治・国会"),
-				TEXT("経済・市況"),
-				TEXT("海外・国際"),
-				TEXT("解説"),
-				TEXT("討論・会談"),
-				TEXT("報道特番"),
-				TEXT("ローカル・地域"),
-				TEXT("交通"),
+				GetUIStringCached(60262, TEXT("定時・総合")),
+				GetUIStringCached(60263, TEXT("天気")),
+				GetUIStringCached(60264, TEXT("特集・ドキュメント")),
+				GetUIStringCached(60265, TEXT("政治・国会")),
+				GetUIStringCached(60266, TEXT("経済・市況")),
+				GetUIStringCached(60267, TEXT("海外・国際")),
+				GetUIStringCached(60268, TEXT("解説")),
+				GetUIStringCached(60269, TEXT("討論・会談")),
+				GetUIStringCached(60270, TEXT("報道特番")),
+				GetUIStringCached(60271, TEXT("ローカル・地域")),
+				GetUIStringCached(60272, TEXT("交通")),
 				nullptr,
 				nullptr,
 				nullptr,
 				nullptr,
-				TEXT("その他")
+				GetUIStringCached(60256, TEXT("その他"))
 			}
 		},
 		{
-			TEXT("スポーツ"),
+			GetUIStringCached(60257, TEXT("スポーツ")),
 			{
-				TEXT("スポーツニュース"),
-				TEXT("野球"),
-				TEXT("サッカー"),
-				TEXT("ゴルフ"),
-				TEXT("その他の球技"),
-				TEXT("相撲・格闘技"),
-				TEXT("オリンピック・国際大会"),
-				TEXT("マラソン・陸上・水泳"),
-				TEXT("モータースポーツ"),
-				TEXT("マリン・ウィンタースポーツ"),
-				TEXT("競馬・公営競技"),
+				GetUIStringCached(60273, TEXT("スポーツニュース")),
+				GetUIStringCached(60274, TEXT("野球")),
+				GetUIStringCached(60275, TEXT("サッカー")),
+				GetUIStringCached(60276, TEXT("ゴルフ")),
+				GetUIStringCached(60277, TEXT("その他の球技")),
+				GetUIStringCached(60278, TEXT("相撲・格闘技")),
+				GetUIStringCached(60279, TEXT("オリンピック・国際大会")),
+				GetUIStringCached(60280, TEXT("マラソン・陸上・水泳")),
+				GetUIStringCached(60281, TEXT("モータースポーツ")),
+				GetUIStringCached(60282, TEXT("マリン・ウィンタースポーツ")),
+				GetUIStringCached(60283, TEXT("競馬・公営競技")),
 				nullptr,
 				nullptr,
 				nullptr,
 				nullptr,
-				TEXT("その他")
+				GetUIStringCached(60256, TEXT("その他"))
 			}
 		},
 		{
-			TEXT("情報／ワイドショー"),
+			GetUIStringCached(60284, TEXT("情報／ワイドショー")),
 			{
-				TEXT("芸能・ワイドショー"),
-				TEXT("ファッション"),
-				TEXT("暮らし・住まい"),
-				TEXT("健康・医療"),
-				TEXT("ショッピング・通販"),
-				TEXT("グルメ・料理"),
-				TEXT("イベント"),
-				TEXT("番組紹介・お知らせ"),
+				GetUIStringCached(60285, TEXT("芸能・ワイドショー")),
+				GetUIStringCached(60286, TEXT("ファッション")),
+				GetUIStringCached(60287, TEXT("暮らし・住まい")),
+				GetUIStringCached(60288, TEXT("健康・医療")),
+				GetUIStringCached(60289, TEXT("ショッピング・通販")),
+				GetUIStringCached(60290, TEXT("グルメ・料理")),
+				GetUIStringCached(60291, TEXT("イベント")),
+				GetUIStringCached(60292, TEXT("番組紹介・お知らせ")),
 				nullptr,
 				nullptr,
 				nullptr,
@@ -612,15 +613,15 @@ LPCTSTR CEpgGenre::GetText(int Level1, int Level2) const
 				nullptr,
 				nullptr,
 				nullptr,
-				TEXT("その他")
+				GetUIStringCached(60256, TEXT("その他"))
 			}
 		},
 		{
-			TEXT("ドラマ"),
+			GetUIStringCached(60293, TEXT("ドラマ")),
 			{
-				TEXT("国内ドラマ"),
-				TEXT("海外ドラマ"),
-				TEXT("時代劇"),
+				GetUIStringCached(60294, TEXT("国内ドラマ")),
+				GetUIStringCached(60295, TEXT("海外ドラマ")),
+				GetUIStringCached(60296, TEXT("時代劇")),
 				nullptr,
 				nullptr,
 				nullptr,
@@ -633,40 +634,40 @@ LPCTSTR CEpgGenre::GetText(int Level1, int Level2) const
 				nullptr,
 				nullptr,
 				nullptr,
-				TEXT("その他")
+				GetUIStringCached(60256, TEXT("その他"))
 			}
 		},
 		{
-			TEXT("音楽"),
+			GetUIStringCached(60297, TEXT("音楽")),
 			{
-				TEXT("国内ロック・ポップス"),
-				TEXT("海外ロック・ポップス"),
-				TEXT("クラシック・オペラ"),
-				TEXT("ジャズ・フュージョン"),
-				TEXT("歌謡曲・演歌"),
-				TEXT("ライブ・コンサート"),
-				TEXT("ランキング・リクエスト"),
-				TEXT("カラオケ・のど自慢"),
-				TEXT("民謡・邦楽"),
-				TEXT("童謡・キッズ"),
-				TEXT("民族音楽・ワールドミュージック"),
+				GetUIStringCached(60298, TEXT("国内ロック・ポップス")),
+				GetUIStringCached(60299, TEXT("海外ロック・ポップス")),
+				GetUIStringCached(60300, TEXT("クラシック・オペラ")),
+				GetUIStringCached(60301, TEXT("ジャズ・フュージョン")),
+				GetUIStringCached(60302, TEXT("歌謡曲・演歌")),
+				GetUIStringCached(60303, TEXT("ライブ・コンサート")),
+				GetUIStringCached(60304, TEXT("ランキング・リクエスト")),
+				GetUIStringCached(60305, TEXT("カラオケ・のど自慢")),
+				GetUIStringCached(60306, TEXT("民謡・邦楽")),
+				GetUIStringCached(60307, TEXT("童謡・キッズ")),
+				GetUIStringCached(60308, TEXT("民族音楽・ワールドミュージック")),
 				nullptr,
 				nullptr,
 				nullptr,
 				nullptr,
-				TEXT("その他")
+				GetUIStringCached(60256, TEXT("その他"))
 			}
 		},
 		{
-			TEXT("バラエティ"),
+			GetUIStringCached(60309, TEXT("バラエティ")),
 			{
-				TEXT("クイズ"),
-				TEXT("ゲーム"),
-				TEXT("トークバラエティ"),
-				TEXT("お笑い・コメディ"),
-				TEXT("音楽バラエティ"),
-				TEXT("旅バラエティ"),
-				TEXT("料理バラエティ"),
+				GetUIStringCached(60310, TEXT("クイズ")),
+				GetUIStringCached(60311, TEXT("ゲーム")),
+				GetUIStringCached(60312, TEXT("トークバラエティ")),
+				GetUIStringCached(60313, TEXT("お笑い・コメディ")),
+				GetUIStringCached(60314, TEXT("音楽バラエティ")),
+				GetUIStringCached(60315, TEXT("旅バラエティ")),
+				GetUIStringCached(60316, TEXT("料理バラエティ")),
 				nullptr,
 				nullptr,
 				nullptr,
@@ -675,15 +676,15 @@ LPCTSTR CEpgGenre::GetText(int Level1, int Level2) const
 				nullptr,
 				nullptr,
 				nullptr,
-				TEXT("その他")
+				GetUIStringCached(60256, TEXT("その他"))
 			}
 		},
 		{
-			TEXT("映画"),
+			GetUIStringCached(60317, TEXT("映画")),
 			{
-				TEXT("洋画"),
-				TEXT("邦画"),
-				TEXT("アニメ"),
+				GetUIStringCached(60318, TEXT("洋画")),
+				GetUIStringCached(60319, TEXT("邦画")),
+				GetUIStringCached(60320, TEXT("アニメ")),
 				nullptr,
 				nullptr,
 				nullptr,
@@ -696,15 +697,15 @@ LPCTSTR CEpgGenre::GetText(int Level1, int Level2) const
 				nullptr,
 				nullptr,
 				nullptr,
-				TEXT("その他")
+				GetUIStringCached(60256, TEXT("その他"))
 			}
 		},
 		{
-			TEXT("アニメ／特撮"),
+			GetUIStringCached(60321, TEXT("アニメ／特撮")),
 			{
-				TEXT("国内アニメ"),
-				TEXT("海外アニメ"),
-				TEXT("特撮"),
+				GetUIStringCached(60322, TEXT("国内アニメ")),
+				GetUIStringCached(60323, TEXT("海外アニメ")),
+				GetUIStringCached(60324, TEXT("特撮")),
 				nullptr,
 				nullptr,
 				nullptr,
@@ -717,38 +718,38 @@ LPCTSTR CEpgGenre::GetText(int Level1, int Level2) const
 				nullptr,
 				nullptr,
 				nullptr,
-				TEXT("その他")
+				GetUIStringCached(60256, TEXT("その他"))
 			}
 		},
 		{
-			TEXT("ドキュメンタリー／教養"),
+			GetUIStringCached(60325, TEXT("ドキュメンタリー／教養")),
 			{
-				TEXT("社会・時事"),
-				TEXT("歴史・紀行"),
-				TEXT("自然・動物・環境"),
-				TEXT("宇宙・科学・医学"),
-				TEXT("カルチャー・伝統文化"),
-				TEXT("文学・文芸"),
-				TEXT("スポーツ"),
-				TEXT("ドキュメンタリー全般"),
-				TEXT("インタビュー・討論"),
+				GetUIStringCached(60326, TEXT("社会・時事")),
+				GetUIStringCached(60327, TEXT("歴史・紀行")),
+				GetUIStringCached(60328, TEXT("自然・動物・環境")),
+				GetUIStringCached(60329, TEXT("宇宙・科学・医学")),
+				GetUIStringCached(60330, TEXT("カルチャー・伝統文化")),
+				GetUIStringCached(60331, TEXT("文学・文芸")),
+				GetUIStringCached(60257, TEXT("スポーツ")),
+				GetUIStringCached(60332, TEXT("ドキュメンタリー全般")),
+				GetUIStringCached(60333, TEXT("インタビュー・討論")),
 				nullptr,
 				nullptr,
 				nullptr,
 				nullptr,
 				nullptr,
 				nullptr,
-				TEXT("その他")
+				GetUIStringCached(60256, TEXT("その他"))
 			}
 		},
 		{
-			TEXT("劇場／公演"),
+			GetUIStringCached(60334, TEXT("劇場／公演")),
 			{
-				TEXT("現代劇・新劇"),
-				TEXT("ミュージカル"),
-				TEXT("ダンス・バレエ"),
-				TEXT("落語・演芸"),
-				TEXT("歌舞伎・古典"),
+				GetUIStringCached(60335, TEXT("現代劇・新劇")),
+				GetUIStringCached(60336, TEXT("ミュージカル")),
+				GetUIStringCached(60337, TEXT("ダンス・バレエ")),
+				GetUIStringCached(60338, TEXT("落語・演芸")),
+				GetUIStringCached(60339, TEXT("歌舞伎・古典")),
 				nullptr,
 				nullptr,
 				nullptr,
@@ -759,40 +760,40 @@ LPCTSTR CEpgGenre::GetText(int Level1, int Level2) const
 				nullptr,
 				nullptr,
 				nullptr,
-				TEXT("その他")
+				GetUIStringCached(60256, TEXT("その他"))
 			}
 		},
 		{
-			TEXT("趣味／教育"),
+			GetUIStringCached(60340, TEXT("趣味／教育")),
 			{
-				TEXT("旅・釣り・アウトドア"),
-				TEXT("園芸・ペット・手芸"),
-				TEXT("音楽・美術・工芸"),
-				TEXT("囲碁・将棋"),
-				TEXT("麻雀・パチンコ"),
-				TEXT("車・オートバイ"),
-				TEXT("コンピュータ・TVゲーム"),
-				TEXT("会話・語学"),
-				TEXT("幼児・小学生"),
-				TEXT("中学生・高校生"),
-				TEXT("大学生・受験"),
-				TEXT("生涯学習・資格"),
-				TEXT("教育問題"),
+				GetUIStringCached(60341, TEXT("旅・釣り・アウトドア")),
+				GetUIStringCached(60342, TEXT("園芸・ペット・手芸")),
+				GetUIStringCached(60343, TEXT("音楽・美術・工芸")),
+				GetUIStringCached(60344, TEXT("囲碁・将棋")),
+				GetUIStringCached(60345, TEXT("麻雀・パチンコ")),
+				GetUIStringCached(60346, TEXT("車・オートバイ")),
+				GetUIStringCached(60347, TEXT("コンピュータ・TVゲーム")),
+				GetUIStringCached(60348, TEXT("会話・語学")),
+				GetUIStringCached(60349, TEXT("幼児・小学生")),
+				GetUIStringCached(60350, TEXT("中学生・高校生")),
+				GetUIStringCached(60351, TEXT("大学生・受験")),
+				GetUIStringCached(60352, TEXT("生涯学習・資格")),
+				GetUIStringCached(60353, TEXT("教育問題")),
 				nullptr,
 				nullptr,
-				TEXT("その他")
+				GetUIStringCached(60256, TEXT("その他"))
 			}
 		},
 		{
-			TEXT("福祉"),
+			GetUIStringCached(60354, TEXT("福祉")),
 			{
-				TEXT("高齢者"),
-				TEXT("障害者"),
-				TEXT("社会福祉"),
-				TEXT("ボランティア"),
-				TEXT("手話"),
-				TEXT("文字(字幕)"),
-				TEXT("音声解説"),
+				GetUIStringCached(60355, TEXT("高齢者")),
+				GetUIStringCached(60356, TEXT("障害者")),
+				GetUIStringCached(60357, TEXT("社会福祉")),
+				GetUIStringCached(60358, TEXT("ボランティア")),
+				GetUIStringCached(60359, TEXT("手話")),
+				GetUIStringCached(60360, TEXT("文字(字幕)")),
+				GetUIStringCached(60361, TEXT("音声解説")),
 				nullptr,
 				nullptr,
 				nullptr,
@@ -801,7 +802,7 @@ LPCTSTR CEpgGenre::GetText(int Level1, int Level2) const
 				nullptr,
 				nullptr,
 				nullptr,
-				TEXT("その他")
+				GetUIStringCached(60256, TEXT("その他"))
 			}
 		},
 	};
@@ -810,7 +811,7 @@ LPCTSTR CEpgGenre::GetText(int Level1, int Level2) const
 		if (Level1 >= 0 && Level1 < lengthof(GenreList))
 			return GenreList[Level1].pszText;
 		if (Level1 == GENRE_OTHER)
-			return TEXT("その他");
+			return GetUIStringCached(60256, TEXT("その他"));
 		return nullptr;
 	}
 	if (Level1 >= 0 && Level1 < lengthof(GenreList)

@@ -19,11 +19,13 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include <algorithm>
 #include "TVTest.h"
 #include "AppMain.h"
 #include "DPIUtil.h"
 #include "resource.h"
+#include "Help.h"
 #include "Common/DebugDef.h"
 
 
@@ -601,29 +603,29 @@ int CUICore::FormatCurrentAudioText(LPTSTR pszText, int MaxLength) const
 			TCHAR szLang1[LibISDB::MAX_LANGUAGE_TEXT_LENGTH];
 			TCHAR szLang2[LibISDB::MAX_LANGUAGE_TEXT_LENGTH];
 
-			Formatter.Append(TEXT("[二] "));
+			Formatter.Append(GetUIStringCached(60986, TEXT("[二] ")));
 
 			switch (DualMonoMode) {
 			case LibISDB::DirectShow::AudioDecoderFilter::DualMonoMode::Main:
-				LibISDB::GetLanguageText_ja(
+				LibISDB::GetLanguageText(
 					AudioInfo.LanguageCode,
 					szLang1, lengthof(szLang1),
 					LibISDB::LanguageTextType::Simple);
 				Formatter.Append(szLang1);
 				break;
 			case LibISDB::DirectShow::AudioDecoderFilter::DualMonoMode::Sub:
-				LibISDB::GetLanguageText_ja(
+				LibISDB::GetLanguageText(
 					AudioInfo.LanguageCode2,
 					szLang2, lengthof(szLang2),
 					LibISDB::LanguageTextType::Simple);
 				Formatter.Append(szLang2);
 				break;
 			case LibISDB::DirectShow::AudioDecoderFilter::DualMonoMode::Both:
-				LibISDB::GetLanguageText_ja(
+				LibISDB::GetLanguageText(
 					AudioInfo.LanguageCode,
 					szLang1, lengthof(szLang1),
 					LibISDB::LanguageTextType::Short);
-				LibISDB::GetLanguageText_ja(
+				LibISDB::GetLanguageText(
 					AudioInfo.LanguageCode2,
 					szLang2, lengthof(szLang2),
 					LibISDB::LanguageTextType::Short);
@@ -633,10 +635,10 @@ int CUICore::FormatCurrentAudioText(LPTSTR pszText, int MaxLength) const
 		} else {
 			Formatter.Append(
 				DualMonoMode == LibISDB::DirectShow::AudioDecoderFilter::DualMonoMode::Main ?
-					TEXT("主音声") :
+					GetUIStringCached(60427, TEXT("主音声")) :
 				DualMonoMode == LibISDB::DirectShow::AudioDecoderFilter::DualMonoMode::Sub ?
-					TEXT("副音声") :
-					TEXT("主+副音声"));
+					GetUIStringCached(60428, TEXT("副音声")) :
+					GetUIStringCached(60429, TEXT("主+副音声")));
 		}
 	} else if (NumAudio > 1
 			&& pAnalyzer->GetEventAudioInfo(m_App.CoreEngine.GetServiceIndex(), GetAudioStream(), &AudioInfo)) {
@@ -688,7 +690,7 @@ int CUICore::FormatCurrentAudioText(LPTSTR pszText, int MaxLength) const
 				if (p[Length] == _T(' '))
 					Length++;
 				if (p == szAudio && ::lstrlen(szAudio) == Length) {
-					LibISDB::GetLanguageText_ja(
+					LibISDB::GetLanguageText(
 						AudioInfo.LanguageCode,
 						szAudio, lengthof(szAudio),
 						LibISDB::LanguageTextType::Simple);
@@ -697,7 +699,7 @@ int CUICore::FormatCurrentAudioText(LPTSTR pszText, int MaxLength) const
 				}
 			}
 		} else {
-			LibISDB::GetLanguageText_ja(
+			LibISDB::GetLanguageText(
 				AudioInfo.LanguageCode,
 				szAudio, lengthof(szAudio),
 				LibISDB::LanguageTextType::Simple);
@@ -758,14 +760,14 @@ bool CUICore::GetSelectedAudioText(LPTSTR pszText, int MaxLength) const
 					&& AudioInfo.LanguageCode != AudioInfo.LanguageCode2) {
 				// 二カ国語
 				if (szAudio1[0] == _T('\0'))
-					LibISDB::GetLanguageText_ja(AudioInfo.LanguageCode, szAudio1, lengthof(szAudio1));
+					LibISDB::GetLanguageText(AudioInfo.LanguageCode, szAudio1, lengthof(szAudio1));
 				if (szAudio2[0] == _T('\0'))
-					LibISDB::GetLanguageText_ja(AudioInfo.LanguageCode2, szAudio2, lengthof(szAudio2));
+					LibISDB::GetLanguageText(AudioInfo.LanguageCode2, szAudio2, lengthof(szAudio2));
 			} else {
 				if (szAudio1[0] == _T('\0'))
-					StringCopy(szAudio1, TEXT("主音声"));
+					StringCopy(szAudio1, GetUIStringCached(60427, TEXT("主音声")));
 				if (szAudio2[0] == _T('\0'))
-					StringCopy(szAudio2, TEXT("副音声"));
+					StringCopy(szAudio2, GetUIStringCached(60428, TEXT("副音声")));
 			}
 			switch (GetDualMonoMode()) {
 			case LibISDB::DirectShow::AudioDecoderFilter::DualMonoMode::Main:
@@ -783,14 +785,14 @@ bool CUICore::GetSelectedAudioText(LPTSTR pszText, int MaxLength) const
 		} else {
 			TCHAR szText[LibISDB::MAX_LANGUAGE_TEXT_LENGTH];
 			if (AudioInfo.Text.empty())
-				LibISDB::GetLanguageText_ja(AudioInfo.LanguageCode, szText, lengthof(szText));
-			StringFormat(
-				pszText, MaxLength, TEXT("音声{}: {}"),
+				LibISDB::GetLanguageText(AudioInfo.LanguageCode, szText, lengthof(szText));
+			StringVFormat(
+				pszText, MaxLength, GetUIStringCached(60968, TEXT("音声{}: {}")),
 				GetAudioStream() + 1,
 				AudioInfo.Text.empty() ? szText : AudioInfo.Text.c_str());
 		}
 	} else {
-		StringFormat(pszText, MaxLength, TEXT("音声{}"), GetAudioStream() + 1);
+		StringVFormat(pszText, MaxLength, GetUIStringCached(60430, TEXT("音声{}")), GetAudioStream() + 1);
 	}
 
 	return true;
@@ -1158,7 +1160,7 @@ void CUICore::InitTunerMenu(HMENU hmenu)
 	if (fIsTunerOpen && m_App.ChannelManager.NumSpaces() > 0) {
 		if (m_App.ChannelManager.NumSpaces() > 1) {
 			HMENU hmenuSpace = ::CreatePopupMenu();
-			Menu.Append(hmenuSpace, TEXT("&A: すべて"));
+			Menu.Append(hmenuSpace, GetUIStringCached(60749, TEXT("&A: すべて")));
 		}
 
 		for (int i = 0; i < m_App.ChannelManager.NumSpaces(); i++) {
@@ -1168,9 +1170,9 @@ void CUICore::InitTunerMenu(HMENU hmenu)
 			if (pszName != nullptr) {
 				CopyToMenuText(pszName, szText + Length, static_cast<int>(lengthof(szText) - Length));
 			} else {
-				StringFormat(
+				StringVFormat(
 					szText + Length, lengthof(szText) - Length,
-					TEXT("チューニング空間{}"), i);
+					GetUIStringCached(60730, TEXT("チューニング空間{}")), i);
 			}
 			const CChannelList *pChannelList = m_App.ChannelManager.GetChannelList(i);
 			Menu.Append(
@@ -1208,7 +1210,7 @@ void CUICore::InitTunerMenu(HMENU hmenu)
 			CM_DRIVER_FIRST + CurDriver);
 	}
 
-	Menu.Append(CM_DRIVER_BROWSE, TEXT("参照..."));
+	Menu.Append(CM_DRIVER_BROWSE, GetUIStringCached(60969, TEXT("参照...")));
 	Menu.AppendSeparator();
 	m_App.CommandManager.GetCommandText(CM_CLOSETUNER, szText, lengthof(szText));
 	Menu.Append(CM_CLOSETUNER, szText);
@@ -1608,7 +1610,12 @@ HCURSOR CUICore::GetLinkCursor() const
 
 bool CUICore::ShowHelpContent(int ID)
 {
-	return m_App.HtmlHelpClass.ShowContent(ID);
+	UNREFERENCED_PARAMETER(ID);
+
+	if (!OpenURLInBrowser(TVTEST_HELP_URL, GetMainWindow()))
+		ShowURLOpenError(GetMainWindow(), TEXT("TVTest-PHL Help"), TVTEST_HELP_URL);
+
+	return true;
 }
 
 
@@ -1774,8 +1781,8 @@ bool CUICore::CTitleStringMap::GetParameterList(ParameterGroupList *pList) const
 		return false;
 
 	static const ParameterInfo ParameterList[] = {
-		{TEXT("event-time"), TEXT("番組開始～終了時間")},
-		{TEXT("rec-circle"), TEXT("録画●")},
+		{TEXT("event-time"), GetUIStringCached(60970, TEXT("番組開始～終了時間"))},
+		{TEXT("rec-circle"), GetUIStringCached(60971, TEXT("録画●"))},
 	};
 
 	ParameterGroup &Group = pList->emplace_back();
@@ -1819,7 +1826,7 @@ bool CUICore::CTunerSelectMenu::Create(HWND hwnd)
 		pChannelList = ChannelManager.GetAllChannelList();
 		if (ChannelManager.NumSpaces() > 1) {
 			HMENU hmenuSpace = ::CreatePopupMenu();
-			m_Menu.Append(hmenuSpace, TEXT("&A: すべて"));
+			m_Menu.Append(hmenuSpace, GetUIStringCached(60749, TEXT("&A: すべて")));
 		}
 		Command += pChannelList->NumChannels();
 		for (int i = 0; i < ChannelManager.NumSpaces(); i++) {
@@ -1830,7 +1837,7 @@ bool CUICore::CTunerSelectMenu::Create(HWND hwnd)
 			if (!IsStringEmpty(pszName))
 				CopyToMenuText(pszName, szText + Length, static_cast<int>(lengthof(szText) - Length));
 			else
-				StringFormat(szText + Length, lengthof(szText) - Length, TEXT("チューニング空間{}"), i);
+				StringVFormat(szText + Length, lengthof(szText) - Length, GetUIStringCached(60730, TEXT("チューニング空間{}")), i);
 			m_Menu.Append(
 				hmenuSpace, szText,
 				pChannelList != nullptr && pChannelList->NumEnableChannels() > 0 ? MF_ENABLED : MF_GRAYED);
@@ -1887,9 +1894,9 @@ bool CUICore::CTunerSelectMenu::Create(HWND hwnd)
 					if (!IsStringEmpty(pszName)) {
 						CopyToMenuText(pszName, szText + Length, static_cast<int>(lengthof(szText) - Length));
 					} else {
-						StringFormat(
+						StringVFormat(
 							szText + Length, lengthof(szText) - Length,
-							TEXT("チューニング空間{}"), j);
+							GetUIStringCached(60730, TEXT("チューニング空間{}")), j);
 					}
 					::AppendMenu(
 						hmenuDriver, MF_POPUP | MF_ENABLED,

@@ -98,8 +98,10 @@ done
 if [ "$arch" = x86 ]
 then
     cp -fp data/TVTest_Logo.bmp "${dst_dir}/TVTest_Logo.bmp"
+    cp -fp data/TVTest-PHL_Logo.bmp "${dst_dir}/TVTest-PHL_Logo.bmp"
 else
     cp -fp "data/Data_${arch}/TVTest_Logo.bmp" "${dst_dir}/TVTest_Logo.bmp"
+    cp -fp "data/Data_${arch}/TVTest-PHL_Logo.bmp" "${dst_dir}/TVTest-PHL_Logo.bmp"
 fi
 
 cp -fp data/Themes/*.httheme ${dst_dir}/Themes

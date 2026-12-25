@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "AppMain.h"
 #include "Plugin.h"
@@ -735,23 +736,26 @@ bool CPlugin::Load(LPCTSTR pszFileName)
 		const int ErrorCode = ::GetLastError();
 		TCHAR szText[256];
 
-		StringFormat(
+		StringVFormat(
 			szText,
-			TEXT("DLLがロードできません。(エラーコード {:#x})"), ErrorCode);
+			GetUIStringCached(60693, TEXT("DLLがロードできません。(エラーコード {:#x})")), ErrorCode);
 		SetWin32Error(ErrorCode, szText);
 		switch (ErrorCode) {
 		case ERROR_BAD_EXE_FORMAT:
-			SetErrorAdvise(
+			{
+				// Bitness is a format argument: translated text cannot be joined to a literal, so both languages carry the placeholder.
+				String Message;
 #ifndef _WIN64
-				TEXT("32")
+				StringVFormat(&Message, GetUIStringCached(60694, TEXT("{}ビット用のプラグインではないか、ファイルが破損している可能性があります。")), TEXT("32"));
 #else
-				TEXT("64")
+				StringVFormat(&Message, GetUIStringCached(60694, TEXT("{}ビット用のプラグインではないか、ファイルが破損している可能性があります。")), TEXT("64"));
 #endif
-				TEXT("ビット用のプラグインではないか、ファイルが破損している可能性があります。"));
+				SetErrorAdvise(Message.c_str());
+			}
 			break;
 		case ERROR_MOD_NOT_FOUND:
 		case ERROR_SXS_CANT_GEN_ACTCTX:
-			SetErrorAdvise(TEXT("必要なランタイムがインストールされていない可能性があります。"));
+			SetErrorAdvise(GetUIStringCached(60695, TEXT("必要なランタイムがインストールされていない可能性があります。")));
 			break;
 		}
 		return false;
@@ -760,35 +764,35 @@ bool CPlugin::Load(LPCTSTR pszFileName)
 		reinterpret_cast<GetVersionFunc>(::GetProcAddress(hLib, "TVTGetVersion"));
 	if (pGetVersion == nullptr) {
 		::FreeLibrary(hLib);
-		SetErrorText(TEXT("TVTGetVersion()関数のアドレスを取得できません。"));
+		SetErrorText(GetUIStringCached(60696, TEXT("TVTGetVersion()関数のアドレスを取得できません。")));
 		return false;
 	}
 	m_Version = pGetVersion();
 	if (GetMajorVersion(m_Version) != GetMajorVersion(TVTEST_PLUGIN_VERSION)
 			|| GetMinorVersion(m_Version) != GetMinorVersion(TVTEST_PLUGIN_VERSION)) {
 		::FreeLibrary(hLib);
-		SetErrorText(TEXT("対応していないバージョンです。"));
+		SetErrorText(GetUIStringCached(60697, TEXT("対応していないバージョンです。")));
 		return false;
 	}
 	const GetPluginInfoFunc pGetPluginInfo =
 		reinterpret_cast<GetPluginInfoFunc>(::GetProcAddress(hLib, "TVTGetPluginInfo"));
 	if (pGetPluginInfo == nullptr) {
 		::FreeLibrary(hLib);
-		SetErrorText(TEXT("TVTGetPluginInfo()関数のアドレスを取得できません。"));
+		SetErrorText(GetUIStringCached(60698, TEXT("TVTGetPluginInfo()関数のアドレスを取得できません。")));
 		return false;
 	}
 	PluginInfo PluginInfo = {};
 	if (!pGetPluginInfo(&PluginInfo)
 			|| IsStringEmpty(PluginInfo.pszPluginName)) {
 		::FreeLibrary(hLib);
-		SetErrorText(TEXT("プラグインの情報を取得できません。"));
+		SetErrorText(GetUIStringCached(60699, TEXT("プラグインの情報を取得できません。")));
 		return false;
 	}
 	const InitializeFunc pInitialize =
 		reinterpret_cast<InitializeFunc>(::GetProcAddress(hLib, "TVTInitialize"));
 	if (pInitialize == nullptr) {
 		::FreeLibrary(hLib);
-		SetErrorText(TEXT("TVTInitialize()関数のアドレスを取得できません。"));
+		SetErrorText(GetUIStringCached(60700, TEXT("TVTInitialize()関数のアドレスを取得できません。")));
 		return false;
 	}
 	m_FileName = pszFileName;
@@ -805,7 +809,7 @@ bool CPlugin::Load(LPCTSTR pszFileName)
 	if (!pInitialize(&m_PluginParam)) {
 		Free();
 		::FreeLibrary(hLib);
-		SetErrorText(TEXT("プラグインの初期化でエラー発生しました。"));
+		SetErrorText(GetUIStringCached(60701, TEXT("プラグインの初期化でエラー発生しました。")));
 		return false;
 	}
 	m_hLib = hLib;
@@ -863,21 +867,21 @@ void CPlugin::Free()
 	if (m_hLib != nullptr) {
 		const LPCTSTR pszFileName = ::PathFindFileName(m_FileName.c_str());
 
-		App.AddLog(TEXT("{} の終了処理を行っています..."), pszFileName);
+		App.AddLog(GetUIStringCached(60702, TEXT("{} の終了処理を行っています...")), pszFileName);
 
 		const FinalizeFunc pFinalize =
 			reinterpret_cast<FinalizeFunc>(::GetProcAddress(m_hLib, "TVTFinalize"));
 		if (pFinalize == nullptr) {
 			App.AddLog(
 				CLogItem::LogType::Error,
-				TEXT("{} のTVTFinalize()関数のアドレスを取得できません。"),
+				GetUIStringCached(60703, TEXT("{} のTVTFinalize()関数のアドレスを取得できません。")),
 				pszFileName);
 		} else {
 			pFinalize();
 		}
 		::FreeLibrary(m_hLib);
 		m_hLib = nullptr;
-		App.AddLog(TEXT("{} を解放しました。"), pszFileName);
+		App.AddLog(GetUIStringCached(60704, TEXT("{} を解放しました。")), pszFileName);
 	}
 
 	for (auto &Item : m_StatusItemList) {
@@ -1238,7 +1242,7 @@ LRESULT CPlugin::SendPluginMessage(
 		return Result;
 	GetAppClass().AddLog(
 		CLogItem::LogType::Error,
-		TEXT("応答が無いためプラグインからのメッセージを処理できません。({} : {})"),
+		GetUIStringCached(60705, TEXT("応答が無いためプラグインからのメッセージを処理できません。({} : {})")),
 		::PathFindFileName(MessageParam.pPlugin->m_FileName.c_str()), static_cast<UINT>(Message));
 	return FailedResult;
 }
@@ -4935,7 +4939,7 @@ bool CPluginManager::LoadPlugins(LPCTSTR pszDirectory, const std::vector<LPCTSTR
 				}
 				if (fExclude) {
 					App.AddLog(
-						TEXT("{} は除外指定されているため読み込まれません。"),
+						GetUIStringCached(60706, TEXT("{} は除外指定されているため読み込まれません。")),
 						wfd.cFileName);
 					continue;
 				}
@@ -4948,7 +4952,7 @@ bool CPluginManager::LoadPlugins(LPCTSTR pszDirectory, const std::vector<LPCTSTR
 
 			::PathCombine(szFileName, pszDirectory, wfd.cFileName);
 			if (pPlugin->Load(szFileName)) {
-				App.AddLog(TEXT("{} を読み込みました。"), wfd.cFileName);
+				App.AddLog(GetUIStringCached(60678, TEXT("{} を読み込みました。")), wfd.cFileName);
 				m_PluginList.emplace_back(pPlugin);
 			} else {
 				App.AddLog(
@@ -4957,7 +4961,7 @@ bool CPluginManager::LoadPlugins(LPCTSTR pszDirectory, const std::vector<LPCTSTR
 					wfd.cFileName,
 					!IsStringEmpty(pPlugin->GetLastErrorText()) ?
 					pPlugin->GetLastErrorText() :
-					TEXT("プラグインを読み込めません。"));
+					GetUIStringCached(60707, TEXT("プラグインを読み込めません。")));
 				if (!IsStringEmpty(pPlugin->GetLastErrorAdvise()))
 					App.AddLog(CLogItem::LogType::Error, TEXT("({})"), pPlugin->GetLastErrorAdvise());
 				delete pPlugin;
@@ -5093,7 +5097,7 @@ bool CPluginManager::SetMenu(HMENU hmenu) const
 			}
 		}
 	} else {
-		::AppendMenu(hmenu, MF_STRING | MF_GRAYED, 0, TEXT("なし"));
+		::AppendMenu(hmenu, MF_STRING | MF_GRAYED, 0, GetUIStringCached(60534, TEXT("なし")));
 	}
 	return true;
 }
@@ -5810,13 +5814,13 @@ INT_PTR CPluginOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
 			lvc.mask = LVCF_FMT | LVCF_WIDTH | LVCF_TEXT;
 			lvc.fmt = LVCFMT_LEFT;
 			lvc.cx = 120;
-			lvc.pszText = const_cast<LPTSTR>(TEXT("ファイル名"));
+			lvc.pszText = const_cast<LPTSTR>(GetUIStringCached(60708, TEXT("ファイル名")));
 			ListView_InsertColumn(hwndList, COLUMN_FILENAME, &lvc);
-			lvc.pszText = const_cast<LPTSTR>(TEXT("プラグイン名"));
+			lvc.pszText = const_cast<LPTSTR>(GetUIStringCached(60709, TEXT("プラグイン名")));
 			ListView_InsertColumn(hwndList, COLUMN_PLUGINNAME, &lvc);
-			lvc.pszText = const_cast<LPTSTR>(TEXT("説明"));
+			lvc.pszText = const_cast<LPTSTR>(GetUIStringCached(60710, TEXT("説明")));
 			ListView_InsertColumn(hwndList, COLUMN_DESCRIPTION, &lvc);
-			lvc.pszText = const_cast<LPTSTR>(TEXT("著作権"));
+			lvc.pszText = const_cast<LPTSTR>(GetUIStringCached(60711, TEXT("著作権")));
 			ListView_InsertColumn(hwndList, COLUMN_COPYRIGHT, &lvc);
 
 			for (int i = 0; i < m_pPluginManager->NumPlugins(); i++) {

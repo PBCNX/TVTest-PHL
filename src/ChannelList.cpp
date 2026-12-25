@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include <algorithm>
 #include "TVTest.h"
 #include "ChannelList.h"
@@ -621,7 +622,7 @@ bool CTuningSpaceInfo::SetName(LPCTSTR pszName)
 	m_Space = TuningSpaceType::Unknown;
 	if (!IsStringEmpty(pszName)) {
 		m_Name = pszName;
-		if (::StrStr(pszName, TEXT("地")) != nullptr
+		if (::StrStr(pszName, GetUIStringCached(60734, TEXT("地"))) != nullptr
 				|| ::StrStrI(pszName, TEXT("VHF")) != nullptr
 				|| ::StrStrI(pszName, TEXT("UHF")) != nullptr
 				|| ::StrStrI(pszName, TEXT("CATV")) != nullptr) {

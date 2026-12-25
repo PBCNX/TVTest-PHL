@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "AppMain.h"
 #include "TVTestVersion.h"
@@ -34,72 +35,8 @@ namespace TVTest
 CAppMain &GetAppClass()
 {
 	static CAppMain App;
+	SetUIStringHostApp(&App);
 	return App;
-}
-
-
-
-
-bool CTotTimeAdjuster::BeginAdjust(DWORD TimeOut)
-{
-	m_TimeOut = TimeOut;
-	m_StartTime = ::GetTickCount();
-	m_PrevTime.wYear = 0;
-	m_fEnable = true;
-	return true;
-}
-
-
-bool CTotTimeAdjuster::AdjustTime()
-{
-	if (!m_fEnable)
-		return false;
-	if (TickTimeSpan(m_StartTime, ::GetTickCount()) >= m_TimeOut) {
-		m_fEnable = false;
-		return false;
-	}
-
-	const LibISDB::AnalyzerFilter *pAnalyzer =
-		GetAppClass().CoreEngine.GetFilter<LibISDB::AnalyzerFilter>();
-	if (pAnalyzer == nullptr)
-		return false;
-	LibISDB::DateTime TOTTime;
-	if (!pAnalyzer->GetTOTTime(&TOTTime))
-		return false;
-
-	SYSTEMTIME st = TOTTime.ToSYSTEMTIME();
-	if (m_PrevTime.wYear == 0) {
-		m_PrevTime = st;
-		return false;
-	} else if (CompareSystemTime(&m_PrevTime, &st) == 0) {
-		return false;
-	}
-
-	bool fOK = false;
-	HANDLE hToken;
-	if (::OpenProcessToken(::GetCurrentProcess(), TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY, &hToken)) {
-		LUID luid;
-		if (::LookupPrivilegeValue(nullptr, SE_SYSTEMTIME_NAME, &luid)) {
-			TOKEN_PRIVILEGES tkp;
-			tkp.PrivilegeCount = 1;
-			tkp.Privileges[0].Luid = luid;
-			tkp.Privileges[0].Attributes = SE_PRIVILEGE_ENABLED;
-			if (::AdjustTokenPrivileges(hToken, FALSE, &tkp, sizeof(TOKEN_PRIVILEGES), nullptr, 0)
-					&& ::GetLastError() == ERROR_SUCCESS) {
-				// バッファがあるので少し時刻を戻す
-				OffsetSystemTime(&st, -2 * TimeConsts::SYSTEMTIME_SECOND);
-				if (::SetLocalTime(&st)) {
-					GetAppClass().AddLog(
-						TEXT("TOTで時刻合わせを行いました。({}/{}/{} {}:{:02}:{:02})"),
-						st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond);
-					fOK = true;
-				}
-			}
-		}
-		::CloseHandle(hToken);
-	}
-	m_fEnable = false;
-	return fOK;
 }
 
 
@@ -116,11 +53,11 @@ void CEpgLoadEventHandler::OnEndEpgDataLoading(bool fSuccess)
 	CAppMain &App = GetAppClass();
 
 	if (fSuccess) {
-		App.AddLog(TEXT("EPG データを読み込みました。"));
+		App.AddLog(GetUIStringCached(60961, TEXT("EPG データを読み込みました。")));
 
 		App.MainWindow.PostMessage(WM_APP_EPGLOADED, 0, 0);
 	} else {
-		App.AddLog(CLogItem::LogType::Error, TEXT("EPG データを読み込めませんでした。"));
+		App.AddLog(CLogItem::LogType::Error, GetUIStringCached(60962, TEXT("EPG データを読み込めませんでした。")));
 	}
 }
 
@@ -136,13 +73,13 @@ void CEpgLoadEventHandler::OnEndEdcbDataLoading(bool fSuccess, LibISDB::EPGDatab
 	CAppMain &App = GetAppClass();
 
 	if (fSuccess) {
-		GetAppClass().AddLog(TEXT("EDCB の EPG データを読み込みました。"));
+		GetAppClass().AddLog(GetUIStringCached(60963, TEXT("EDCB の EPG データを読み込みました。")));
 
 		if (App.EPGDatabase.Merge(pEPGDatabase, LibISDB::EPGDatabase::MergeFlag::Database)) {
 			App.MainWindow.PostMessage(WM_APP_EPGLOADED, 0, 0);
 		}
 	} else {
-		App.AddLog(CLogItem::LogType::Error, TEXT("EDCB の EPG データを読み込めませんでした。"));
+		App.AddLog(CLogItem::LogType::Error, GetUIStringCached(60964, TEXT("EDCB の EPG データを読み込めませんでした。")));
 	}
 }
 
@@ -194,21 +131,24 @@ int APIENTRY _tWinMain(
 
 	TVTest::CAppMain &App = TVTest::GetAppClass();
 
-	App.AddLog(
-		TEXT("******** ") ABOUT_VERSION_TEXT
-#ifdef VERSION_HASH
-		TEXT(" ") VERSION_HASH
-#endif
-		TEXT(" (")
+	{
+		TVTest::String LogText(TEXT("******** "));
+		LogText += ABOUT_VERSION_TEXT;
+		LogText += TEXT(" (");
 #ifdef _DEBUG
-		TEXT("Debug")
+		LogText += TEXT("Debug");
 #else
-		TEXT("Release")
+		LogText += TEXT("Release");
 #endif
 #ifdef VERSION_PLATFORM
-		TEXT(" ") VERSION_PLATFORM
+		LogText += TEXT(" ");
+		LogText += VERSION_PLATFORM;
 #endif
-		TEXT(") 起動 ********"));
+		// Uncached lookup: Main() runs before the language DLL loads, so the Japanese fallback would be cached for life.
+		LogText += TVTest::GetUIString(TVTest::IDS_UI_STARTED, TEXT(") 起動 ********"));
+		App.AddLog(LogText);
+	}
+	App.AddLog(ABOUT_BASE_TEXT);
 	App.AddLog(
 		TEXT("Work with LibISDB ver.") LIBISDB_VERSION_STRING
 #ifdef LIBISDB_VERSION_HASH
@@ -227,7 +167,7 @@ int APIENTRY _tWinMain(
 
 	CoUninitialize();
 
-	App.AddLog(TEXT("******** 終了 ********"));
+	App.AddLog(TVTest::GetUIStringCached(60966, TEXT("******** 終了 ********")));
 	if (App.CmdLineOptions.m_fSaveLog && !App.Logger.GetOutputToFile()) {
 		App.Logger.SaveToFile(nullptr, true);
 	}

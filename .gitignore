@@ -402,6 +402,13 @@ FodyWeavers.xsd
 [Rr]elease_[Ss]tatic/
 [Rr]elease_[Mm][Dd]/
 TVTestVersionHash.h
+# The port's build counter: written by TVTestVersionHashGen.bat before every build and
+# per-machine, like the hash above.
+TVTestBuildNumber.h
+TVTestBuildNumber.txt
 TVTest.chm
 !/src/TVTest_Image/libpng/arm/
 !/src/TVTest_Image/zlib/win32/
+# Release artifacts never live in the tree.
+TVTest-PHL-*.zip
+SHA256SUMS.txt

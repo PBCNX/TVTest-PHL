@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "AppMain.h"
 #include "ProgramGuideTool.h"
@@ -54,13 +55,11 @@ private:
 
 
 const CEpgVariableStringMap::ParameterInfo CEpgVariableStringMap::m_EpgParameterList[] = {
-	//{TEXT("eid"),          TEXT("イベントID")},
-	{TEXT("nid"),          TEXT("ネットワークID")},
-	{TEXT("tsid"),         TEXT("ストリームID")},
-	//{TEXT("sid"),          TEXT("サービスID")},
-	{TEXT("tvpid"),        TEXT("iEPGファイル")},
-	{TEXT("duration-sec"), TEXT("番組の長さ(秒単位)")},
-	{TEXT("duration-min"), TEXT("番組の長さ(分単位)")},
+	{TEXT("nid"),          GetUIStringCached(60744, TEXT("ネットワークID"))},
+	{TEXT("tsid"),         GetUIStringCached(60893, TEXT("ストリームID"))},
+	{TEXT("tvpid"),        GetUIStringCached(60894, TEXT("iEPGファイル"))},
+	{TEXT("duration-sec"), GetUIStringCached(60895, TEXT("番組の長さ(秒単位)"))},
+	{TEXT("duration-min"), GetUIStringCached(60896, TEXT("番組の長さ(分単位)"))},
 };
 
 
@@ -166,7 +165,7 @@ bool CProgramGuideTool::Execute(
 	TCHAR szFileName[MAX_PATH];
 	LPCTSTR p = m_Command.c_str();
 	if (!GetCommandFileName(&p, szFileName, lengthof(szFileName))) {
-		::MessageBox(hwnd, TEXT("パスが長すぎます。"), nullptr, MB_OK | MB_ICONEXCLAMATION);
+		::MessageBox(hwnd, GetUIStringCached(60897, TEXT("パスが長すぎます。")), nullptr, MB_OK | MB_ICONEXCLAMATION);
 		return false;
 	}
 
@@ -186,13 +185,13 @@ bool CProgramGuideTool::Execute(
 	if (!iEpgFileName.empty()) {
 		if (!pServiceInfo->SaveiEpgFile(pEventInfo, iEpgFileName.c_str(), true)) {
 			::MessageBox(
-				hwnd, TEXT("iEPGファイルの書き出しができません。"), nullptr,
+				hwnd, GetUIStringCached(60898, TEXT("iEPGファイルの書き出しができません。")), nullptr,
 				MB_OK | MB_ICONEXCLAMATION);
 			return false;
 		}
 	}
 
-	TRACE(TEXT("外部ツール実行 : {}, {}\n"), szFileName, Parameter);
+	TRACE(GetUIStringCached(60899, TEXT("外部ツール実行 : {}, {}\n")), szFileName, Parameter);
 
 	return ::ShellExecute(nullptr, nullptr, szFileName, Parameter.c_str(), nullptr, SW_SHOWNORMAL) >= (HINSTANCE)32;
 }

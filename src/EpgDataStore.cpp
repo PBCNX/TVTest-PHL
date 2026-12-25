@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "AppMain.h"
 #include "EpgDataStore.h"
@@ -69,10 +70,10 @@ void CEpgDataStore::Close()
 {
 	if (m_hThread != nullptr) {
 		if (::WaitForSingleObject(m_hThread, 0) == WAIT_TIMEOUT) {
-			GetAppClass().AddLog(TEXT("EPGデータ読み込みスレッドの終了を待っています..."));
+			GetAppClass().AddLog(GetUIStringCached(60798, TEXT("EPGデータ読み込みスレッドの終了を待っています...")));
 			::CancelSynchronousIo(m_hThread);
 			if (::WaitForSingleObject(m_hThread, 10000) == WAIT_TIMEOUT) {
-				GetAppClass().AddLog(CLogItem::LogType::Warning, TEXT("EPGデータ読み込みスレッドを強制終了します。"));
+				GetAppClass().AddLog(CLogItem::LogType::Warning, GetUIStringCached(60799, TEXT("EPGデータ読み込みスレッドを強制終了します。")));
 				::TerminateThread(m_hThread, -1);
 			}
 		}
@@ -147,7 +148,7 @@ bool CEpgDataStore::Save()
 	bool fLocked = false;
 	if (CreateLock(&Lock)) {
 		if (!Lock.LockWrite(m_LockTimeout)) {
-			App.AddLog(CLogItem::LogType::Error, TEXT("EPGファイルがロックされているため保存できません。"));
+			App.AddLog(CLogItem::LogType::Error, GetUIStringCached(60800, TEXT("EPGファイルがロックされているため保存できません。")));
 			return false;
 		}
 		fLocked = true;
@@ -187,7 +188,7 @@ bool CEpgDataStore::LoadMain()
 	bool fLocked = false;
 	if (CreateLock(&Lock)) {
 		if (!Lock.LockRead(m_LockTimeout)) {
-			GetAppClass().AddLog(CLogItem::LogType::Error, TEXT("EPGファイルがロックされているため読み込めません。"));
+			GetAppClass().AddLog(CLogItem::LogType::Error, GetUIStringCached(60801, TEXT("EPGファイルがロックされているため読み込めません。")));
 			return false;
 		}
 		fLocked = true;

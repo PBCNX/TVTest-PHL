@@ -20,6 +20,7 @@
 
 #include "stdafx.h"
 #include "TVTest.h"
+#include "AppUtil.h"
 #include "ChannelManager.h"
 #include "Settings.h"
 #include "Common/DebugDef.h"
@@ -132,14 +133,25 @@ bool CChannelManager::MakeDriverTuningSpaceList(const LibISDB::BonDriverSourceFi
 	if (!m_DriverTuningSpaceList.Reserve(NumSpaces))
 		return false;
 
+	int RepairedCount = 0;
+	String FirstRepaired;
+
 	for (int i = 0; i < NumSpaces; i++) {
 		CChannelList *pList = m_DriverTuningSpaceList.GetChannelList(i);
 		LPCTSTR pszName;
 
 		for (int j = 0; (pszName = pSrcDecoder->GetChannelName(i, j)) != nullptr; j++) {
-			CChannelInfo ChInfo(i, j, j + 1, pszName);
+			// ANSI-code-page drivers give names one byte/character; RepairMangledDriverName() belongs here as in the driver menu.
+			const String Name = RepairMangledDriverName(pszName);
+			CChannelInfo ChInfo(i, j, j + 1, Name.c_str());
 
-			LPCTSTR p = pszName;
+			if (Name != pszName) {
+				RepairedCount++;
+				if (FirstRepaired.empty())
+					FirstRepaired = Name;
+			}
+
+			LPCTSTR p = Name.c_str();
 			int Channel = 0;
 			while (*p != _T('\0')) {
 				if (*p >= _T('0') && *p <= _T('9')) {
@@ -157,8 +169,17 @@ bool CChannelManager::MakeDriverTuningSpaceList(const LibISDB::BonDriverSourceFi
 
 			pList->AddChannel(ChInfo);
 		}
-		m_DriverTuningSpaceList.GetTuningSpaceInfo(i)->SetName(pSrcDecoder->GetSpaceName(i));
+		const String SpaceName = RepairMangledDriverName(pSrcDecoder->GetSpaceName(i));
+
+		if (SpaceName != pSrcDecoder->GetSpaceName(i)) {
+			RepairedCount++;
+			if (FirstRepaired.empty())
+				FirstRepaired = SpaceName;
+		}
+		m_DriverTuningSpaceList.GetTuningSpaceInfo(i)->SetName(SpaceName.c_str());
 	}
+
+	ReportRepairedDriverNames(RepairedCount, FirstRepaired);
 
 	m_DriverTuningSpaceList.MakeAllChannelList();
 

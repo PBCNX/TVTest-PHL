@@ -477,6 +477,9 @@ namespace TVTest
 			COLORREF DefaultLightColor;
 			LPCTSTR pszText;
 			LPCTSTR pszName;
+			// The string id for pszName, resolved in GetColorName(). A static initialiser here would
+			// run before CAppMain exists and store GetUIStringCached()'s uncached fallback.
+			UINT TextID;
 		};
 		struct GradientInfo
 		{

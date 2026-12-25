@@ -110,7 +110,7 @@ void CNotificationBar::SetTheme(const Theme::CThemeManager *pThemeManager)
 }
 
 
-bool CNotificationBar::Show(LPCTSTR pszText, MessageType Type, DWORD Timeout, bool fSkippable)
+bool CNotificationBar::Show(LPCTSTR pszText, MessageType Type, DWORD Timeout, bool fSkippable, bool fLarge)
 {
 	if (m_hwnd == nullptr || pszText == nullptr)
 		return false;
@@ -120,17 +120,23 @@ bool CNotificationBar::Show(LPCTSTR pszText, MessageType Type, DWORD Timeout, bo
 	Info.Type = Type;
 	Info.Timeout = Timeout;
 	Info.fSkippable = fSkippable;
+	Info.fLarge = fLarge;
 	m_MessageQueue.push_back(Info);
 
 	EndTimer(TIMER_ID_SHOWANIMATION);
 	EndTimer(TIMER_ID_FADEANIMATION);
 
+	if (!GetVisible()) {
+		while (m_MessageQueue.size() > 1)
+			m_MessageQueue.pop_front();
+	}
+
+	UpdateBarHeight();
+
 	RECT rc;
 	GetBarPosition(&rc);
 
 	if (!GetVisible()) {
-		while (m_MessageQueue.size() > 1)
-			m_MessageQueue.pop_front();
 		::BringWindowToTop(m_hwnd);
 		if (m_fAnimate)
 			GetAnimatedBarPosition(&rc, 0, SHOW_ANIMATION_COUNT);
@@ -152,12 +158,35 @@ bool CNotificationBar::Show(LPCTSTR pszText, MessageType Type, DWORD Timeout, bo
 					EndTimer(TIMER_ID_HIDE);
 			}
 		}
+		// Timeout 0 (persistent) is a base, not a block: a newer transient takes the front; the hide timer's pop restores it.
+		if (m_MessageQueue.size() > 1 && m_MessageQueue.front().Timeout == 0
+				&& m_MessageQueue.back().Timeout != 0) {
+			std::swap(m_MessageQueue.front(), m_MessageQueue.back());
+			if (UpdateBarHeight())
+				GetBarPosition(&rc);
+		}
 		SetPosition(&rc);
 		Redraw();
 		Timeout = m_MessageQueue.front().Timeout;
 		if (Timeout != 0 && !IsTimerEnabled(TIMER_ID_HIDE))
 			BeginTimer(TIMER_ID_HIDE, Timeout);
 	}
+
+	return true;
+}
+
+
+bool CNotificationBar::HideImmediately()
+{
+	if (m_hwnd == nullptr)
+		return false;
+
+	EndAllTimers();
+	SetVisible(false);
+	// Clear now: the hidden window cannot fade, and the next Show() must not queue behind a ghost.
+	m_MessageQueue.clear();
+	UpdateBarHeight();
+	Redraw();
 
 	return true;
 }
@@ -183,6 +212,7 @@ bool CNotificationBar::Hide()
 
 	SetVisible(false);
 	m_MessageQueue.clear();
+	UpdateBarHeight();
 
 	return true;
 }
@@ -200,11 +230,30 @@ bool CNotificationBar::SetFont(const Style::Font &Font)
 void CNotificationBar::CalcBarHeight()
 {
 	const int FontHeight = Style::GetFontHeight(
-		m_hwnd, m_Font.GetHandle(), m_Style.TextExtraHeight);
+		m_hwnd, GetCurrentFont().GetHandle(), m_Style.TextExtraHeight);
 	const int IconHeight = m_Style.IconSize.Height + m_Style.IconMargin.Vert();
 	const int TextHeight = FontHeight + m_Style.TextMargin.Vert();
 
 	m_BarHeight = std::max(IconHeight, TextHeight) + m_Style.Padding.Vert();
+}
+
+
+bool CNotificationBar::UpdateBarHeight()
+{
+	const int OldHeight = m_BarHeight;
+
+	CalcBarHeight();
+
+	return m_BarHeight != OldHeight;
+}
+
+
+const DrawUtil::CFont &CNotificationBar::GetCurrentFont() const
+{
+	if (!m_MessageQueue.empty() && m_MessageQueue.front().fLarge && m_LargeFont.IsCreated())
+		return m_LargeFont;
+
+	return m_Font;
 }
 
 
@@ -266,24 +315,54 @@ LRESULT CNotificationBar::OnMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM 
 				Style::Subtract(&rc, m_Style.Padding);
 				if (rc.left < rc.right) {
 					const int TypeIndex = static_cast<int>(Info.Type);
+					const bool fDrawIcon =
+						TypeIndex >= 0 && TypeIndex < lengthof(m_Icons) && m_Icons[TypeIndex] != nullptr;
+					const bool fMirrorIcon = fDrawIcon && Info.fLarge;
+					const int IconTop = rc.top + m_Style.IconMargin.Top
+						+ ((rc.bottom - rc.top) - m_Style.IconMargin.Vert() - m_Style.IconSize.Height) / 2;
+					const int IconSpace = m_Style.IconMargin.Left + m_Style.IconSize.Width
+						+ m_Style.IconMargin.Right;
+					int RightSpace = 0;
 
-					if (TypeIndex >= 0 && TypeIndex < lengthof(m_Icons) && m_Icons[TypeIndex]) {
+					if (fDrawIcon) {
 						rc.left += m_Style.IconMargin.Left;
 						::DrawIconEx(
 							ps.hdc,
-							rc.left,
-							rc.top + m_Style.IconMargin.Top +
-							((rc.bottom - rc.top) - m_Style.IconMargin.Vert() - m_Style.IconSize.Height) / 2,
+							rc.left, IconTop,
 							m_Icons[TypeIndex],
 							m_Style.IconSize.Width, m_Style.IconSize.Height,
 							0, nullptr, DI_NORMAL);
 						rc.left += m_Style.IconSize.Width + m_Style.IconMargin.Right;
+
+						if (fMirrorIcon) {
+							const int RightIconLeft =
+								rc.right - m_Style.IconMargin.Right - m_Style.IconSize.Width;
+
+							::DrawIconEx(
+								ps.hdc,
+								RightIconLeft, IconTop,
+								m_Icons[TypeIndex],
+								m_Style.IconSize.Width, m_Style.IconSize.Height,
+								0, nullptr, DI_NORMAL);
+							RightSpace = IconSpace;
+						}
 					}
 					Style::Subtract(&rc, m_Style.TextMargin);
+
+					UINT Format = DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX | DT_END_ELLIPSIS;
+					if (Info.fLarge) {
+						Format |= DT_CENTER;
+						rc.right -= RightSpace;
+						if (rc.right < rc.left)
+							rc.right = rc.left;
+					} else {
+						Format |= DT_LEFT;
+					}
+
 					DrawUtil::DrawText(
 						ps.hdc, Info.Text.c_str(), rc,
-						DT_SINGLELINE | DT_LEFT | DT_VCENTER | DT_NOPREFIX | DT_END_ELLIPSIS,
-						&m_Font, m_TextColor[TypeIndex]);
+						Format,
+						&GetCurrentFont(), m_TextColor[TypeIndex]);
 				}
 			}
 
@@ -324,6 +403,7 @@ LRESULT CNotificationBar::OnMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM 
 				EndTimer(TIMER_ID_FADEANIMATION);
 				m_TimerCount = 0;
 				m_MessageQueue.clear();
+				UpdateBarHeight();
 			}
 			break;
 
@@ -333,6 +413,12 @@ LRESULT CNotificationBar::OnMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM 
 			if (m_MessageQueue.empty()) {
 				Hide();
 			} else {
+				if (UpdateBarHeight()) {
+					RECT rc;
+
+					GetBarPosition(&rc);
+					SetPosition(&rc);
+				}
 				Redraw();
 				SetHideTimer();
 			}
@@ -373,6 +459,16 @@ void CNotificationBar::ApplyStyle()
 
 	CreateDrawFont(m_StyleFont, &m_Font);
 
+	{
+		const int Scale = m_Style.EwbsFontScale.Value > 0 ? m_Style.EwbsFontScale.Value : 100;
+
+		m_LargeStyleFont = m_StyleFont;
+		m_LargeStyleFont.LogFont.lfHeight =
+			::MulDiv(m_LargeStyleFont.LogFont.lfHeight, Scale, 100);
+		m_LargeStyleFont.Size.Value = ::MulDiv(m_LargeStyleFont.Size.Value, Scale, 100);
+		CreateDrawFont(m_LargeStyleFont, &m_LargeFont);
+	}
+
 	/*
 	m_Icons[static_cast<int>(MessageType::Info)].Attach(
 		LoadSystemIcon(IDI_INFORMATION, m_Style.IconSize.Width, m_Style.IconSize.Height));
@@ -396,6 +492,7 @@ void CNotificationBar::NotificationBarStyle::SetStyle(const Style::CStyleManager
 	pStyleManager->Get(TEXT("notification-bar.icon.margin"), &IconMargin);
 	pStyleManager->Get(TEXT("notification-bar.text.margin"), &TextMargin);
 	pStyleManager->Get(TEXT("notification-bar.text.extra-height"), &TextExtraHeight);
+	pStyleManager->Get(TEXT("notification-bar.ewbs.font-scale"), &EwbsFontScale);
 }
 
 

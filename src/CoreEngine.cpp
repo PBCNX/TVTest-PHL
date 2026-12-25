@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "CoreEngine.h"
 #include "Common/DebugDef.h"
@@ -348,13 +349,13 @@ bool CCoreEngine::OpenTuner()
 	TRACE(TEXT("CCoreEngine::OpenTuner()\n"));
 
 	if (IsTunerOpen()) {
-		SetError(std::errc::operation_in_progress, TEXT("チューナが既に開かれています。"));
+		SetError(std::errc::operation_in_progress, GetUIStringCached(60782, TEXT("チューナが既に開かれています。")));
 		return false;
 	}
 
 	String DriverPath;
 	if (!GetDriverPath(&DriverPath)) {
-		SetError(std::errc::operation_not_permitted, TEXT("BonDriverのパスを取得できません。"));
+		SetError(std::errc::operation_not_permitted, GetUIStringCached(60783, TEXT("BonDriverのパスを取得できません。")));
 		return false;
 	}
 

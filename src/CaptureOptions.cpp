@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "AppMain.h"
 #include "CaptureOptions.h"
@@ -51,8 +52,8 @@ private:
 
 const CVariableStringMap::ParameterInfo CCaptureVariableStringMap::m_CaptureParameterList[] =
 {
-	{TEXT("width"),  TEXT("画像の幅")},
-	{TEXT("height"), TEXT("画像の高さ")},
+	{TEXT("width"),  GetUIStringCached(60762, TEXT("画像の幅"))},
+	{TEXT("height"), GetUIStringCached(60763, TEXT("画像の高さ"))},
 };
 
 
@@ -330,7 +331,7 @@ bool CCaptureOptions::GenerateFileName(
 		if (Result != ERROR_SUCCESS && Result != ERROR_ALREADY_EXISTS) {
 			GetAppClass().AddLog(
 				CLogItem::LogType::Error,
-				TEXT("キャプチャの保存先フォルダ \"{}\" を作成できません。"),
+				GetUIStringCached(60764, TEXT("キャプチャの保存先フォルダ \"{}\" を作成できません。")),
 				SaveFolder);
 			return false;
 		}
@@ -453,8 +454,8 @@ INT_PTR CCaptureOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
 			InitDropDownButton(hDlg, IDC_CAPTUREOPTIONS_FILENAME_PARAMETERS);
 
 			static const LPCTSTR SizeTypeText[] = {
-				TEXT("元の大きさ"),
-				TEXT("表示されている大きさ"),
+				GetUIStringCached(60765, TEXT("元の大きさ")),
+				GetUIStringCached(60766, TEXT("表示されている大きさ")),
 			};
 			TCHAR szText[32];
 			for (LPCTSTR pszText : SizeTypeText)
@@ -564,7 +565,7 @@ INT_PTR CCaptureOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
 				TCHAR szFolder[MAX_PATH];
 
 				GetDlgItemText(hDlg, IDC_CAPTUREOPTIONS_SAVEFOLDER, szFolder, lengthof(szFolder));
-				if (BrowseFolderDialog(hDlg, szFolder, TEXT("画像の保存先フォルダ:")))
+				if (BrowseFolderDialog(hDlg, szFolder, GetUIStringCached(60767, TEXT("画像の保存先フォルダ:"))))
 					SetDlgItemText(hDlg, IDC_CAPTUREOPTIONS_SAVEFOLDER, szFolder);
 			}
 			return TRUE;
@@ -626,8 +627,7 @@ INT_PTR CCaptureOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
 				const CAppMain::CreateDirectoryResult CreateDirResult =
 					GetAppClass().CreateDirectory(
 						hDlg, SaveFolder.c_str(),
-						TEXT("キャプチャ画像の保存先フォルダ \"{}\" がありません。\n")
-						TEXT("作成しますか?"));
+						GetUIStringCached(60020, TEXT("キャプチャ画像の保存先フォルダ \"{}\" がありません。\n作成しますか?")));
 				if (CreateDirResult == CAppMain::CreateDirectoryResult::Error) {
 					SettingError();
 					SetDlgItemFocus(hDlg, IDC_CAPTUREOPTIONS_SAVEFOLDER);

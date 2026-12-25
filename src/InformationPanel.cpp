@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "AppMain.h"
 #include "InformationPanel.h"
@@ -103,7 +104,7 @@ bool CInformationPanel::Create(HWND hwndParent, DWORD Style, DWORD ExStyle, int 
 {
 	return CreateBasicWindow(
 		hwndParent, Style, ExStyle, ID,
-		m_pszClassName, TEXT("情報"), m_hinst);
+		m_pszClassName, GetUIStringCached(60408, TEXT("情報")), m_hinst);
 }
 
 
@@ -874,8 +875,8 @@ LRESULT CInformationPanel::CProgramInfoSubclass::OnMessage(
 			CPopupMenu Menu;
 
 			Menu.Create();
-			Menu.Append(1, TEXT("コピー(&C)"));
-			Menu.Append(2, TEXT("すべて選択(&A)"));
+			Menu.Append(1, GetUIStringCached(60448, TEXT("コピー(&C)")));
+			Menu.Append(2, GetUIStringCached(60729, TEXT("すべて選択(&A)")));
 
 			const int Command = Menu.Show(hwnd, nullptr, TPM_RETURNCMD);
 			if (Command == 1) {
@@ -1324,19 +1325,19 @@ void CInformationPanel::CMediaBitRateItem::Draw(HDC hdc, const RECT &Rect)
 	size_t Length;
 
 	if (m_VideoBitRate < 1000 * 1000) {
-		Length = StringFormat(
+		Length = StringVFormat(
 			szText,
-			TEXT("映像 {} kbps"),
+			GetUIStringCached(60847, TEXT("映像 {} kbps")),
 			(m_VideoBitRate + 500) / 1000);
 	} else {
-		Length = StringFormat(
+		Length = StringVFormat(
 			szText,
-			TEXT("映像 {:.2f} Mbps"),
+			GetUIStringCached(60848, TEXT("映像 {:.2f} Mbps")),
 			static_cast<double>(m_VideoBitRate) / static_cast<double>(1000 * 1000));
 	}
-	StringFormat(
+	StringVFormat(
 		szText + Length, lengthof(szText) - Length,
-		TEXT(" / 音声 {} kbps"),
+		GetUIStringCached(60849, TEXT(" / 音声 {} kbps")),
 		(m_AudioBitRate + 500) / 1000);
 
 	DrawItem(hdc, Rect, szText);
@@ -1467,14 +1468,14 @@ void CInformationPanel::CRecordItem::Draw(HDC hdc, const RECT &Rect)
 		if (m_DiskFreeSpace >= 0) {
 			const unsigned int FreeSpace =
 				static_cast<unsigned int>(m_DiskFreeSpace / static_cast<ULONGLONG>(1024 * 1024 * 1024 / 100));
-			StringFormat(
+			StringVFormat(
 				szText + Length, lengthof(szText) - Length,
-				TEXT(" / {}.{:02} GB空き"),
+				GetUIStringCached(60850, TEXT(" / {}.{:02} GB空き")),
 				FreeSpace / 100, FreeSpace % 100);
 		}
 		DrawItem(hdc, Rect, szText);
 	} else {
-		DrawItem(hdc, Rect, TEXT("■ <録画していません>"));
+		DrawItem(hdc, Rect, GetUIStringCached(60851, TEXT("■ <録画していません>")));
 	}
 }
 
@@ -1543,7 +1544,7 @@ bool CInformationPanel::CProgramInfoItem::Update()
 	CStaticStringFormatter Formatter(szText, lengthof(szText));
 
 	if (m_fNext)
-		Formatter.Append(TEXT("次 : "));
+		Formatter.Append(GetUIStringCached(60852, TEXT("次 : ")));
 
 	LibISDB::EventInfo EventInfo;
 
@@ -1575,23 +1576,14 @@ bool CInformationPanel::CProgramInfoItem::Update()
 	LibISDB::AnalyzerFilter::EventSeriesInfo SeriesInfo;
 	if (pAnalyzer->GetEventSeriesInfo(CoreEngine.GetServiceIndex(), &SeriesInfo, m_fNext)
 			&& SeriesInfo.EpisodeNumber != 0 && SeriesInfo.LastEpisodeNumber != 0) {
-		Formatter.Append(TEXT("\r\n\r\n(シリーズ"));
+		Formatter.Append(GetUIStringCached(60853, TEXT("\r\n\r\n(シリーズ")));
 		if (SeriesInfo.RepeatLabel != 0)
-			Formatter.Append(TEXT(" [再]"));
+			Formatter.Append(GetUIStringCached(60854, TEXT(" [再]")));
 		if (SeriesInfo.EpisodeNumber != 0 && SeriesInfo.LastEpisodeNumber != 0)
 			Formatter.AppendFormat(
-				TEXT(" 第{}回 / 全{}回"),
+				GetUIStringCached(60855, TEXT(" 第{}回 / 全{}回")),
 				SeriesInfo.EpisodeNumber, SeriesInfo.LastEpisodeNumber);
 		// expire_date は実際の最終回の日時でないので、紛らわしいため表示しない
-		/*
-		if (SeriesInfo.ExpireDate.IsValid()) {
-			Formatter.AppendFormat(
-				TEXT(" 終了予定{}/{}/{}"),
-				SeriesInfo.ExpireDate.Year,
-				SeriesInfo.ExpireDate.Month,
-				SeriesInfo.ExpireDate.Day);
-		}
-		*/
 		Formatter.Append(TEXT(")"));
 	}
 
@@ -1678,11 +1670,11 @@ bool CInformationPanel::CProgramInfoItem::GetButtonTipText(int Button, LPTSTR ps
 {
 	switch (Button) {
 	case BUTTON_PREV:
-		StringCopy(pszText, TEXT("現在の番組"), MaxText);
+		StringCopy(pszText, GetUIStringCached(60857, TEXT("現在の番組")), MaxText);
 		return true;
 
 	case BUTTON_NEXT:
-		StringCopy(pszText, TEXT("次の番組"), MaxText);
+		StringCopy(pszText, GetUIStringCached(60858, TEXT("次の番組")), MaxText);
 		return true;
 	}
 

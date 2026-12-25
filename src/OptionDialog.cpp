@@ -24,6 +24,7 @@
 #include "OptionDialog.h"
 #include "DialogUtil.h"
 #include "Graphics.h"
+#include "Localization.h"
 #include "resource.h"
 #include "Common/DebugDef.h"
 
@@ -34,31 +35,34 @@ namespace TVTest
 
 bool COptionDialog::m_fInitialized = false;
 
+// Page names resolve at draw (DlgProc, TitleID/ListID), not static init: no CAppMain yet; literals are the fallback.
 COptionDialog::PageInfo COptionDialog::m_PageList[NUM_PAGES] = {
-	{TEXT("一般"),               nullptr, HELP_ID_OPTIONS_GENERAL},
-	{TEXT("表示"),               nullptr, HELP_ID_OPTIONS_VIEW},
-	{TEXT("OSD"),                nullptr, HELP_ID_OPTIONS_OSD},
-	{TEXT("通知バー"),           nullptr, HELP_ID_OPTIONS_NOTIFICATIONBAR},
-	{TEXT("ステータスバー"),     nullptr, HELP_ID_OPTIONS_STATUSBAR},
-	{TEXT("サイドバー"),         nullptr, HELP_ID_OPTIONS_SIDEBAR},
-	{TEXT("メニュー"),           nullptr, HELP_ID_OPTIONS_MENU},
-	{TEXT("パネル"),             nullptr, HELP_ID_OPTIONS_PANEL},
-	{TEXT("テーマ/配色"),        nullptr, HELP_ID_OPTIONS_COLORSCHEME},
-	{TEXT("操作"),               nullptr, HELP_ID_OPTIONS_OPERATION},
-	{TEXT("キー割り当て"),       nullptr, HELP_ID_OPTIONS_ACCELERATOR},
-	{TEXT("リモコン"),           nullptr, HELP_ID_OPTIONS_CONTROLLER},
-	{TEXT("BonDriver設定"),      nullptr, HELP_ID_OPTIONS_DRIVER},
-	{TEXT("映像"),               nullptr, HELP_ID_OPTIONS_VIDEO},
-	{TEXT("音声"),               nullptr, HELP_ID_OPTIONS_AUDIO},
-	{TEXT("再生"),               nullptr, HELP_ID_OPTIONS_PLAYBACK},
-	{TEXT("録画"),               nullptr, HELP_ID_OPTIONS_RECORD},
-	{TEXT("キャプチャ"),         nullptr, HELP_ID_OPTIONS_CAPTURE},
-	{TEXT("チャンネルスキャン"), nullptr, HELP_ID_OPTIONS_CHANNELSCAN},
-	{TEXT("EPG/番組情報"),       nullptr, HELP_ID_OPTIONS_EPG},
-	{TEXT("EPG番組表"),          nullptr, HELP_ID_OPTIONS_PROGRAMGUIDE},
-	{TEXT("プラグイン"),         nullptr, HELP_ID_OPTIONS_PLUGIN},
-	{TEXT("TSプロセッサー"),     nullptr, HELP_ID_OPTIONS_TSPROCESSOR},
-	{TEXT("ログ"),               nullptr, HELP_ID_OPTIONS_LOG},
+	{TEXT("一般"), nullptr, HELP_ID_OPTIONS_GENERAL, nullptr, 0, IDS_UI_OPTIONSPAGE_FIRST + 0, 0},
+	{TEXT("フィリピンの地域設定"), nullptr, HELP_ID_OPTIONS_GENERAL, TEXT("フィリピン"), IDS_UI_OPTIONSPAGE_PHL_LIST, IDS_UI_OPTIONSPAGE_PHL, 25},
+	{TEXT("日本の地域設定"), nullptr, HELP_ID_OPTIONS_GENERAL, TEXT("日本"), IDS_UI_OPTIONSPAGE_JAPAN_LIST, IDS_UI_OPTIONSPAGE_JAPAN, 26},
+	{TEXT("表示"), nullptr, HELP_ID_OPTIONS_VIEW, nullptr, 0, IDS_UI_OPTIONSPAGE_FIRST + 2, 2},
+	{TEXT("OSD"), nullptr, HELP_ID_OPTIONS_OSD, nullptr, 0, IDS_UI_OPTIONSPAGE_FIRST + 3, 3},
+	{TEXT("通知バー"), nullptr, HELP_ID_OPTIONS_NOTIFICATIONBAR, nullptr, 0, IDS_UI_OPTIONSPAGE_FIRST + 4, 4},
+	{TEXT("ステータスバー"), nullptr, HELP_ID_OPTIONS_STATUSBAR, nullptr, 0, IDS_UI_OPTIONSPAGE_FIRST + 5, 5},
+	{TEXT("サイドバー"), nullptr, HELP_ID_OPTIONS_SIDEBAR, nullptr, 0, IDS_UI_OPTIONSPAGE_FIRST + 6, 6},
+	{TEXT("メニュー"), nullptr, HELP_ID_OPTIONS_MENU, nullptr, 0, IDS_UI_OPTIONSPAGE_FIRST + 7, 7},
+	{TEXT("パネル"), nullptr, HELP_ID_OPTIONS_PANEL, nullptr, 0, IDS_UI_OPTIONSPAGE_FIRST + 8, 8},
+	{TEXT("テーマ/配色"), nullptr, HELP_ID_OPTIONS_COLORSCHEME, nullptr, 0, IDS_UI_OPTIONSPAGE_FIRST + 9, 9},
+	{TEXT("操作"), nullptr, HELP_ID_OPTIONS_OPERATION, nullptr, 0, IDS_UI_OPTIONSPAGE_FIRST + 10, 10},
+	{TEXT("キー割り当て"), nullptr, HELP_ID_OPTIONS_ACCELERATOR, nullptr, 0, IDS_UI_OPTIONSPAGE_FIRST + 11, 11},
+	{TEXT("リモコン"), nullptr, HELP_ID_OPTIONS_CONTROLLER, nullptr, 0, IDS_UI_OPTIONSPAGE_FIRST + 12, 12},
+	{TEXT("BonDriver設定"), nullptr, HELP_ID_OPTIONS_DRIVER, nullptr, 0, IDS_UI_OPTIONSPAGE_FIRST + 13, 13},
+	{TEXT("映像"), nullptr, HELP_ID_OPTIONS_VIDEO, nullptr, 0, IDS_UI_OPTIONSPAGE_FIRST + 14, 14},
+	{TEXT("音声"), nullptr, HELP_ID_OPTIONS_AUDIO, nullptr, 0, IDS_UI_OPTIONSPAGE_FIRST + 15, 15},
+	{TEXT("再生"), nullptr, HELP_ID_OPTIONS_PLAYBACK, nullptr, 0, IDS_UI_OPTIONSPAGE_FIRST + 16, 16},
+	{TEXT("録画"), nullptr, HELP_ID_OPTIONS_RECORD, nullptr, 0, IDS_UI_OPTIONSPAGE_FIRST + 17, 17},
+	{TEXT("キャプチャ"), nullptr, HELP_ID_OPTIONS_CAPTURE, nullptr, 0, IDS_UI_OPTIONSPAGE_FIRST + 18, 18},
+	{TEXT("チャンネルスキャン"), nullptr, HELP_ID_OPTIONS_CHANNELSCAN, nullptr, 0, IDS_UI_OPTIONSPAGE_FIRST + 19, 19},
+	{TEXT("EPG/番組情報"), nullptr, HELP_ID_OPTIONS_EPG, nullptr, 0, IDS_UI_OPTIONSPAGE_FIRST + 20, 20},
+	{TEXT("EPG番組表"), nullptr, HELP_ID_OPTIONS_PROGRAMGUIDE, nullptr, 0, IDS_UI_OPTIONSPAGE_FIRST + 21, 21},
+	{TEXT("プラグイン"), nullptr, HELP_ID_OPTIONS_PLUGIN, nullptr, 0, IDS_UI_OPTIONSPAGE_FIRST + 22, 22},
+	{TEXT("TSプロセッサー"), nullptr, HELP_ID_OPTIONS_TSPROCESSOR, nullptr, 0, IDS_UI_OPTIONSPAGE_FIRST + 23, 23},
+	{TEXT("ログ"), nullptr, HELP_ID_OPTIONS_LOG, nullptr, 0, IDS_UI_OPTIONSPAGE_FIRST + 24, 24},
 };
 
 
@@ -117,6 +121,8 @@ void COptionDialog::Initialize()
 	CAppMain &App = GetAppClass();
 
 	m_PageList[PAGE_GENERAL        ].pOptions = &App.GeneralOptions;
+	m_PageList[PAGE_REGION         ].pOptions = &App.RegionOptions;
+	m_PageList[PAGE_JAPANREGION    ].pOptions = &App.JapanRegionOptions;
 	m_PageList[PAGE_VIEW           ].pOptions = &App.ViewOptions;
 	m_PageList[PAGE_OSD            ].pOptions = &App.OSDOptions;
 	m_PageList[PAGE_NOTIFICATIONBAR].pOptions = &App.NotificationBarOptions;
@@ -257,12 +263,13 @@ INT_PTR COptionDialog::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lPara
 
 				int IconWidth, IconHeight;
 				::ImageList_GetIconSize(m_himlIcons, &IconWidth, &IconHeight);
+				const int IconFrame = m_PageList[pdis->itemData].IconIndex != 0
+					? m_PageList[pdis->itemData].IconIndex
+					: static_cast<int>(pdis->itemData);
 				if (IconWidth == m_IconWidth && IconHeight == m_IconHeight) {
-					::ImageList_Draw(m_himlIcons, static_cast<int>(pdis->itemData), pdis->hDC, rc.left, y, ILD_TRANSPARENT);
-					if (fSelected)
-						::ImageList_Draw(m_himlIcons, static_cast<int>(pdis->itemData), pdis->hDC, rc.left, y, ILD_TRANSPARENT);
+					::ImageList_Draw(m_himlIcons, IconFrame, pdis->hDC, rc.left, y, ILD_TRANSPARENT);
 				} else {
-					const HICON hicon = ::ImageList_ExtractIcon(nullptr, m_himlIcons, static_cast<int>(pdis->itemData));
+					const HICON hicon = ::ImageList_ExtractIcon(nullptr, m_himlIcons, IconFrame);
 #if 0 // DrawIconEx で描画すると汚い
 					::DrawIconEx(pdis->hDC, rc.left, y, hicon, m_IconWidth, m_IconHeight, 0, nullptr, DI_NORMAL);
 					if (fSelected)
@@ -279,8 +286,6 @@ INT_PTR COptionDialog::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lPara
 							Graphics::CCanvas Canvas(pdis->hDC);
 							Canvas.SetComposition(true);
 							Canvas.DrawImage(rc.left, y, m_IconWidth, m_IconHeight, &Image, 0, 0, IconWidth, IconHeight);
-							if (fSelected)
-								Canvas.DrawImage(rc.left, y, m_IconWidth, m_IconHeight, &Image, 0, 0, IconWidth, IconHeight);
 						}
 						::DeleteObject(hbm);
 					}
@@ -291,8 +296,15 @@ INT_PTR COptionDialog::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lPara
 				const COLORREF crOldText = ::SetTextColor(pdis->hDC, crText);
 				const int OldBkMode = ::SetBkMode(pdis->hDC, TRANSPARENT);
 				rc.left += m_IconWidth + m_IconTextMargin;
+				const PageInfo &Page = m_PageList[pdis->itemData];
+				const UINT ListID = Page.ListID != 0 ? Page.ListID
+					: (Page.TitleID != 0 ? Page.TitleID
+						: IDS_UI_OPTIONSPAGE_FIRST + static_cast<UINT>(pdis->itemData));
+				const String PageTitle = GetUIString(
+					ListID,
+					Page.pszListName != nullptr ? Page.pszListName : Page.pszTitle);
 				::DrawText(
-					pdis->hDC, m_PageList[pdis->itemData].pszTitle, -1,
+					pdis->hDC, PageTitle.c_str(), -1,
 					&rc, DT_LEFT | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX);
 				::SetTextColor(pdis->hDC, crOldText);
 				::SetBkMode(pdis->hDC, OldBkMode);
@@ -313,8 +325,14 @@ INT_PTR COptionDialog::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lPara
 					pdis->rcItem.right - 2,
 					pdis->rcItem.bottom
 				};
+				const UINT TitleID = m_PageList[m_CurrentPage].TitleID != 0
+					? m_PageList[m_CurrentPage].TitleID
+					: IDS_UI_OPTIONSPAGE_FIRST + static_cast<UINT>(m_CurrentPage);
+				const String PageTitle = GetUIString(
+					TitleID,
+					m_PageList[m_CurrentPage].pszTitle);
 				::DrawText(
-					pdis->hDC, m_PageList[m_CurrentPage].pszTitle, -1,
+					pdis->hDC, PageTitle.c_str(), -1,
 					&rc, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
 				SelectFont(pdis->hDC, hfontOld);
 				::SetTextColor(pdis->hDC, crOldText);

@@ -54,6 +54,31 @@ static TVTest::ControllerButtonInfo g_ButtonList[] = {
 	{L"ボタン16", nullptr},
 };
 
+static TVTest::ControllerButtonInfo g_ButtonListEn[] = {
+	{L"↑",        L"VolumeUp"},
+	{L"↓",        L"VolumeDown"},
+	{L"←",      L"ChannelDown"},
+	{L"→",        L"ChannelUp"},
+	{L"Button 1",  nullptr},
+	{L"Button 2",  nullptr},
+	{L"Button 3",  nullptr},
+	{L"Button 4",  nullptr},
+	{L"Button 5",  nullptr},
+	{L"Button 6",  nullptr},
+	{L"Button 7",  nullptr},
+	{L"Button 8",  nullptr},
+	{L"Button 9",  nullptr},
+	{L"Button 10", nullptr},
+	{L"Button 11", nullptr},
+	{L"Button 12", nullptr},
+	{L"Button 13", nullptr},
+	{L"Button 14", nullptr},
+	{L"Button 15", nullptr},
+	{L"Button 16", nullptr},
+};
+
+static TVTest::ControllerButtonInfo *g_pButtonList = g_ButtonList;
+
 
 // 対象ウィンドウを設定/取得するクラス
 class CTargetWindow
@@ -159,9 +184,13 @@ bool CGamePad::GetPluginInfo(TVTest::PluginInfo *pInfo)
 	// プラグインの情報を返す
 	pInfo->Type           = TVTest::PLUGIN_TYPE_NORMAL;
 	pInfo->Flags          = 0;
-	pInfo->pszPluginName  = L"ゲームパッド";
+	pInfo->pszPluginName  = TVTest::IsHostUiEnglishFromIni()
+		? L"Gamepad"
+		: L"ゲームパッド";
 	pInfo->pszCopyright   = L"Public Domain";
-	pInfo->pszDescription = L"ゲームパッドで操作できるようにします。";
+	pInfo->pszDescription = TVTest::IsHostUiEnglishFromIni()
+		? L"Lets a gamepad control the player."
+		: L"ゲームパッドで操作できるようにします。";
 	return true;
 }
 
@@ -169,6 +198,9 @@ bool CGamePad::GetPluginInfo(TVTest::PluginInfo *pInfo)
 bool CGamePad::Initialize()
 {
 	// 初期化処理
+
+	const bool fEnglish = TVTest::IsHostUiEnglish(m_pApp);
+	g_pButtonList = fEnglish ? g_ButtonListEn : g_ButtonList;
 
 	// Ini ファイルのパスを取得
 	TCHAR szIniFileName[MAX_PATH];
@@ -179,9 +211,9 @@ bool CGamePad::Initialize()
 	TVTest::ControllerInfo Info;
 	Info.Flags             = 0;
 	Info.pszName           = CONTROLLER_NAME;
-	Info.pszText           = L"ゲームパッド";
+	Info.pszText           = fEnglish ? L"Gamepad" : L"ゲームパッド";
 	Info.NumButtons        = NUM_BUTTONS;
-	Info.pButtonList       = g_ButtonList;
+	Info.pButtonList       = g_pButtonList;
 	Info.pszIniFileName    = szIniFileName;
 	Info.pszSectionName    = L"Settings";
 	Info.ControllerImageID = IDB_CONTROLLER;
@@ -189,13 +221,17 @@ bool CGamePad::Initialize()
 	Info.pTranslateMessage = nullptr;
 	Info.pClientData       = nullptr;
 	if (!m_pApp->RegisterController(&Info)) {
-		m_pApp->AddLog(L"コントローラを登録できません。", TVTest::LOG_TYPE_ERROR);
+		m_pApp->AddLog(fEnglish
+			? L"The controller could not be registered."
+			: L"コントローラを登録できません。", TVTest::LOG_TYPE_ERROR);
 		return false;
 	}
 
 	// 共有メモリにウィンドウハンドルを設定
 	if (!m_TargetWindow.SetWindow(m_pApp->GetAppWindow())) {
-		m_pApp->AddLog(L"共有メモリを作成できません。", TVTest::LOG_TYPE_ERROR);
+		m_pApp->AddLog(fEnglish
+			? L"The shared memory could not be created."
+			: L"共有メモリを作成できません。", TVTest::LOG_TYPE_ERROR);
 		return false;
 	}
 
@@ -270,12 +306,16 @@ LRESULT CALLBACK CGamePad::EventCallback(UINT Event, LPARAM lParam1, LPARAM lPar
 		// プラグインの有効状態が変化した
 		if (lParam1!=0) {
 			if (!pThis->Start()) {
-				pThis->m_pApp->AddLog(L"初期化でエラーが発生しました。", TVTest::LOG_TYPE_ERROR);
+				pThis->m_pApp->AddLog(TVTest::IsHostUiEnglish(pThis->m_pApp)
+					? L"An error occurred during initialisation."
+					: L"初期化でエラーが発生しました。", TVTest::LOG_TYPE_ERROR);
 				if (!pThis->m_pApp->GetSilentMode()) {
 					::MessageBoxW(
 						pThis->m_pApp->GetAppWindow(),
-						L"初期化でエラーが発生しました。",
-						L"ゲームパッド",
+						TVTest::IsHostUiEnglish(pThis->m_pApp)
+							? L"An error occurred during initialisation."
+							: L"初期化でエラーが発生しました。",
+						TVTest::IsHostUiEnglish(pThis->m_pApp) ? L"Gamepad" : L"ゲームパッド",
 						MB_OK | MB_ICONEXCLAMATION);
 				}
 				return FALSE;

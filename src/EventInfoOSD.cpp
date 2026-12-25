@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "EventInfoOSD.h"
 #include "AppMain.h"
@@ -319,8 +320,8 @@ void CEventInfoOSD::Draw(Graphics::CCanvas &Canvas, const RECT &Rect) const
 
 			// 「番組内容」などを優先して表示する
 			for (auto it = TextList.begin(); it != TextList.end();) {
-				if (it->Description.find(TEXT("内容")) != String::npos
-						|| it->Description.find(TEXT("概要")) != String::npos) {
+				if (it->Description.find(GetUIStringCached(60492, TEXT("内容"))) != String::npos
+						|| it->Description.find(GetUIStringCached(60815, TEXT("概要"))) != String::npos) {
 					StringUtility::Trim(it->Text, TEXT(" \t\r\n"));
 					if (!it->Text.empty()) {
 						ExtendedText += it->Text;

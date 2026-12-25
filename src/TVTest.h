@@ -25,7 +25,8 @@
 #define LTEXT_(text) L##text
 #define LTEXT(text)  LTEXT_(text)
 
-#define APP_NAME_A "TVTest"
+// Renamed product: it can run beside an installed Japanese TVTest.
+#define APP_NAME_A "TVTest-PHL"
 #define APP_NAME_W LTEXT(APP_NAME_A)
 #ifndef UNICODE
 #define APP_NAME APP_NAME_A

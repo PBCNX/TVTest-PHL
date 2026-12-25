@@ -36,6 +36,9 @@ namespace TVTest
 	public:
 		enum {
 			PAGE_GENERAL,
+			// Region pages follow General, so old pages keep their original title ids and icon frames in PageInfo; do not renumber.
+			PAGE_REGION,
+			PAGE_JAPANREGION,
 			PAGE_VIEW,
 			PAGE_OSD,
 			PAGE_NOTIFICATIONBAR,
@@ -76,6 +79,10 @@ namespace TVTest
 			LPCTSTR pszTitle;
 			COptions *pOptions;
 			int HelpID;
+			LPCTSTR pszListName;
+			UINT ListID;
+			UINT TitleID;
+			int IconIndex;
 		};
 
 		static bool m_fInitialized;

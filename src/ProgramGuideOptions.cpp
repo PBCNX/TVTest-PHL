@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "AppMain.h"
 #include "ProgramGuideOptions.h"
@@ -313,9 +314,9 @@ bool CProgramGuideOptions::LoadSettings(CSettings &Settings)
 	if (!fFavoritesExists) {
 		CProgramGuideFavorites::FavoriteInfo FavoriteInfo;
 
-		FavoriteInfo.Name = TEXT("お気に入りチャンネル");
+		FavoriteInfo.Name = GetUIStringCached(60740, TEXT("お気に入りチャンネル"));
 		FavoriteInfo.GroupID = TEXT("\\");
-		FavoriteInfo.Label = TEXT("お気に入り");
+		FavoriteInfo.Label = GetUIStringCached(60555, TEXT("お気に入り"));
 		FavoriteInfo.SetDefaultColors();
 		pFavorites->Add(FavoriteInfo);
 	}
@@ -509,10 +510,10 @@ INT_PTR CProgramGuideOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 		{
 			DlgCheckBox_Check(hDlg, IDC_PROGRAMGUIDEOPTIONS_ONSCREEN, m_fOnScreen);
 			DlgCheckBox_Check(hDlg, IDC_PROGRAMGUIDEOPTIONS_SCROLLTOCURCHANNEL, m_fScrollToCurChannel);
-			DlgComboBox_AddString(hDlg, IDC_PROGRAMGUIDEOPTIONS_BEGINHOUR, TEXT("現在時"));
+			DlgComboBox_AddString(hDlg, IDC_PROGRAMGUIDEOPTIONS_BEGINHOUR, GetUIStringCached(60890, TEXT("現在時")));
 			for (int i = 0; i <= 23; i++) {
 				TCHAR szText[8];
-				StringFormat(szText, TEXT("{}時"), i);
+				StringVFormat(szText, GetUIStringCached(60891, TEXT("{}時")), i);
 				DlgComboBox_AddString(hDlg, IDC_PROGRAMGUIDEOPTIONS_BEGINHOUR, szText);
 			}
 			DlgComboBox_SetCurSel(hDlg, IDC_PROGRAMGUIDEOPTIONS_BEGINHOUR, m_BeginHour + 1);
@@ -579,8 +580,8 @@ INT_PTR CProgramGuideOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 			DlgUpDown_SetRange(hDlg, IDC_PROGRAMGUIDEOPTIONS_WHEELSCROLLLINES_UD, 0, 100);
 
 			int Sel = m_ProgramLDoubleClickCommand.empty() ? 0 : -1;
-			DlgComboBox_AddString(hDlg, IDC_PROGRAMGUIDEOPTIONS_PROGRAMLDOUBLECLICK, TEXT("何もしない"));
-			DlgComboBox_AddString(hDlg, IDC_PROGRAMGUIDEOPTIONS_PROGRAMLDOUBLECLICK, TEXT("iEPG関連付け実行"));
+			DlgComboBox_AddString(hDlg, IDC_PROGRAMGUIDEOPTIONS_PROGRAMLDOUBLECLICK, GetUIStringCached(60016, TEXT("何もしない")));
+			DlgComboBox_AddString(hDlg, IDC_PROGRAMGUIDEOPTIONS_PROGRAMLDOUBLECLICK, GetUIStringCached(60892, TEXT("iEPG関連付け実行")));
 			if (Sel < 0 && m_ProgramLDoubleClickCommand.compare(IEPG_ASSOCIATE_COMMAND) == 0)
 				Sel = 1;
 			m_CommandList.clear();
@@ -628,12 +629,12 @@ INT_PTR CProgramGuideOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 			lvc.mask = LVCF_FMT | LVCF_WIDTH | LVCF_TEXT;
 			lvc.fmt = LVCFMT_LEFT;
 			lvc.cx = 80;
-			lvc.pszText = const_cast<LPTSTR>(TEXT("名前"));
+			lvc.pszText = const_cast<LPTSTR>(GetUIStringCached(60595, TEXT("名前")));
 			ListView_InsertColumn(hwndList, 0, &lvc);
 			lvc.fmt = LVCFMT_LEFT;
 			GetClientRect(hwndList, &rc);
 			lvc.cx = rc.right - lvc.cx;
-			lvc.pszText = const_cast<LPTSTR>(TEXT("コマンド"));
+			lvc.pszText = const_cast<LPTSTR>(GetUIStringCached(60736, TEXT("コマンド")));
 			ListView_InsertColumn(hwndList, 1, &lvc);
 			if (pToolList->NumTools() > 0) {
 				ListView_SetItemCount(hwndList, pToolList->NumTools());

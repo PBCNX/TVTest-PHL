@@ -26,6 +26,7 @@
 #include "Menu.h"
 #include "Command.h"
 #include "DialogUtil.h"
+#include "Localization.h"
 #include "resource.h"
 #include "Common/DebugDef.h"
 
@@ -515,7 +516,10 @@ void CMenuOptions::SetDlgItemState(HWND hDlg)
 void CMenuOptions::GetItemText(int ID, LPTSTR pszText, int MaxLength) const
 {
 	if (ID == MENU_ID_SEPARATOR) {
-		StringCopy(pszText, TEXT("　<区切り>"), MaxLength);
+		StringCopy(
+			pszText,
+			GetUIString(IDS_UI_MENU_SEPARATOR, TEXT("　<区切り>")).c_str(),
+			MaxLength);
 	} else {
 		for (const MenuInfo &Item : m_DefaultMenuItemList) {
 			if (Item.ID == ID) {

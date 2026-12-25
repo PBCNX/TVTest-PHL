@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "ChannelDisplay.h"
 #include "EpgUtil.h"
@@ -1283,7 +1284,7 @@ CChannelDisplay::CTuner::CTuner(const CDriverInfo *pDriverInfo)
 						&& pSrcTuningSpace->GetType() == CTuningSpaceInfo::TuningSpaceType::Terrestrial
 						&& m_TuningSpaceList[m_TuningSpaceList.size() - 1]->GetType() == CTuningSpaceInfo::TuningSpaceType::Terrestrial) {
 					pTuningSpace = m_TuningSpaceList[m_TuningSpaceList.size() - 1].get();
-					pTuningSpace->SetName(TEXT("地上"));
+					pTuningSpace->SetName(GetUIStringCached(60732, TEXT("地上")));
 				} else {
 					pTuningSpace = new CTuningSpaceInfo;
 					pTuningSpace->Create(nullptr, pSrcTuningSpace->GetName());

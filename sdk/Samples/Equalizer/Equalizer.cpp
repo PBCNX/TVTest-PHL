@@ -335,9 +335,13 @@ bool CEqualizer::GetPluginInfo(TVTest::PluginInfo *pInfo)
 {
 	pInfo->Type           = TVTest::PLUGIN_TYPE_NORMAL;
 	pInfo->Flags          = 0;
-	pInfo->pszPluginName  = L"イコライザー";
+	pInfo->pszPluginName  = TVTest::IsHostUiEnglishFromIni()
+		? L"Equalizer"
+		: L"イコライザー";
 	pInfo->pszCopyright   = L"Public Domain";
-	pInfo->pszDescription = L"簡易イコライザー";
+	pInfo->pszDescription = TVTest::IsHostUiEnglishFromIni()
+		? L"Simple equalizer"
+		: L"簡易イコライザー";
 	return true;
 }
 
@@ -345,6 +349,8 @@ bool CEqualizer::GetPluginInfo(TVTest::PluginInfo *pInfo)
 // 初期化処理
 bool CEqualizer::Initialize()
 {
+	const bool fEnglish = TVTest::IsHostUiEnglish(m_pApp);
+
 	// INIファイル名の取得
 	::GetModuleFileName(g_hinstDLL, m_szIniFileName, MAX_PATH);
 	::PathRenameExtension(m_szIniFileName, TEXT(".ini"));
@@ -363,8 +369,12 @@ bool CEqualizer::Initialize()
 		CommandInfo.State          = 0;
 		CommandInfo.ID             = COMMAND_SHOW;
 		CommandInfo.pszText        = L"Show";
-		CommandInfo.pszName        = L"イコライザー 表示/非表示";
-		CommandInfo.pszDescription = L"イコライザーの表示/非表示を切り替えます。";
+		CommandInfo.pszName        = fEnglish
+			? L"Equalizer show/hide"
+			: L"イコライザー 表示/非表示";
+		CommandInfo.pszDescription = fEnglish
+			? L"Shows or hides the equalizer."
+			: L"イコライザーの表示/非表示を切り替えます。";
 		CommandInfo.hbmIcon        =
 			(HBITMAP)::LoadImage(
 				g_hinstDLL, MAKEINTRESOURCE(IDB_SHOW),
@@ -373,8 +383,12 @@ bool CEqualizer::Initialize()
 		::DeleteObject(CommandInfo.hbmIcon);
 		CommandInfo.ID             = COMMAND_ONOFF;
 		CommandInfo.pszText        = L"Enable";
-		CommandInfo.pszName        = L"イコライザー 入/切";
-		CommandInfo.pszDescription = L"イコライザーの有効/無効を切り替えます。";
+		CommandInfo.pszName        = fEnglish
+			? L"Equalizer on/off"
+			: L"イコライザー 入/切";
+		CommandInfo.pszDescription = fEnglish
+			? L"Enables or disables the equalizer."
+			: L"イコライザーの有効/無効を切り替えます。";
 		CommandInfo.hbmIcon        =
 			(HBITMAP)::LoadImage(
 				g_hinstDLL, MAKEINTRESOURCE(IDB_ONOFF),
@@ -383,7 +397,8 @@ bool CEqualizer::Initialize()
 		::DeleteObject(CommandInfo.hbmIcon);
 	} else {
 		// 旧バージョン用コマンド登録
-		m_pApp->RegisterCommand(COMMAND_ONOFF, L"Enable", L"イコライザー 入/切");
+		m_pApp->RegisterCommand(COMMAND_ONOFF, L"Enable",
+			fEnglish ? L"Equalizer on/off" : L"イコライザー 入/切");
 	}
 
 	// イベントコールバック関数を登録

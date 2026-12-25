@@ -27,6 +27,8 @@
 #include "Dialog.h"
 #include "Aero.h"
 #include "Graphics.h"
+#include "GeneralOptions.h"
+#include "RegionOptions.h"
 
 
 namespace TVTest
@@ -50,6 +52,8 @@ namespace TVTest
 		LPCTSTR GetH265DecoderName() const { return m_H265DecoderName.c_str(); }
 		LibISDB::DirectShow::VideoRenderer::RendererType GetVideoRenderer() const { return m_VideoRenderer; }
 		LPCTSTR GetRecordFolder() const { return m_RecordFolder.c_str(); }
+		CGeneralOptions::Language GetLanguage() const { return m_Language; }
+		CRegionOptions::Region GetRegion() const { return m_Region; }
 
 	private:
 		const CDriverManager *m_pDriverManager;
@@ -59,6 +63,8 @@ namespace TVTest
 		String m_H265DecoderName;
 		LibISDB::DirectShow::VideoRenderer::RendererType m_VideoRenderer;
 		String m_RecordFolder;
+		CGeneralOptions::Language m_Language = CGeneralOptions::LANGUAGE_ENGLISH;
+		CRegionOptions::Region m_Region = CRegionOptions::Region::Philippines;
 		CAeroGlass m_AeroGlass;
 		Graphics::CImage m_LogoImage;
 		bool m_fDrawLogo = false;

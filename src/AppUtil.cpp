@@ -21,13 +21,20 @@
 #include "stdafx.h"
 #include "TVTest.h"
 #include "AppUtil.h"
+#include "TotClockRule.h"
 #include "AppMain.h"
+#include "Localization.h"
 #include "MainWindow.h"
+#include "LibISDB/LibISDB/Filters/AnalyzerFilter.hpp"
+#include "LibISDB/LibISDB/TS/Tables.hpp"
+#include "LibISDB/LibISDB/EPG/EventInfo.hpp"
 #include "Common/DebugDef.h"
 
 
 namespace TVTest
 {
+
+static constexpr UINT CP_SHIFT_JIS = 932;
 
 
 bool IsTVTestWindow(HWND hwnd)
@@ -163,6 +170,110 @@ bool CPortQuery::Query(HWND hwnd, WORD *pUDPPort, WORD MaxPort)
 }
 
 
+void ApplyTOTLocalTime(LibISDB::DateTime *pTime){
+	if (pTime == nullptr || !pTime->IsValid())
+		return;
+
+	if (GetAppClass().RegionOptions.GetRegion() != CRegionOptions::Region::Philippines)
+		return;
+
+	const LibISDB::AnalyzerFilter *pAnalyzer =
+		GetAppClass().CoreEngine.GetFilter<LibISDB::AnalyzerFilter>();
+	if (pAnalyzer == nullptr)
+		return;
+
+	constexpr uint32_t COUNTRY_CODE_PHL = 0x50484C;
+
+	const int Offset = pAnalyzer->GetTOTLocalTimeOffset(
+		COUNTRY_CODE_PHL, LibISDB::TOTTable::COUNTRY_REGION_ANY);
+
+	// TOT is UTC or local time depending on the stream: live PC-clock match first every time,
+	// then the built-in key, descriptor magnitude, +8 h. The on-air polarity bit is unreliable.
+	LibISDB::DateTime NowUTC;
+	NowUTC.NowUTC();
+	const long long Diff = NowUTC.IsValid() ? pTime->DiffSeconds(NowUTC) : (1LL << 60);
+	const int Minutes = DecidePhilippineTOTOffsetMinutes(
+		Diff, Offset, pAnalyzer->GetNetworkID(), pAnalyzer->GetTransportStreamID(), true);
+	if (Minutes != 0)
+		pTime->OffsetSeconds(Minutes * 60);
+}
+
+
+String RepairMangledDriverName(LPCTSTR pszName){
+	if (pszName == nullptr)
+		return String();
+
+	const String Original(pszName);
+
+	std::string Bytes(Original.size(), '\0');
+
+	if (Original.empty()
+			|| ::WideCharToMultiByte(
+					CP_ACP, 0, Original.c_str(), static_cast<int>(Original.size()),
+					Bytes.data(), static_cast<int>(Bytes.size()), nullptr, nullptr)
+				!= static_cast<int>(Bytes.size()))
+		return Original;
+
+	bool fHighByte = false;
+	for (unsigned char Byte : Bytes) {
+		if (Byte >= 0x80) {
+			fHighByte = true;
+			break;
+		}
+	}
+	if (!fHighByte)
+		return Original;
+
+	const int Length = ::MultiByteToWideChar(
+		CP_SHIFT_JIS, 0, Bytes.data(), static_cast<int>(Bytes.size()), nullptr, 0);
+
+	if (Length < 1)
+		return Original;
+
+	String Repaired(static_cast<size_t>(Length), L'\0');
+
+	if (::MultiByteToWideChar(
+				CP_SHIFT_JIS, 0, Bytes.data(), static_cast<int>(Bytes.size()),
+				Repaired.data(), Length) != Length)
+		return Original;
+
+	std::string Back(Bytes.size(), '\0');
+
+	if (::WideCharToMultiByte(
+				CP_SHIFT_JIS, 0, Repaired.c_str(), Length,
+				Back.data(), static_cast<int>(Back.size()), nullptr, nullptr)
+			!= static_cast<int>(Back.size())
+			|| Back != Bytes)
+		return Original;
+
+	int Japanese = 0;
+	for (TCHAR Char : Repaired) {
+		if ((Char >= 0x3000 && Char <= 0x30FF)
+				|| (Char >= 0x4E00 && Char <= 0x9FFF)
+				|| (Char >= 0xFF01 && Char <= 0xFF60))
+			Japanese++;
+	}
+
+	if (Japanese < 2)
+		return Original;
+
+	return Repaired;
+}
+
+
+void ReportRepairedDriverNames(int Count, const String &FirstRepaired)
+{
+	if (Count <= 0)
+		return;
+
+	GetAppClass().AddLog(TEXT("{} ({}): {}"),
+		GetUIString(
+			IDS_UI_DRIVER_NAME_REPAIRED,
+			GetUIStringCached(60750, TEXT("ドライバーの名前が1文字1バイトで渡されたので修復しました"))),
+		Count, FirstRepaired.c_str());
+}
+
+
 BOOL CALLBACK CPortQuery::EnumProc(HWND hwnd, LPARAM lParam)
 {
 	CPortQuery *pThis = reinterpret_cast<CPortQuery*>(lParam);
@@ -178,7 +289,11 @@ BOOL CALLBACK CPortQuery::EnumProc(HWND hwnd, LPARAM lParam)
 			const WORD UDPPort = LOWORD(Result);
 
 			pThis->m_UDPPortList.push_back(UDPPort);
-			GetAppClass().AddLog(TEXT("既に起動している") APP_NAME TEXT("が見付かりました。(UDPポート {})"), UDPPort);
+			const String Message =
+				String(GetUIStringCached(60751, TEXT("既に起動している")))
+				+ APP_NAME
+				+ GetUIStringCached(60752, TEXT("が見付かりました。(UDPポート {})"));
+			GetAppClass().AddLog(Message, UDPPort);
 		}
 	}
 	return TRUE;

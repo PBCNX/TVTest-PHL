@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "AppMain.h"
 #include "ChannelPanel.h"
@@ -77,7 +78,7 @@ bool CChannelPanel::Create(HWND hwndParent, DWORD Style, DWORD ExStyle, int ID)
 {
 	return CreateBasicWindow(
 		hwndParent, Style, ExStyle, ID,
-		m_pszClassName, TEXT("チャンネル"), m_hinst);
+		m_pszClassName, GetUIStringCached(60410, TEXT("チャンネル")), m_hinst);
 }
 
 

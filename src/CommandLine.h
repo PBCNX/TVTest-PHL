@@ -51,6 +51,7 @@ namespace TVTest
 		bool m_fNoEpg = false;
 		bool m_f1Seg = false;
 		bool m_fJumpList = false;
+		DWORD m_RestartWaitProcessId = 0;	// /waitpid <pid>: internal to RestartApplication
 		int m_TvRockDID = -1;
 
 		int m_Channel = 0;

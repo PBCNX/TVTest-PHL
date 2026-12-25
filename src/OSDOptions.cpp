@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "AppMain.h"
 #include "OSDOptions.h"
@@ -231,9 +232,9 @@ INT_PTR COSDOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			DlgCheckBox_Check(hDlg, IDC_OSDOPTIONS_SHOW_RECORDING, (m_EnabledOSD & OSD_FLAG(OSDType::Recording)) != 0);
 			DlgCheckBox_Check(hDlg, IDC_OSDOPTIONS_SHOW_CHANNELNOINPUT, (m_EnabledOSD & OSD_FLAG(OSDType::ChannelNoInput)) != 0);
 			static const LPCTSTR ChannelChangeModeText[] = {
-				TEXT("ロゴとテキスト"),
-				TEXT("テキストのみ"),
-				TEXT("ロゴのみ"),
+				GetUIStringCached(60870, TEXT("ロゴとテキスト")),
+				GetUIStringCached(60871, TEXT("テキストのみ")),
+				GetUIStringCached(60872, TEXT("ロゴのみ")),
 			};
 			SetComboBoxList(
 				hDlg, IDC_OSDOPTIONS_CHANNELCHANGE_TYPE,

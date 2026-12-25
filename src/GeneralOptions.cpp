@@ -21,6 +21,7 @@
 #include "stdafx.h"
 #include "TVTest.h"
 #include "AppMain.h"
+#include "Localization.h"
 #include "GeneralOptions.h"
 #include "DriverManager.h"
 #include "DialogUtil.h"
@@ -77,6 +78,13 @@ bool CGeneralOptions::ReadSettings(CSettings &Settings)
 
 	Settings.Read(TEXT("Resident"), &m_fResident);
 	Settings.Read(TEXT("KeepSingleTask"), &m_fKeepSingleTask);
+
+	int NewLanguage = m_Language;
+	if (Settings.Read(TEXT("Language"), &NewLanguage)) {
+		if (NewLanguage >= LANGUAGE_JAPANESE && NewLanguage <= LANGUAGE_ENGLISH)
+			m_Language = static_cast<Language>(NewLanguage);
+	}
+
 	Settings.Read(TEXT("StandaloneProgramGuide"), &m_fStandaloneProgramGuide);
 	Settings.Read(TEXT("Enable1SegFallback"), &m_fEnable1SegFallback);
 	Settings.Read(TEXT("NoScreenSaver"), &m_fNoScreenSaver);
@@ -95,6 +103,7 @@ bool CGeneralOptions::WriteSettings(CSettings &Settings)
 	Settings.Write(TEXT("Driver"), GetAppClass().CoreEngine.GetDriverFileName());
 	Settings.Write(TEXT("Resident"), m_fResident);
 	Settings.Write(TEXT("KeepSingleTask"), m_fKeepSingleTask);
+	Settings.Write(TEXT("Language"), static_cast<int>(m_Language));
 	Settings.Write(TEXT("StandaloneProgramGuide"), m_fStandaloneProgramGuide);
 	Settings.Write(TEXT("Enable1SegFallback"), m_fEnable1SegFallback);
 	Settings.Write(TEXT("NoScreenSaver"), m_fNoScreenSaver);
@@ -196,6 +205,20 @@ INT_PTR CGeneralOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
 			::SetDlgItemText(hDlg, IDC_OPTIONS_DEFAULTDRIVER, m_DefaultBonDriverName.c_str());
 
 			DlgCheckBox_Check(hDlg, IDC_OPTIONS_RESIDENT, m_fResident);
+
+			DlgComboBox_AddString(hDlg, IDC_OPTIONS_LANGUAGE, GetUIStringCached(60839, TEXT("日本語")));
+			DlgComboBox_AddString(hDlg, IDC_OPTIONS_LANGUAGE, TEXT("English"));
+			DlgComboBox_SetCurSel(hDlg, IDC_OPTIONS_LANGUAGE, m_Language);
+
+			DlgComboBox_AddString(
+				hDlg, IDC_OPTIONS_REGION_COUNTRY,
+				GetUIString(IDS_UI_REGION_COUNTRY_PHL, TEXT("フィリピン")).c_str());
+			DlgComboBox_AddString(
+				hDlg, IDC_OPTIONS_REGION_COUNTRY,
+				GetUIString(IDS_UI_REGION_COUNTRY_JAPAN, GetUIStringCached(60650, TEXT("日本"))).c_str());
+			DlgComboBox_SetCurSel(
+				hDlg, IDC_OPTIONS_REGION_COUNTRY,
+				static_cast<int>(App.RegionOptions.GetRegion()));
 			DlgCheckBox_Check(hDlg, IDC_OPTIONS_KEEPSINGLETASK, m_fKeepSingleTask);
 			DlgCheckBox_Check(hDlg, IDC_OPTIONS_STANDALONEPROGRAMGUIDE, m_fStandaloneProgramGuide);
 			DlgCheckBox_Check(hDlg, IDC_OPTIONS_ENABLE1SEGFALLBACK, m_fEnable1SegFallback);
@@ -228,6 +251,53 @@ INT_PTR CGeneralOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
 
 	case WM_COMMAND:
 		switch (LOWORD(wParam)) {
+		case IDC_OPTIONS_LANGUAGE:
+			if (HIWORD(wParam) == CBN_SELCHANGE) {
+				const int NewLanguage =
+					static_cast<int>(DlgComboBox_GetCurSel(hDlg, IDC_OPTIONS_LANGUAGE));
+
+				if (NewLanguage >= LANGUAGE_JAPANESE && NewLanguage <= LANGUAGE_ENGLISH) {
+					const Language SelectedLanguage = static_cast<Language>(NewLanguage);
+
+					if (SelectedLanguage != m_Language) {
+						const Language PreviousLanguage = m_Language;
+
+						m_Language = SelectedLanguage;
+						if (!RestartForLanguage(SelectedLanguage)) {
+							m_Language = PreviousLanguage;
+							DlgComboBox_SetCurSel(hDlg, IDC_OPTIONS_LANGUAGE, m_Language);
+						}
+					}
+				}
+			}
+			break;
+
+		case IDC_OPTIONS_REGION_COUNTRY:
+			if (HIWORD(wParam) == CBN_SELCHANGE) {
+				const LRESULT Country =
+					DlgComboBox_GetCurSel(hDlg, IDC_OPTIONS_REGION_COUNTRY);
+
+				if (Country >= static_cast<LRESULT>(CRegionOptions::Region::Philippines)
+						&& Country <= static_cast<LRESULT>(CRegionOptions::Region::Japan)) {
+					const CRegionOptions::Region Selected =
+						static_cast<CRegionOptions::Region>(Country);
+					CAppMain &App = GetAppClass();
+
+					if (Selected != App.RegionOptions.GetRegion()) {
+						const CRegionOptions::Region PreviousRegion = App.RegionOptions.GetRegion();
+
+						App.RegionOptions.SetRegion(Selected);
+						if (!RestartForRegion()) {
+							App.RegionOptions.SetRegion(PreviousRegion);
+							DlgComboBox_SetCurSel(
+								hDlg, IDC_OPTIONS_REGION_COUNTRY,
+								static_cast<int>(PreviousRegion));
+						}
+					}
+				}
+			}
+			break;
+
 		case IDC_OPTIONS_DRIVERDIRECTORY_BROWSE:
 			{
 				TCHAR szDirectory[MAX_PATH];
@@ -243,7 +313,8 @@ INT_PTR CGeneralOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
 				} else {
 					GetAppClass().GetAppDirectory(szDirectory);
 				}
-				if (BrowseFolderDialog(hDlg, szDirectory, TEXT("BonDriver の検索フォルダを選択してください。")))
+				// Classic tree on purpose: the shell folder view's overlay handlers crashed here.
+				if (BrowseFolderDialogClassic(hDlg, szDirectory, GetUIStringCached(60840, TEXT("BonDriver の検索フォルダを選択してください。"))))
 					::SetDlgItemText(hDlg, IDC_OPTIONS_DRIVERDIRECTORY, szDirectory);
 			}
 			return TRUE;
@@ -277,7 +348,7 @@ INT_PTR CGeneralOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
 				ofn.lpstrFile = szFileName;
 				ofn.nMaxFile = lengthof(szFileName);
 				ofn.lpstrInitialDir = InitDir.c_str();
-				ofn.lpstrTitle = TEXT("BonDriverの選択");
+				ofn.lpstrTitle = GetUIStringCached(60722, TEXT("BonDriverの選択"));
 				ofn.Flags = OFN_HIDEREADONLY | OFN_FILEMUSTEXIST | OFN_EXPLORER;
 				if (FileOpenDialog(&ofn))
 					::SetDlgItemText(hDlg, IDC_OPTIONS_DEFAULTDRIVER, szFileName);
@@ -357,8 +428,20 @@ INT_PTR CGeneralOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
 					DlgCheckBox_IsChecked(hDlg, IDC_OPTIONS_NOMONITORLOWPOWER);
 				m_fNoMonitorLowPowerActiveOnly =
 					DlgCheckBox_IsChecked(hDlg, IDC_OPTIONS_NOMONITORLOWPOWERACTIVEONLY);
+
 				CAppMain &App = GetAppClass();
 				App.UICore.PreventDisplaySave(App.UICore.IsViewerEnabled());
+
+				{
+					const LRESULT Country =
+						DlgComboBox_GetCurSel(hDlg, IDC_OPTIONS_REGION_COUNTRY);
+
+					if (Country >= static_cast<LRESULT>(CRegionOptions::Region::Philippines)
+							&& Country <= static_cast<LRESULT>(CRegionOptions::Region::Japan)) {
+						App.RegionOptions.SetRegion(
+							static_cast<CRegionOptions::Region>(Country));
+					}
+				}
 
 				m_fChanged = true;
 			}
@@ -368,6 +451,137 @@ INT_PTR CGeneralOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
 	}
 
 	return FALSE;
+}
+
+
+bool CGeneralOptions::RestartForLanguage(Language Language)
+{
+	const String Message = GetUIStringFor(
+		Language == LANGUAGE_ENGLISH,
+		IDS_UI_LANGUAGE_RESTART,
+		GetUIStringCached(60841, TEXT("言語の変更は再起動後に反映されます。\n今すぐ再起動しますか?")));
+
+	if (::MessageBox(
+			GetHandle(), Message.c_str(), APP_NAME,
+			MB_OKCANCEL | MB_ICONINFORMATION) != IDOK)
+		return false;
+
+	return RestartApplication();
+}
+
+
+bool CGeneralOptions::RestartForRegion()
+{
+	const String Message = GetUIString(
+		IDS_UI_REGION_RESTART,
+		GetUIStringCached(60842, TEXT("地域の変更は再起動後に反映されます。\n今すぐ再起動しますか?")));
+
+	if (::MessageBox(
+			GetHandle(), Message.c_str(), APP_NAME,
+			MB_OKCANCEL | MB_ICONINFORMATION) != IDOK)
+		return false;
+
+	return RestartApplication();
+}
+
+
+// Strip a /waitpid <pid> left by an earlier restart, so only the user's arguments pass on.
+static String RemoveRestartWaitOption(const TCHAR *pszArgs)
+{
+	String Result;
+	const TCHAR *p = pszArgs;
+
+	while (*p != '\0') {
+		while (_istspace(*p))
+			++p;
+		if (*p == '\0')
+			break;
+		const TCHAR *const pToken = p;
+		bool fQuote = false;
+		while (*p != '\0' && (fQuote || !_istspace(*p))) {
+			if (*p == TEXT('"'))
+				fQuote = !fQuote;
+			++p;
+		}
+		const size_t Length = static_cast<size_t>(p - pToken);
+
+		if (Length == 8
+				&& (::_tcsnicmp(pToken, TEXT("/waitpid"), 8) == 0
+					|| ::_tcsnicmp(pToken, TEXT("-waitpid"), 8) == 0)) {
+			while (_istspace(*p))
+				++p;
+			while (*p != '\0' && !_istspace(*p))
+				++p;
+			continue;
+		}
+
+		if (!Result.empty())
+			Result += TEXT(' ');
+		Result.append(pToken, Length);
+	}
+
+	return Result;
+}
+
+
+bool CGeneralOptions::RestartApplication()
+{
+	// Save now: the normal exit path saves status only, and the language/region in memory must survive the restart.
+	GetAppClass().SaveSettings(CAppMain::SaveSettingsFlag::Options);
+
+	String ExePath;
+
+	if (!GetAppClass().GetAppFilePath(&ExePath))
+		return true;
+
+	LPCTSTR pszArgs = ::GetCommandLine();
+
+	if (*pszArgs == TEXT('"')) {
+		pszArgs = _tcschr(pszArgs + 1, TEXT('"'));
+		if (pszArgs != nullptr)
+			pszArgs++;
+	} else {
+		while (*pszArgs != TEXT('\0') && !_istspace(*pszArgs))
+			pszArgs++;
+	}
+	while (*pszArgs != TEXT('\0') && _istspace(*pszArgs))
+		pszArgs++;
+
+	String Args = RemoveRestartWaitOption(pszArgs);
+
+	// Start our own exe directly (no cmd.exe): the new copy waits for this pid to end before reading settings.
+	// /waitpid goes FIRST because TvtPlay takes the LAST argument as the file to play.
+	TCHAR szWait[32];
+	::_sntprintf_s(szWait, lengthof(szWait), _TRUNCATE, TEXT(" /waitpid %lu"), ::GetCurrentProcessId());
+
+	String CommandLine;
+
+	CommandLine += TEXT('"');
+	CommandLine += ExePath;
+	CommandLine += TEXT('"');
+	CommandLine += szWait;
+	if (!Args.empty()) {
+		CommandLine += TEXT(' ');
+		CommandLine += Args;
+	}
+
+	TCHAR szDirectory[MAX_PATH];
+	::GetModuleFileName(nullptr, szDirectory, MAX_PATH);
+	::PathRemoveFileSpec(szDirectory);
+
+	STARTUPINFO si = {};
+	PROCESS_INFORMATION pi = {};
+	si.cb = sizeof(si);
+
+	if (::CreateProcess(
+			ExePath.c_str(), CommandLine.data(), nullptr, nullptr, FALSE, 0,
+			nullptr, szDirectory, &si, &pi)) {
+		::CloseHandle(pi.hThread);
+		::CloseHandle(pi.hProcess);
+		::PostMessage(GetAppClass().MainWindow.GetHandle(), WM_CLOSE, 0, 0);
+	}
+
+	return true;
 }
 
 

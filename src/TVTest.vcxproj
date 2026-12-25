@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
@@ -30,7 +30,7 @@
     <ProjectGuid>{88CAD0EE-D7F6-412D-8691-D1FF19534587}</ProjectGuid>
     <RootNamespace>TVTest</RootNamespace>
     <Keyword>Win32Proj</Keyword>
-    <ProjectName>TVTest</ProjectName>
+    <ProjectName>TVTest-PHL</ProjectName>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
@@ -147,7 +147,7 @@
     </Midl>
     <ClCompile>
       <Optimization>Disabled</Optimization>
-      <AdditionalIncludeDirectories>.\;.\Include;.\HelperClass;.\LibISDB\Thirdparty\BaseClasses;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>.\;.\Include;.\HelperClass;.\LibISDB\Thirdparty\BaseClasses;..\sdk;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;_WINDOWS;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
@@ -203,7 +203,7 @@
     </Midl>
     <ClCompile>
       <Optimization>Disabled</Optimization>
-      <AdditionalIncludeDirectories>.\;.\Include;.\HelperClass;.\LibISDB\Thirdparty\BaseClasses;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>.\;.\Include;.\HelperClass;.\LibISDB\Thirdparty\BaseClasses;..\sdk;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;WIN64;_WINDOWS;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
@@ -261,7 +261,7 @@
       <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
       <IntrinsicFunctions>false</IntrinsicFunctions>
       <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
-      <AdditionalIncludeDirectories>.\;.\Include;.\HelperClass;.\LibISDB\Thirdparty\BaseClasses;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>.\;.\Include;.\HelperClass;.\LibISDB\Thirdparty\BaseClasses;..\sdk;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;_WINDOWS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <StringPooling>true</StringPooling>
       <MinimalRebuild>false</MinimalRebuild>
@@ -324,7 +324,7 @@
       <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
       <IntrinsicFunctions>false</IntrinsicFunctions>
       <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
-      <AdditionalIncludeDirectories>.\;.\Include;.\HelperClass;.\LibISDB\Thirdparty\BaseClasses;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>.\;.\Include;.\HelperClass;.\LibISDB\Thirdparty\BaseClasses;..\sdk;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;_WINDOWS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <StringPooling>true</StringPooling>
       <MinimalRebuild>false</MinimalRebuild>
@@ -387,7 +387,7 @@
       <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
       <IntrinsicFunctions>false</IntrinsicFunctions>
       <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
-      <AdditionalIncludeDirectories>.\;.\Include;.\HelperClass;.\LibISDB\Thirdparty\BaseClasses;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>.\;.\Include;.\HelperClass;.\LibISDB\Thirdparty\BaseClasses;..\sdk;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;WIN64;_WINDOWS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <StringPooling>true</StringPooling>
       <MinimalRebuild>false</MinimalRebuild>
@@ -450,7 +450,7 @@
       <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
       <IntrinsicFunctions>false</IntrinsicFunctions>
       <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
-      <AdditionalIncludeDirectories>.\;.\Include;.\HelperClass;.\LibISDB\Thirdparty\BaseClasses;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>.\;.\Include;.\HelperClass;.\LibISDB\Thirdparty\BaseClasses;..\sdk;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;WIN64;_WINDOWS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <StringPooling>true</StringPooling>
       <MinimalRebuild>false</MinimalRebuild>
@@ -525,6 +525,7 @@
     <ClCompile Include="Epg.cpp" />
     <ClCompile Include="EpgDataStore.cpp" />
     <ClCompile Include="EventInfoOSD.cpp" />
+    <ClCompile Include="EwbsAlertBus.cpp" />
     <ClCompile Include="GUIUtil.cpp" />
     <ClCompile Include="MainDisplay.cpp" />
     <ClCompile Include="MainPanel.cpp" />
@@ -583,6 +584,7 @@
     <ClCompile Include="Logger.cpp" />
     <ClCompile Include="LogoManager.cpp" />
     <ClCompile Include="MainWindow.cpp" />
+    <ClCompile Include="Localization.cpp" />
     <ClCompile Include="Menu.cpp" />
     <ClCompile Include="MenuOptions.cpp" />
     <ClCompile Include="MessageDialog.cpp" />
@@ -609,6 +611,7 @@
     <ClCompile Include="RawInput.cpp" />
     <ClCompile Include="Record.cpp" />
     <ClCompile Include="RecordOptions.cpp" />
+    <ClCompile Include="RegionOptions.cpp" />
     <ClCompile Include="RegExp.cpp" />
     <ClCompile Include="TaskTray.cpp" />
     <ClCompile Include="RichEditUtil.cpp" />
@@ -672,6 +675,7 @@
     <ClInclude Include="Epg.h" />
     <ClInclude Include="EpgDataStore.h" />
     <ClInclude Include="EventInfoOSD.h" />
+    <ClInclude Include="EwbsAlertBus.h" />
     <ClInclude Include="GUIUtil.h" />
     <ClInclude Include="MainDisplay.h" />
     <ClInclude Include="MainPanel.h" />
@@ -758,6 +762,7 @@
     <ClInclude Include="RawInput.h" />
     <ClInclude Include="Record.h" />
     <ClInclude Include="RecordOptions.h" />
+    <ClInclude Include="RegionOptions.h" />
     <ClInclude Include="RegExp.h" />
     <ClInclude Include="TaskTray.h" />
     <ClInclude Include="resource.h" />
@@ -783,7 +788,6 @@
     <ClInclude Include="TVTest.h" />
     <ClInclude Include="AppMain.h" />
     <ClInclude Include="TVTestInterface.h" />
-    <ClInclude Include="TVTestPlugin.h" />
     <ClInclude Include="TVTestVersion.h" />
     <ClInclude Include="UIBase.h" />
     <ClInclude Include="UICore.h" />

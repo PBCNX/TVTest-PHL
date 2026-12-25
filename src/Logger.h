@@ -86,6 +86,9 @@ namespace TVTest
 		bool GetLogBySerialNumber(DWORD SerialNumber, CLogItem *pItem) const;
 		bool SetOutputToFile(bool fOutput);
 		bool GetOutputToFile() const { return m_fOutputToFile; }
+
+	// [Settings] CrashReporter: installed at start-up, so a change here applies on the next run.
+	bool GetCrashReporter() const { return m_fCrashReporter; }
 		bool SaveToFile(LPCTSTR pszFileName, bool fAppend);
 		void GetLogText(String *pText) const;
 		void GetLogText(AnsiString *pText) const;
@@ -111,6 +114,7 @@ namespace TVTest
 		std::vector<std::unique_ptr<CLogItem>> m_LogList;
 		DWORD m_SerialNumber = 0;
 		bool m_fOutputToFile = false;
+	bool m_fCrashReporter = false;
 		mutable MutexLock m_Lock;
 		String m_DefaultLogFileName;
 		HANDLE m_hFile = INVALID_HANDLE_VALUE;

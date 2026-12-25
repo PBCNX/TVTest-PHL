@@ -93,6 +93,9 @@ namespace TVTest
 	bool ChooseColorDialog(HWND hwndOwner, COLORREF *pcrResult);
 	bool ChooseFontDialog(HWND hwndOwner, LOGFONT *plf, int *pPointSize = nullptr);
 	bool BrowseFolderDialog(HWND hwndOwner, LPTSTR pszDirectory, LPCTSTR pszTitle);
+// Same, but the classic tree (no BIF_NEWDIALOGSTYLE): its folder view loads every icon-overlay handler on the machine,
+// and one of them can raise while enumerating icons.
+bool BrowseFolderDialogClassic(HWND hwndOwner, LPTSTR pszDirectory, LPCTSTR pszTitle);
 
 	bool CompareLogFont(const LOGFONT *pFont1, const LOGFONT *pFont2);
 	int PixelsToPoints(int Pixels);

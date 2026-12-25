@@ -21,16 +21,407 @@
 #include "stdafx.h"
 #include "TVTest.h"
 #include "AppMain.h"
+#include "EwbsAlertBus.h"
+#include "EwbsAreaTable.h"
+#include "EwbsAreaNames.h"
+#include "Localization.h"
+#include "LibISDB/LibISDB/LibISDBLocalize.hpp"
 #include "AppUtil.h"
 #include "DarkMode.h"
 #include "InitialSettings.h"
 #include "TVTestVersion.h"
 #include "resource.h"
 #include "Common/DebugDef.h"
+#include <exception>
+#include <string>
+#include <cstdio>
+#include <map>
+#include <set>
 
+
+
+// Optional crash reporter: [Settings] CrashReporter=1 writes TVTest-PHL.terminate.txt beside the exe.
+
+
+namespace {
+
+const DWORD CXX_EXCEPTION_CODE = 0xE06D7363;	// MSVC C++ exception
+
+thread_local void *g_LastCxxFrames[24];
+thread_local LONG g_LastCxxFrameCount = 0;
+volatile LONG g_TerminateReported = 0;
+
+// Wide I/O only: narrow fprintf trips the invalid-parameter handler.
+const ULONGLONG ReportFileMaxBytes = 4 * 1024 * 1024;
+
+void RotateReportIfLarge(LPCTSTR pszPath)
+{
+	WIN32_FILE_ATTRIBUTE_DATA Info = {};
+	if (!::GetFileAttributesEx(pszPath, GetFileExInfoStandard, &Info))
+		return;
+	const ULONGLONG Size = (static_cast<ULONGLONG>(Info.nFileSizeHigh) << 32) | Info.nFileSizeLow;
+	if (Size < ReportFileMaxBytes)
+		return;
+	TCHAR szOld[MAX_PATH] = {};
+	_tcscpy_s(szOld, pszPath);
+	_tcscat_s(szOld, _T(".1"));
+	::MoveFileEx(pszPath, szOld, MOVEFILE_REPLACE_EXISTING);
+}
+
+void AppendReport(LPCTSTR pszFileName, const std::wstring &Text)
+{
+	TCHAR szPath[MAX_PATH] = {};
+	::GetModuleFileName(nullptr, szPath, _countof(szPath));
+	if (TCHAR *p = _tcsrchr(szPath, _T('\\')))
+		*(p + 1) = _T('\0');
+	_tcscat_s(szPath, _countof(szPath), pszFileName);
+
+	RotateReportIfLarge(szPath);
+
+	FILE *fp = nullptr;
+	if (_tfopen_s(&fp, szPath, _T("a, ccs=UTF-8")) == 0) {
+		fwprintf(fp, L"%ls", Text.c_str());
+		fflush(fp);
+		fclose(fp);
+	}
+}
+
+std::wstring NarrowToWide(const char *pszText)
+{
+	std::wstring Wide;
+	if (pszText == nullptr)
+		return Wide;
+	int Length = ::MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, pszText, -1, nullptr, 0);
+	UINT CodePage = CP_UTF8;
+	if (Length <= 0) {
+		CodePage = CP_ACP;
+		Length = ::MultiByteToWideChar(CodePage, 0, pszText, -1, nullptr, 0);
+	}
+	if (Length > 0) {
+		Wide.resize(static_cast<size_t>(Length));
+		::MultiByteToWideChar(CodePage, 0, pszText, -1, &Wide[0], Length);
+		if (!Wide.empty() && Wide.back() == L'\0')
+			Wide.pop_back();
+	}
+	return Wide;
+}
+
+std::wstring TimeStamp()
+{
+	SYSTEMTIME st;
+	::GetLocalTime(&st);
+	TCHAR szText[64];
+	_stprintf_s(szText, _T("%04d-%02d-%02d %02d:%02d:%02d.%03d"),
+		st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond, st.wMilliseconds);
+	return szText;
+}
+
+LONG CALLBACK CxxExceptionWatcher(PEXCEPTION_POINTERS pExceptionInfo)
+{
+	if (pExceptionInfo->ExceptionRecord->ExceptionCode == CXX_EXCEPTION_CODE) {
+		const LONG Count = static_cast<LONG>(
+			::RtlCaptureStackBackTrace(0, _countof(g_LastCxxFrames), g_LastCxxFrames, nullptr));
+		g_LastCxxFrameCount = Count;
+
+		std::wstring Text = TimeStamp();
+		TCHAR szLine[128];
+		_stprintf_s(szLine, _T("  first-chance C++ exception (%ld frames)\r\n"), static_cast<long>(Count));
+		Text += szLine;
+		for (LONG i = 0; i < Count; ++i) {
+			_stprintf_s(szLine, _T("  [%02ld] %p\r\n"), static_cast<long>(i), g_LastCxxFrames[i]);
+			Text += szLine;
+		}
+		AppendReport(_T("TVTest-PHL.exceptions.txt"), Text);
+	}
+	return EXCEPTION_CONTINUE_SEARCH;
+}
+
+DWORD g_MainThreadId = 0;
+bool AddressIsInUiaModule(uintptr_t Address);
+bool FramesMentionUia();
+bool StackMentionsUia(EXCEPTION_POINTERS *pExceptionInfo);
+bool ContainUiaException(LPCTSTR pszWhere);
+
+void WriteTerminateReport()
+{
+	if (::InterlockedExchange(&g_TerminateReported, 1) != 0) {
+		return;
+	}
+
+	// Not a bare `throw;`: terminate can be called outside a catch block.
+	std::wstring Message = L"(no exception in flight - terminate was called directly)";
+	bool fStdException = false;
+	const std::exception_ptr pException = std::current_exception();
+	if (pException) {
+		try {
+			std::rethrow_exception(pException);
+		} catch (const std::exception &e) {
+			Message = NarrowToWide(e.what());
+			fStdException = true;
+		} catch (...) {
+			Message = L"(not a std::exception)";
+		}
+	}
+
+	std::wstring Text = TimeStamp();
+	Text += fStdException ? L"  unhandled C++ exception\r\n" : L"  terminate\r\n";
+	Text += L"  message : " + Message + L"\r\n";
+	TCHAR szLine[256];
+	const LONG Count = g_LastCxxFrameCount;
+	_stprintf_s(szLine, _T("  thread  : %lu%s\r\n"), ::GetCurrentThreadId(),
+		::GetCurrentThreadId() == g_MainThreadId ? _T(" (main)") : _T(""));
+	Text += szLine;
+	_stprintf_s(szLine, _T("  frames  : %ld\r\n"), static_cast<long>(Count));
+	Text += szLine;
+	for (LONG i = 0; i < Count; ++i) {
+		_stprintf_s(szLine, _T("    [%02ld] %p\r\n"), static_cast<long>(i), g_LastCxxFrames[i]);
+		Text += szLine;
+	}
+
+	bool fSurvived = false;
+	if (Count > 0 && ::GetCurrentThreadId() != g_MainThreadId) {
+		for (LONG i = 0; i < Count; ++i) {
+			if (AddressIsInUiaModule(reinterpret_cast<uintptr_t>(g_LastCxxFrames[i]))) {
+				fSurvived = true;
+				break;
+			}
+		}
+	}
+	if (fSurvived)
+		Text += L"  UIAutomationCore threw: that thread was ended, the app lives on\r\n";
+
+	AppendReport(_T("TVTest-PHL.terminate.txt"), Text);
+
+	std::wstring Debug = L"TVTest: terminate: " + Message;
+	::OutputDebugString(Debug.c_str());
+
+	if (fSurvived)
+		ContainUiaException(_T("terminate handler"));
+
+}
+
+
+bool AddressIsInUiaModule(uintptr_t Address)
+{
+	if (Address == 0)
+		return false;
+	const HMODULE hModule = ::GetModuleHandleW(L"UIAutomationCore.dll");
+	if (hModule == nullptr)
+		return false;
+	const uintptr_t Base = reinterpret_cast<uintptr_t>(hModule);
+	const IMAGE_DOS_HEADER *pDos = reinterpret_cast<const IMAGE_DOS_HEADER *>(hModule);
+	if (pDos->e_magic != IMAGE_DOS_SIGNATURE)
+		return false;
+	const IMAGE_NT_HEADERS *pNt = reinterpret_cast<const IMAGE_NT_HEADERS *>(Base + pDos->e_lfanew);
+	if (pNt->Signature != IMAGE_NT_SIGNATURE)
+		return false;
+	return Address >= Base && Address < Base + pNt->OptionalHeader.SizeOfImage;
+}
+
+bool FramesMentionUia()
+{
+	const LONG Count = g_LastCxxFrameCount;
+	for (LONG i = 0; i < Count; ++i) {
+		if (AddressIsInUiaModule(reinterpret_cast<uintptr_t>(g_LastCxxFrames[i])))
+			return true;
+	}
+	return false;
+}
+
+bool StackMentionsUia(EXCEPTION_POINTERS *pExceptionInfo)
+{
+	if (pExceptionInfo == nullptr || pExceptionInfo->ContextRecord == nullptr)
+		return false;
+	const ULONG_PTR *pStack = reinterpret_cast<const ULONG_PTR *>(pExceptionInfo->ContextRecord->Rsp);
+	for (int i = 0; i < 8192; ++i) {	
+		ULONG_PTR Value = 0;
+		__try {
+			Value = pStack[i];
+		} __except (EXCEPTION_EXECUTE_HANDLER) {
+			break;	
+		}
+		if (AddressIsInUiaModule(static_cast<uintptr_t>(Value)))
+			return true;
+	}
+	return false;
+}
+
+bool ExceptionCameFromUia(EXCEPTION_POINTERS *pExceptionInfo)
+{
+	if (AddressIsInUiaModule(
+			reinterpret_cast<uintptr_t>(pExceptionInfo->ExceptionRecord->ExceptionAddress)))
+		return true;
+
+	if (FramesMentionUia())
+		return true;
+
+	return StackMentionsUia(pExceptionInfo);
+}
+
+bool ContainUiaException(LPCTSTR pszWhere)
+{
+	if (::GetCurrentThreadId() == g_MainThreadId)
+		return false;	
+
+	std::wstring Text = TimeStamp();
+	Text += L"  exception from UIAutomationCore\r\n";
+	Text += std::wstring(L"  reached : ") + pszWhere + L"\r\n";
+	TCHAR szLine[256];
+	_stprintf_s(szLine, _T("  thread  : %lu\r\n  frames  : %ld\r\n"),
+		::GetCurrentThreadId(), static_cast<long>(g_LastCxxFrameCount));
+	Text += szLine;
+	for (LONG i = 0; i < g_LastCxxFrameCount; ++i) {
+		_stprintf_s(szLine, _T("    [%02ld] %p\r\n"), static_cast<long>(i), g_LastCxxFrames[i]);
+		Text += szLine;
+	}
+	Text += L"  -> that thread was ended; the app lives on\r\n";
+	AppendReport(_T("TVTest-PHL.uia-survived.txt"), Text);
+
+	::ExitThread(0);
+	return true;
+}
+
+[[maybe_unused]] LONG WINAPI SurvivalFilter(EXCEPTION_POINTERS *pExceptionInfo)
+{
+	{
+		std::wstring Text = TimeStamp();
+		Text += L"  unhandled-exception filter called\r\n";
+		TCHAR szLine[256];
+		_stprintf_s(szLine, _T("  thread  : %lu%s\r\n  code    : 0x%08X\r\n  address : %p\r\n"),
+			::GetCurrentThreadId(), ::GetCurrentThreadId() == g_MainThreadId ? _T(" (main)") : _T(""),
+			pExceptionInfo->ExceptionRecord->ExceptionCode,
+			pExceptionInfo->ExceptionRecord->ExceptionAddress);
+		Text += szLine;
+		_stprintf_s(szLine, _T("  frames  : %ld  uia-in-address=%d uia-in-frames=%d uia-in-stack=%d\r\n"),
+			static_cast<long>(g_LastCxxFrameCount),
+			AddressIsInUiaModule(reinterpret_cast<uintptr_t>(pExceptionInfo->ExceptionRecord->ExceptionAddress)) ? 1 : 0,
+			FramesMentionUia() ? 1 : 0,
+			StackMentionsUia(pExceptionInfo) ? 1 : 0);
+		Text += szLine;
+		AppendReport(_T("TVTest-PHL.filter.txt"), Text);
+	}
+
+	if (ExceptionCameFromUia(pExceptionInfo)) {
+		if (ContainUiaException(_T("unhandled-exception filter")))
+			return EXCEPTION_CONTINUE_SEARCH;
+	}
+	return EXCEPTION_CONTINUE_SEARCH;
+}
+
+void CrtFatalReport(const wchar_t *pszWhy)
+{
+	void *Frames[32];
+	const USHORT Count = ::RtlCaptureStackBackTrace(0, _countof(Frames), Frames, nullptr);
+
+	std::wstring Text = TimeStamp();
+	Text += L"  ";
+	Text += pszWhy != nullptr ? pszWhy : L"CRT fatal";
+	Text += L"\r\n";
+	TCHAR szLine[128];
+	_stprintf_s(szLine, _T("  thread  : %lu%s\r\n"), ::GetCurrentThreadId(),
+		::GetCurrentThreadId() == g_MainThreadId ? _T(" (main)") : _T(""));
+	Text += szLine;
+	_stprintf_s(szLine, _T("  frames  : %u\r\n"), static_cast<unsigned>(Count));
+	Text += szLine;
+	for (USHORT i = 0; i < Count; ++i) {
+		_stprintf_s(szLine, _T("    [%02u] %p\r\n"), static_cast<unsigned>(i), Frames[i]);
+		Text += szLine;
+	}
+	AppendReport(_T("TVTest-PHL.crtfatal.txt"), Text);
+}
+
+void InvalidParameterHandler(const wchar_t *pszExpression, const wchar_t *pszFunction, const wchar_t *pszFile,
+	unsigned int Line, uintptr_t )
+{
+	wchar_t szWhy[512];
+	_stprintf_s(szWhy, _countof(szWhy), L"invalid parameter: %ls in %ls (%ls:%u)",
+		pszExpression != nullptr ? pszExpression : L"?",
+		pszFunction != nullptr ? pszFunction : L"?",
+		pszFile != nullptr ? pszFile : L"?", Line);
+	CrtFatalReport(szWhy);
+}
+
+void PurecallHandler()
+{
+	CrtFatalReport(L"pure virtual call");
+}
+
+void InstallCrashReporter(bool fEnable)
+{
+	if (!fEnable) {
+		return;
+	}
+
+	static bool fInstalled = false;
+	if (fInstalled)
+		return;
+	fInstalled = true;
+	g_MainThreadId = ::GetCurrentThreadId();
+	std::set_terminate(WriteTerminateReport);
+	::AddVectoredExceptionHandler(1, CxxExceptionWatcher);
+	::_set_invalid_parameter_handler(InvalidParameterHandler);
+	::_set_purecall_handler(PurecallHandler);
+	// Do not replace CDebugHelper's unhandled-exception filter; it owns the user's dialog.
+}
+
+}	// namespace
 
 namespace TVTest
 {
+
+#ifndef _DEBUG
+CDebugHelper CAppMain::DebugHelper;
+#endif
+
+
+void ApplyTextCoding()
+{
+	using LibISDB::ARIBStringDecoder;
+
+	ARIBStringDecoder::DecodeFlag Flags = ARIBStringDecoder::DecodeFlag::None;
+
+	switch (GetAppClass().RegionOptions.GetTextCoding()) {
+	case CRegionOptions::TextCoding::Auto:
+		Flags = ARIBStringDecoder::DecodeFlag::AutoLatin;
+		break;
+
+	case CRegionOptions::TextCoding::Unicode:
+		Flags = ARIBStringDecoder::DecodeFlag::UCS;
+		break;
+
+	case CRegionOptions::TextCoding::Arib:
+	default:
+		break;
+	}
+
+	ARIBStringDecoder::SetDefaultDecodeFlags(Flags);
+}
+
+
+void ApplyEPGTimeBase();
+
+
+void ApplyRegionProfile()
+{
+	LibISDB::SetUILanguage(
+		GetAppClass().GeneralOptions.GetLanguage() == CGeneralOptions::LANGUAGE_ENGLISH);
+
+	if (GetAppClass().RegionOptions.GetRegion() == CRegionOptions::Region::Japan) {
+		LibISDB::ARIBStringDecoder::SetDefaultDecodeFlags(
+			LibISDB::ARIBStringDecoder::DecodeFlag::None);
+		LibISDB::SetEPGTimeBase(540);		
+		return;
+	}
+
+	ApplyTextCoding();						
+	ApplyEPGTimeBase();						
+}
+
+
+void ApplyEPGTimeBase()
+{
+	LibISDB::SetEPGTimeBase(0);
+}
 
 
 static HANDLE GetCurrentThreadHandle()
@@ -155,7 +546,7 @@ DWORD WINAPI CAppTerminator::WatchThread(LPVOID lpParameter)
 		if (Result == WAIT_TIMEOUT) {
 			pThis->m_App.AddLog(
 				CLogItem::LogType::Warning,
-				TEXT("終了処理がタイムアウトしました({}ms)。プロセスを強制的に終了させます。"),
+				GetUIStringCached(60617, TEXT("終了処理がタイムアウトしました({}ms)。プロセスを強制的に終了させます。")),
 				pThis->m_Timeout);
 
 			if (pThis->m_hMainThread != nullptr) {
@@ -223,7 +614,33 @@ HINSTANCE CAppMain::GetInstance() const
 
 HINSTANCE CAppMain::GetResourceInstance() const
 {
-	return m_hInst;
+	return m_hInstResources != nullptr ? m_hInstResources : m_hInst;
+}
+
+
+bool CAppMain::LoadLanguageResources(bool fEnglish)
+{
+	if (!fEnglish) {
+		if (m_hInstResources != nullptr) {
+			::FreeLibrary(m_hInstResources);
+			m_hInstResources = nullptr;
+		}
+		return false;
+	}
+
+	if (m_hInstResources != nullptr)
+		return true;
+
+	TCHAR szDirectory[MAX_PATH];
+	if (!GetAppDirectory(szDirectory))
+		return false;
+
+	String Path = szDirectory;
+	Path += TEXT("\\TVTest.en-US.dll");
+
+	m_hInstResources = ::LoadLibraryEx(Path.c_str(), nullptr, LOAD_LIBRARY_AS_DATAFILE);
+
+	return m_hInstResources != nullptr;
 }
 
 
@@ -288,7 +705,7 @@ bool CAppMain::IsFirstExecute() const
 }
 
 
-void CAppMain::Initialize()
+void CAppMain::DetermineIniFileName()
 {
 	TCHAR szModuleFileName[MAX_PATH];
 
@@ -297,16 +714,24 @@ void CAppMain::Initialize()
 	if (CmdLineOptions.m_IniFileName.empty()) {
 		m_IniFileName = szModuleFileName;
 		m_IniFileName.RenameExtension(TEXT(".ini"));
+	} else if (PathUtil::IsRelative(CmdLineOptions.m_IniFileName)) {
+		CFilePath Dir(szModuleFileName);
+		Dir.RemoveFileName();
+		PathUtil::RelativeToAbsolute(
+			&m_IniFileName, Dir, CmdLineOptions.m_IniFileName);
 	} else {
-		if (PathUtil::IsRelative(CmdLineOptions.m_IniFileName)) {
-			CFilePath Dir(szModuleFileName);
-			Dir.RemoveFileName();
-			PathUtil::RelativeToAbsolute(
-				&m_IniFileName, Dir, CmdLineOptions.m_IniFileName);
-		} else {
-			m_IniFileName = CmdLineOptions.m_IniFileName;
-		}
+		m_IniFileName = CmdLineOptions.m_IniFileName;
 	}
+}
+
+
+void CAppMain::Initialize()
+{
+	TCHAR szModuleFileName[MAX_PATH];
+
+	::GetModuleFileName(nullptr, szModuleFileName, MAX_PATH);
+
+	DetermineIniFileName();
 
 	m_FavoritesFileName = szModuleFileName;
 	m_FavoritesFileName.RenameExtension(TEXT(".tvfavorites"));
@@ -314,9 +739,14 @@ void CAppMain::Initialize()
 	const bool fExists = m_IniFileName.IsFileExists();
 	m_fFirstExecute = !fExists && CmdLineOptions.m_IniFileName.empty();
 	if (fExists) {
-		AddLog(TEXT("設定を読み込んでいます..."));
+		// Not the cached lookup: the language DLL is not loaded yet.
+		AddLog(GetUIString(60618, TEXT("設定を読み込んでいます...")));
 		LoadSettings();
 	}
+	LoadLanguageResources(GeneralOptions.GetLanguage() == CGeneralOptions::LANGUAGE_ENGLISH);
+
+	// Must be set before the first stream or the stored guide is loaded.
+	ApplyRegionProfile();
 }
 
 
@@ -377,7 +807,7 @@ void CAppMain::Finalize()
 	if (FavoritesManager.GetModified())
 		FavoritesManager.Save(m_FavoritesFileName.c_str());
 
-	AddLog(TEXT("設定を保存しています..."));
+	AddLog(GetUIStringCached(60619, TEXT("設定を保存しています...")));
 	SaveSettings(SaveSettingsFlag::Status | (m_fInitialSettings ? SaveSettingsFlag::Options : SaveSettingsFlag::None));
 }
 
@@ -393,7 +823,7 @@ bool CAppMain::LoadSettings()
 	CSettings &Settings = m_Settings;
 
 	if (!Settings.Open(m_IniFileName.c_str(), CSettings::OpenFlag::Read | CSettings::OpenFlag::WriteVolatile)) {
-		AddLog(CLogItem::LogType::Error, TEXT("設定ファイル \"{}\" を開けません。"), m_IniFileName);
+		AddLog(CLogItem::LogType::Error, GetUIString(60614, TEXT("設定ファイル \"{}\" を開けません。")), m_IniFileName);
 		return false;
 	}
 
@@ -500,6 +930,8 @@ bool CAppMain::LoadSettings()
 
 		MainWindow.ReadSettings(Settings);
 		GeneralOptions.ReadSettings(Settings);
+		RegionOptions.ReadSettings(Settings);
+	JapanRegionOptions.ReadSettings(Settings);
 		ViewOptions.ReadSettings(Settings);
 		OSDOptions.ReadSettings(Settings);
 		NotificationBarOptions.ReadSettings(Settings);
@@ -514,6 +946,8 @@ bool CAppMain::LoadSettings()
 		EpgOptions.ReadSettings(Settings);
 		Logger.ReadSettings(Settings);
 		ZoomOptions.ReadSettings(Settings);
+
+		LoadLanguageResources(GeneralOptions.GetLanguage() == CGeneralOptions::LANGUAGE_ENGLISH);
 	}
 
 	StatusOptions.LoadSettings(Settings);
@@ -547,9 +981,9 @@ bool CAppMain::SaveSettings(SaveSettingsFlag Flags)
 	CSettings Settings;
 	if (!Settings.Open(m_IniFileName.c_str(), CSettings::OpenFlag::Write)) {
 		TCHAR szMessage[64 + MAX_PATH];
-		StringFormat(
+		StringVFormat(
 			szMessage,
-			TEXT("設定ファイル \"{}\" を開けません。"),
+			GetUIStringCached(60614, TEXT("設定ファイル \"{}\" を開けません。")),
 			m_IniFileName);
 		AddLogRaw(CLogItem::LogType::Error, szMessage);
 		if (!Core.IsSilent())
@@ -639,6 +1073,8 @@ bool CAppMain::SaveSettings(SaveSettingsFlag Flags)
 		bool fHasStatus;
 	} SettingsList[] = {
 		{&GeneralOptions,                true},
+		{&RegionOptions,                 false},
+		{&JapanRegionOptions,            false},
 		{&StatusOptions,                 true},
 		{&SideBarOptions,                true},
 		{&PanelOptions,                  true},
@@ -699,7 +1135,8 @@ int CAppMain::Main(HINSTANCE hInstance, LPCTSTR pszCmdLine, int nCmdShow)
 
 	// コマンドラインの解析
 	if (pszCmdLine[0] != _T('\0')) {
-		AddLog(TEXT("コマンドラインオプション : {}"), pszCmdLine);
+		// Not the cached lookup: the language DLL is not loaded yet.
+		AddLog(GetUIString(60615, TEXT("コマンドラインオプション : {}")), pszCmdLine);
 
 		CmdLineOptions.Parse(pszCmdLine);
 
@@ -716,6 +1153,24 @@ int CAppMain::Main(HINSTANCE hInstance, LPCTSTR pszCmdLine, int nCmdShow)
 		}
 	}
 
+	// After a restart, wait for the old copy to save the ini before anything reads it.
+	if (CmdLineOptions.m_RestartWaitProcessId != 0) {
+		const HANDLE hOldProcess = ::OpenProcess(
+			SYNCHRONIZE, FALSE, CmdLineOptions.m_RestartWaitProcessId);
+		if (hOldProcess != nullptr) {
+			const DWORD WaitResult = ::WaitForSingleObject(hOldProcess, 10000);
+			::CloseHandle(hOldProcess);
+			if (WaitResult == WAIT_OBJECT_0)
+				AddLog(TEXT("Restart: the previous instance has ended."));
+			else
+				AddLog(TEXT("Restart: the previous instance did not end within 10 s."));
+		}
+	}
+
+	DetermineIniFileName();
+	InstallCrashReporter(
+		::GetPrivateProfileIntW(TEXT("Settings"), TEXT("CrashReporter"), 0, m_IniFileName.c_str()) != 0);
+
 	AppCommand.RegisterDefaultCommands();
 
 	Initialize();
@@ -728,14 +1183,14 @@ int CAppMain::Main(HINSTANCE hInstance, LPCTSTR pszCmdLine, int nCmdShow)
 	// 複数起動のチェック
 	if (AppMutex.AlreadyExists()
 			&& (GeneralOptions.GetKeepSingleTask() || CmdLineOptions.m_fSingleTask)) {
-		AddLog(TEXT("複数起動が禁止されています。"));
+		AddLog(GetUIStringCached(60620, TEXT("複数起動が禁止されています。")));
 		CTVTestWindowFinder Finder;
 		const HWND hwnd = Finder.FindCommandLineTarget();
 		if (::IsWindow(hwnd)) {
 			if (!SendInterprocessMessage(
 						hwnd, PROCESS_MESSAGE_EXECUTE,
 						pszCmdLine, (::lstrlen(pszCmdLine) + 1) * sizeof(TCHAR))) {
-				AddLog(CLogItem::LogType::Error, TEXT("既存のプロセスにメッセージを送信できません。"));
+				AddLog(CLogItem::LogType::Error, GetUIStringCached(60621, TEXT("既存のプロセスにメッセージを送信できません。")));
 			}
 			return 0;
 		}
@@ -784,7 +1239,7 @@ int CAppMain::Main(HINSTANCE hInstance, LPCTSTR pszCmdLine, int nCmdShow)
 		::GetModuleFileName(nullptr, szTunerSpecFileName, lengthof(szTunerSpecFileName));
 		::PathRenameExtension(szTunerSpecFileName, TEXT(".tuner.ini"));
 		if (::PathFileExists(szTunerSpecFileName)) {
-			AddLog(TEXT("チューナー仕様定義を \"{}\" から読み込みます..."), szTunerSpecFileName);
+			AddLog(GetUIStringCached(60622, TEXT("チューナー仕様定義を \"{}\" から読み込みます...")), szTunerSpecFileName);
 			DriverManager.LoadTunerSpec(szTunerSpecFileName);
 		}
 	}
@@ -800,7 +1255,7 @@ int CAppMain::Main(HINSTANCE hInstance, LPCTSTR pszCmdLine, int nCmdShow)
 			::PathRenameExtension(szStyleFileName, TEXT(".style.ini"));
 		}
 		if (::PathFileExists(szStyleFileName)) {
-			AddLog(TEXT("スタイル設定を \"{}\" から読み込みます..."), szStyleFileName);
+			AddLog(GetUIStringCached(60623, TEXT("スタイル設定を \"{}\" から読み込みます...")), szStyleFileName);
 			StyleManager.Load(szStyleFileName);
 		}
 	}
@@ -833,6 +1288,16 @@ int CAppMain::Main(HINSTANCE hInstance, LPCTSTR pszCmdLine, int nCmdShow)
 		VideoOptions.SetChanged();
 		RecordOptions.SetSaveFolder(InitialSettings.GetRecordFolder());
 		RecordOptions.SetChanged();
+
+		// Save first: the data broadcast plugin reads these from the ini on the first run.
+		GeneralOptions.SetLanguage(InitialSettings.GetLanguage());
+		GeneralOptions.SetChanged();
+		RegionOptions.SetRegion(InitialSettings.GetRegion());
+		LoadLanguageResources(
+			GeneralOptions.GetLanguage() == CGeneralOptions::LANGUAGE_ENGLISH);
+		ApplyRegionProfile();
+		if (!SaveSettings(SaveSettingsFlag::Options))
+			return 0;
 	} else if (!CmdLineOptions.m_DriverName.empty()) {
 		DriverFileName = CmdLineOptions.m_DriverName;
 	} else if (!CmdLineOptions.m_fNoDriver) {
@@ -913,9 +1378,9 @@ int CAppMain::Main(HINSTANCE hInstance, LPCTSTR pszCmdLine, int nCmdShow)
 
 	// ウィンドウの作成
 	if (!MainWindow.Create(nullptr, WindowStyle, WindowExStyle)) {
-		AddLog(CLogItem::LogType::Error, TEXT("ウィンドウが作成できません。"));
+		AddLog(CLogItem::LogType::Error, GetUIStringCached(60616, TEXT("ウィンドウが作成できません。")));
 		if (!Core.IsSilent())
-			MessageBox(nullptr, TEXT("ウィンドウが作成できません。"), nullptr, MB_OK | MB_ICONSTOP);
+			MessageBox(nullptr, GetUIStringCached(60616, TEXT("ウィンドウが作成できません。")), nullptr, MB_OK | MB_ICONSTOP);
 		return 0;
 	}
 
@@ -972,14 +1437,14 @@ int CAppMain::Main(HINSTANCE hInstance, LPCTSTR pszCmdLine, int nCmdShow)
 		std::vector<LPCTSTR> ExcludePlugins;
 
 		CPlugin::SetMessageWindow(MainWindow.GetHandle(), WM_APP_PLUGINMESSAGE);
-		StatusView.SetSingleText(TEXT("プラグインを読み込んでいます..."));
+		StatusView.SetSingleText(GetUIStringCached(60624, TEXT("プラグインを読み込んでいます...")));
 		if (!CmdLineOptions.m_PluginsDirectory.empty()) {
 			GetAbsolutePath(CmdLineOptions.m_PluginsDirectory.c_str(), szPluginDir);
 		} else {
 			GetAppDirectory(szPluginDir);
 			::PathAppend(szPluginDir, TEXT("Plugins"));
 		}
-		AddLog(TEXT("プラグインを \"{}\" から読み込みます..."), szPluginDir);
+		AddLog(GetUIStringCached(60625, TEXT("プラグインを \"{}\" から読み込みます...")), szPluginDir);
 		if (CmdLineOptions.m_NoLoadPlugins.size() > 0) {
 			for (const String &Plugin : CmdLineOptions.m_NoLoadPlugins)
 				ExcludePlugins.push_back(Plugin.c_str());
@@ -1013,17 +1478,17 @@ int CAppMain::Main(HINSTANCE hInstance, LPCTSTR pszCmdLine, int nCmdShow)
 	CoreEngine.SetDriverFileName(DriverFileName.c_str());
 	if (!CmdLineOptions.m_fNoDriver && !CmdLineOptions.m_fStandby) {
 		if (CoreEngine.IsDriverSpecified()) {
-			StatusView.SetSingleText(TEXT("BonDriverの読み込み中..."));
+			StatusView.SetSingleText(GetUIStringCached(60626, TEXT("BonDriverの読み込み中...")));
 			if (Core.OpenAndInitializeTuner(
 						Core.IsSilent() ?
 							CAppCore::OpenTunerFlag::NoUI :
 							CAppCore::OpenTunerFlag::RetryDialog)) {
 				AppEventManager.OnTunerChanged();
 			} else {
-				Core.OnError(&CoreEngine, TEXT("BonDriverの初期化ができません。"));
+				Core.OnError(&CoreEngine, GetUIStringCached(60627, TEXT("BonDriverの初期化ができません。")));
 			}
 		} else {
-			AddLog(TEXT("デフォルトのBonDriverはありません。"));
+			AddLog(GetUIStringCached(60628, TEXT("デフォルトのBonDriverはありません。")));
 		}
 	}
 
@@ -1077,16 +1542,16 @@ int CAppMain::Main(HINSTANCE hInstance, LPCTSTR pszCmdLine, int nCmdShow)
 				CmdLineOptions.m_UDPPort > 0 ? static_cast<uint16_t>(CmdLineOptions.m_UDPPort) :
 				CoreEngine.IsUDPDriver() ? 1234_u16 : 2230_u16;
 
-			StatusView.SetSingleText(TEXT("空きポートを検索しています..."));
+			StatusView.SetSingleText(GetUIStringCached(60629, TEXT("空きポートを検索しています...")));
 			PortQuery.Query(MainWindow.GetHandle(), &UDPPort, CoreEngine.IsUDPDriver() ? 1243 : 2239);
 			CmdLineOptions.m_UDPPort = UDPPort;
 		}
 	}
 
-	StatusView.SetSingleText(TEXT("チャンネル設定を読み込んでいます..."));
+	StatusView.SetSingleText(GetUIStringCached(60630, TEXT("チャンネル設定を読み込んでいます...")));
 	Core.InitializeChannel();
 
-	StatusView.SetSingleText(TEXT("ロゴを読み込んでいます..."));
+	StatusView.SetSingleText(GetUIStringCached(60631, TEXT("ロゴを読み込んでいます...")));
 	EpgOptions.LoadLogoFile();
 
 	{
@@ -1095,7 +1560,7 @@ int CAppMain::Main(HINSTANCE hInstance, LPCTSTR pszCmdLine, int nCmdShow)
 		GetAppDirectory(szDRCSMapName);
 		::PathAppend(szDRCSMapName, TEXT("DRCSMap.ini"));
 		if (::PathFileExists(szDRCSMapName)) {
-			StatusView.SetSingleText(TEXT("DRCSマップを読み込んでいます..."));
+			StatusView.SetSingleText(GetUIStringCached(60632, TEXT("DRCSマップを読み込んでいます...")));
 			Panel.CaptionPanel.LoadDRCSMap(szDRCSMapName);
 		}
 	}
@@ -1106,7 +1571,7 @@ int CAppMain::Main(HINSTANCE hInstance, LPCTSTR pszCmdLine, int nCmdShow)
 		::GetModuleFileName(nullptr, szSearchFileName, lengthof(szSearchFileName));
 		::PathRenameExtension(szSearchFileName, TEXT(".search.ini"));
 		if (::PathFileExists(szSearchFileName)) {
-			StatusView.SetSingleText(TEXT("キーワード検索設定を読み込んでいます..."));
+			StatusView.SetSingleText(GetUIStringCached(60633, TEXT("キーワード検索設定を読み込んでいます...")));
 			KeywordSearch.Load(szSearchFileName);
 		}
 	}
@@ -1150,7 +1615,7 @@ int CAppMain::Main(HINSTANCE hInstance, LPCTSTR pszCmdLine, int nCmdShow)
 			if (MainWindow.ShowMessage(
 						TEXT("最初にチャンネルスキャンを行うことをおすすめします。\r\n")
 						TEXT("今すぐチャンネルスキャンを行いますか?"),
-						TEXT("チャンネルスキャンの確認"),
+						GetUIStringCached(60634, TEXT("チャンネルスキャンの確認")),
 						MB_YESNO | MB_ICONINFORMATION) == IDYES) {
 				ShowOptionDialog(MainWindow.GetHandle(), COptionDialog::PAGE_CHANNELSCAN);
 			}
@@ -1221,14 +1686,18 @@ int CAppMain::Main(HINSTANCE hInstance, LPCTSTR pszCmdLine, int nCmdShow)
 	MSG msg;
 
 	while (::GetMessage(&msg, nullptr, 0, 0) > 0) {
-		if (HtmlHelpClass.PreTranslateMessage(&msg)
-				|| UICore.ProcessDialogMessage(&msg))
-			continue;
-		if ((IsNoAcceleratorMessage(&msg)
-					|| !Accelerator.TranslateMessage(MainWindow.GetHandle(), &msg))
-				&& !ControllerManager.TranslateMessage(MainWindow.GetHandle(), &msg)) {
-			::TranslateMessage(&msg);
-			::DispatchMessage(&msg);
+		// A third-party shell extension can throw out of a common dialog.
+		try {
+			if (HtmlHelpClass.PreTranslateMessage(&msg)
+					|| UICore.ProcessDialogMessage(&msg))
+				continue;
+			if ((IsNoAcceleratorMessage(&msg)
+						|| !Accelerator.TranslateMessage(MainWindow.GetHandle(), &msg))
+					&& !ControllerManager.TranslateMessage(MainWindow.GetHandle(), &msg)) {
+				::TranslateMessage(&msg);
+				::DispatchMessage(&msg);
+			}
+		} catch (...) {
 		}
 	}
 
@@ -1299,6 +1768,8 @@ bool CAppMain::ShowOptionDialog(HWND hwndOwner, int StartPage)
 
 	TaskTrayManager.SetMinimizeToTray(ViewOptions.GetMinimizeToTray());
 
+	ApplyRegionProfile();
+
 	SaveSettings(SaveSettingsFlag::Options);
 
 	AppEventManager.OnSettingsChanged();
@@ -1317,9 +1788,9 @@ CAppMain::CreateDirectoryResult CAppMain::CreateDirectory(
 	TCHAR szMessage[MAX_PATH + 80];
 
 	if (!GetAbsolutePath(pszDirectory, szPath)) {
-		StringFormat(
+		StringVFormat(
 			szMessage,
-			TEXT("フォルダ \"{}\" のパスが長過ぎます。"), szPath);
+			GetUIStringCached(60635, TEXT("フォルダ \"{}\" のパスが長過ぎます。")), szPath);
 		::MessageBox(hwnd, szMessage, nullptr, MB_OK | MB_ICONEXCLAMATION);
 		return CreateDirectoryResult::Error;
 	}
@@ -1327,21 +1798,21 @@ CAppMain::CreateDirectoryResult CAppMain::CreateDirectory(
 	if (!::PathIsDirectory(szPath)) {
 		StringVFormat(szMessage, pszMessage, szPath);
 		if (::MessageBox(
-					hwnd, szMessage, TEXT("フォルダ作成の確認"),
+					hwnd, szMessage, GetUIStringCached(60636, TEXT("フォルダ作成の確認")),
 					MB_YESNO | MB_ICONINFORMATION) != IDYES)
 			return CreateDirectoryResult::Cancelled;
 
 		const int Result = ::SHCreateDirectoryEx(hwnd, szPath, nullptr);
 		if (Result != ERROR_SUCCESS && Result != ERROR_ALREADY_EXISTS) {
-			StringFormat(
+			StringVFormat(
 				szMessage,
-				TEXT("フォルダ \"{}\" を作成できません。(エラーコード {:#x})"), szPath, Result);
+				GetUIStringCached(60637, TEXT("フォルダ \"{}\" を作成できません。(エラーコード {:#x})")), szPath, Result);
 			AddLog(CLogItem::LogType::Error, szMessage);
 			::MessageBox(hwnd, szMessage, nullptr, MB_OK | MB_ICONEXCLAMATION);
 			return CreateDirectoryResult::Error;
 		}
 
-		AddLog(CLogItem::LogType::Information, TEXT("フォルダ \"{}\" を作成しました。"), szPath);
+		AddLog(CLogItem::LogType::Information, GetUIStringCached(60638, TEXT("フォルダ \"{}\" を作成しました。")), szPath);
 	}
 
 	return CreateDirectoryResult::Success;
@@ -1379,7 +1850,7 @@ LRESULT CAppMain::ReceiveInterprocessMessage(HWND hwnd, WPARAM wParam, LPARAM lP
 		break;
 
 	default:
-		AddLog(CLogItem::LogType::Warning, TEXT("未知のメッセージ {} を受信しました。"), pcds->dwData);
+		AddLog(CLogItem::LogType::Warning, GetUIStringCached(60639, TEXT("未知のメッセージ {} を受信しました。")), pcds->dwData);
 		break;
 	}
 
@@ -1450,8 +1921,8 @@ bool CAppMain::GetAbsolutePath(LPCTSTR pszPath, LPTSTR pszAbsolutePath) const
 
 bool CAppMain::ProcessCommandLine(LPCTSTR pszCmdLine)
 {
-	AddLog(TEXT("新しいコマンドラインオプションを受信しました。"));
-	AddLog(TEXT("コマンドラインオプション : {}"), pszCmdLine);
+	AddLog(GetUIStringCached(60640, TEXT("新しいコマンドラインオプションを受信しました。")));
+	AddLog(GetUIStringCached(60615, TEXT("コマンドラインオプション : {}")), pszCmdLine);
 
 	CCommandLineOptions CmdLine;
 
@@ -1520,7 +1991,7 @@ bool CAppMain::ProcessCommandLine(LPCTSTR pszCmdLine)
 		} else {
 			AddLog(
 				CLogItem::LogType::Error,
-				TEXT("指定されたコマンド \"{}\" は無効です。"),
+				GetUIStringCached(60641, TEXT("指定されたコマンド \"{}\" は無効です。")),
 				CmdLine.m_Command);
 		}
 	}
@@ -1594,9 +2065,566 @@ void CAppMain::CEngineEventListener::OnPATUpdated(
 		m_App.MainWindow.PostMessage(WM_APP_AUDIOLISTCHANGED, 0, 0);
 }
 
+namespace {
+
+// Philippine area code bits: zone 11-9, region 8-5, city 4-0.
+bool IsEwbsZoneCode(uint16_t Code)
+{
+	return (Code & 0x1FF) == 0;
+}
+
+bool IsEwbsRegionCode(uint16_t Code)
+{
+	return (Code & 0x01F) == 0;
+}
+
+bool ContainsEwbsArea(const std::vector<uint16_t> &Areas, uint16_t Code)
+{
+	for (const uint16_t Area : Areas) {
+		if (Area == Code)
+			return true;
+	}
+	return false;
+}
+
+// Philippine codes only: a Philippine location must not hide Japan's warnings.
+bool IsPhilippineAreaCode(uint16_t Code)
+{
+	int TableSize = 0;
+	const EwbsAreaName *pTable = GetEwbsAreaNameTable(&TableSize);
+
+	for (int i = 0; i < TableSize; i++) {
+		if (pTable[i].Code == Code)
+			return true;
+	}
+	return false;
+}
+
+bool DoesEwbsAreaCover(uint16_t AlertArea, uint16_t Location)
+{
+	constexpr uint16_t AREA_NATIONWIDE        = 0x200;
+	constexpr uint16_t AREA_ZONE_MASK         = 0xE00;
+	constexpr uint16_t AREA_ZONE_REGION_MASK  = 0xFE0;
+
+	if (AlertArea == Location
+			|| AlertArea == AREA_NATIONWIDE || Location == AREA_NATIONWIDE)
+		return true;
+	if ((AlertArea & AREA_ZONE_MASK) != (Location & AREA_ZONE_MASK))
+		return false;
+	if (IsEwbsZoneCode(AlertArea) || IsEwbsZoneCode(Location))
+		return true;
+	if ((AlertArea & AREA_ZONE_REGION_MASK) != (Location & AREA_ZONE_REGION_MASK))
+		return false;
+	if (IsEwbsRegionCode(AlertArea) || IsEwbsRegionCode(Location))
+		return true;
+	return false;
+}
+
+const wchar_t *FindEwbsTranslatedName(const EwbsTranslatedName *(*pfnGetTable)(int *), uint16_t Code)
+{
+	int TableSize = 0;
+	const EwbsTranslatedName *pTable = pfnGetTable(&TableSize);
+
+	for (int i = 0; i < TableSize; i++) {
+		if (pTable[i].Code == Code)
+			return pTable[i].pName;
+	}
+	return nullptr;
+}
+
+uint16_t GetActiveLocationCode()
+{
+	return GetAppClass().RegionOptions.GetRegion() == CRegionOptions::Region::Japan
+		? GetAppClass().JapanRegionOptions.GetLocationCode()
+		: GetAppClass().RegionOptions.GetLocationCode();
+}
+
+
+const wchar_t *FindEwbsAreaNameImpl(uint16_t Code)
+{
+	const bool fEnglish =
+		GetAppClass().GeneralOptions.GetLanguage() == CGeneralOptions::LANGUAGE_ENGLISH;
+	int TableSize = 0;
+	const EwbsAreaName *pTable = GetEwbsAreaNameTable(&TableSize);
+
+	for (int i = 0; i < TableSize; i++) {
+		if (pTable[i].Code == Code) {
+			if (fEnglish)
+				return pTable[i].pName;
+			const wchar_t *pJapanese = FindEwbsTranslatedName(GetEwbsAreaNameJaTable, Code);
+			return pJapanese != nullptr ? pJapanese : pTable[i].pName;
+		}
+	}
+	const LibISDB::CharType *pszJapanese = LibISDB::GetAreaText_ja(Code);
+	if (pszJapanese != nullptr && *pszJapanese != 0) {
+		if (fEnglish) {
+			const wchar_t *pEnglish =
+				FindEwbsTranslatedName(GetEwbsJapaneseAreaNameEnTable, Code);
+			if (pEnglish != nullptr)
+				return pEnglish;
+		}
+		return pszJapanese;
+	}
+	// 0x34D: ARIB STD-B10 Table D-2, nationwide; missing from LibISDB's table.
+	if (Code == 0x34D)
+		return fEnglish ? L"Nationwide" : L"全国";
+	return nullptr;
+}
+
+int CountEwbsLocations(uint16_t Mask, uint16_t Value)
+{
+	int TableSize = 0;
+	const EwbsAreaName *pTable = GetEwbsAreaNameTable(&TableSize);
+	int Count = 0;
+
+	for (int i = 0; i < TableSize; i++) {
+		if ((pTable[i].Code & Mask) == Value && !IsEwbsRegionCode(pTable[i].Code))
+			Count++;
+	}
+	return Count;
+}
+
+void AppendEwbsLocationCount(String *pText, int Count)
+{
+	if (Count <= 1)
+		return;
+
+	pText->append(TEXT(" + "));
+	pText->append(FormatLocationCount(Count));
+}
+
+void AppendEwbsYourArea(String *pText, uint16_t AlertArea)
+{
+	const uint16_t Location = GetActiveLocationCode();
+
+	if (Location == 0 || Location == AlertArea)
+		return;
+	if (!IsPhilippineAreaCode(AlertArea))
+		return;
+	const wchar_t *pName = FindEwbsAreaNameImpl(Location);
+	if (pName == nullptr)
+		return;
+	pText->append(TEXT(" - "));
+	pText->append(pName);
+}
+
+String FormatEwbsAreas(const std::vector<uint16_t> &Areas)
+{
+	String Text;
+
+	if (Areas.empty())
+		return Text;
+
+	int TableSize = 0;
+	const EwbsAreaName *pTable = GetEwbsAreaNameTable(&TableSize);
+
+	struct Unit {
+		uint16_t Code;
+		bool fZone;
+		bool fRegion;
+		int Locations;
+	};
+	std::vector<Unit> Units;
+
+	auto RegionIsComplete = [&](uint16_t Region) {
+		int Cities = 0;
+		for (int i = 0; i < TableSize; i++) {
+			const uint16_t Code = pTable[i].Code;
+			if ((Code & 0xFE0) != Region || IsEwbsRegionCode(Code))
+				continue;
+			Cities++;
+			if (!ContainsEwbsArea(Areas, Code))
+				return false;
+		}
+		return Cities > 0;
+	};
+	auto Covered = [&](uint16_t Area) {
+		for (const Unit &u : Units) {
+			if (u.fZone) {
+				if ((Area & 0xE00) == u.Code)
+					return true;
+			} else if (u.fRegion) {
+				if ((Area & 0xFE0) == u.Code)
+					return true;
+			} else if (u.Code == Area) {
+				return true;
+			}
+		}
+		return false;
+	};
+	auto Add = [&](uint16_t Code, bool fZone) {
+		if (Covered(Code))
+			return;
+		Unit u{Code, fZone, false, 0};
+		if (fZone) {
+			u.Locations = CountEwbsLocations(0xE00, Code);
+		} else if (IsPhilippineAreaCode(Code) && IsEwbsRegionCode(Code)) {
+			u.fRegion = true;
+			u.Locations = CountEwbsLocations(0xFE0, Code);
+		} else {
+			u.Locations = 1;
+		}
+		Units.push_back(u);
+	};
+
+	for (const uint16_t Area : Areas) {
+		if (IsPhilippineAreaCode(Area) && IsEwbsZoneCode(Area))
+			Add(Area, true);
+	}
+	for (const uint16_t Area : Areas) {
+		if (!IsPhilippineAreaCode(Area) || IsEwbsZoneCode(Area) || Covered(Area))
+			continue;
+		const uint16_t Region = Area & 0xFE0;
+		if (IsEwbsRegionCode(Area) || RegionIsComplete(Region))
+			Add(Region, false);
+		else
+			Add(Area, false);
+	}
+	for (const uint16_t Area : Areas) {
+		if (!Covered(Area))
+			Add(Area, false);
+	}
+
+	if (Units.empty())
+		return Text;
+
+	if (Units.size() == 1) {
+		const Unit &u = Units.front();
+		const wchar_t *pName = FindEwbsAreaNameImpl(u.Code);
+		Text += TEXT(" ");
+		if (pName != nullptr) {
+			Text += pName;
+		} else {
+			TCHAR szCode[16];
+			::_sntprintf_s(szCode, lengthof(szCode), _TRUNCATE, TEXT("[%03X]"), u.Code);
+			Text += szCode;
+		}
+		AppendEwbsYourArea(&Text, u.Code);
+		AppendEwbsLocationCount(&Text, u.Locations);
+		return Text;
+	}
+
+	int Shown = 0;
+	int Total = 0;
+
+	for (const Unit &u : Units) {
+		Total += u.Locations;
+		if (Shown < 3) {
+			const wchar_t *pName = FindEwbsAreaNameImpl(u.Code);
+			Text += Shown == 0 ? TEXT(" ") : TEXT(", ");
+			if (pName != nullptr) {
+				Text += pName;
+			} else {
+				TCHAR szCode[16];
+				::_sntprintf_s(szCode, lengthof(szCode), _TRUNCATE, TEXT("[%03X]"), u.Code);
+				Text += szCode;
+			}
+			Shown++;
+		}
+	}
+	AppendEwbsLocationCount(&Text, Total);
+
+	return Text;
+}
+
+
+
+// The alert record keeps the transmitter's name, whatever the UI language.
+const EwbsAreaName *FindEwbsAreaTableEntry(uint16_t Code)
+{
+	int TableSize = 0;
+	const EwbsAreaName *pTable = GetEwbsAreaNameTable(&TableSize);
+
+	for (int i = 0; i < TableSize; i++) {
+		if (pTable[i].Code == Code)
+			return &pTable[i];
+	}
+	return nullptr;
+}
+
+
+String FormatEwbsBannerText(const std::vector<uint16_t> &Areas)
+{
+	String Text = GetUIString(IDS_UI_EWBS_ALERT, TEXT("緊急警報："));
+	String AreaText = FormatEwbsAreas(Areas);
+
+	if (GetAppClass().GeneralOptions.GetLanguage() != CGeneralOptions::LANGUAGE_ENGLISH) {
+		if (!AreaText.empty() && AreaText.front() == TEXT(' '))
+			AreaText.erase(0, 1);
+		for (size_t Pos = AreaText.find(TEXT(", ")); Pos != String::npos;
+				Pos = AreaText.find(TEXT(", "), Pos))
+			AreaText.replace(Pos, 2, GetUIStringCached(60642, TEXT("、")));
+	}
+
+	return Text + AreaText;
+}
+
+
+void BuildEwbsAlertAreas(const std::vector<uint16_t> &Areas, std::vector<CEwbsAlertBus::Area> *pAreas)
+{
+	for (const uint16_t Code : Areas) {
+		CEwbsAlertBus::Area Area;
+		const EwbsAreaName *pEntry = FindEwbsAreaTableEntry(Code);
+
+		Area.Code = Code;
+		if (IsPhilippineAreaCode(Code)) {
+			Area.Allocation = TEXT("philippines");
+			if (IsEwbsZoneCode(Code)) {
+				Area.Kind = TEXT("zone");
+			} else if (IsEwbsRegionCode(Code)) {
+				Area.Kind = TEXT("region");
+				const EwbsAreaName *pZone = FindEwbsAreaTableEntry(Code & 0xE00);
+				if (pZone != nullptr)
+					Area.Zone = pZone->pName;
+			} else {
+				Area.Kind = TEXT("city");
+				const EwbsAreaName *pZone = FindEwbsAreaTableEntry(Code & 0xE00);
+				const EwbsAreaName *pRegion = FindEwbsAreaTableEntry(Code & 0xFE0);
+				if (pZone != nullptr)
+					Area.Zone = pZone->pName;
+				if (pRegion != nullptr)
+					Area.Region = pRegion->pName;
+			}
+			if (pEntry != nullptr)
+				Area.Name = pEntry->pName;
+		} else {
+			const wchar_t *pName =
+				Code == 0x34D ? L"全国" : LibISDB::GetAreaText_ja(Code);
+
+			Area.Allocation = pName != nullptr ? TEXT("japan") : TEXT("unknown");
+			Area.Kind = TEXT("unknown");
+			if (pName != nullptr)
+				Area.Name = pName;
+		}
+
+		pAreas->push_back(std::move(Area));
+	}
+}
+
+
+void NotifyEmergencyInformation(LibISDB::AnalyzerFilter *pAnalyzer, uint16_t ServiceID)
+{
+	// State is per service: this runs for every service in the PAT.
+	static std::map<uint16_t, uint32_t> ServiceSignatures;
+	static uint16_t AnnouncedServiceID = 0;
+	static uint16_t AnnouncedNetworkID = 0;
+	static uint16_t AnnouncedTransportStreamID = 0;
+	static uint16_t LastLocation = 0;
+	static std::set<uint16_t> BusActiveServices;
+	static uint16_t BusActiveNetworkID = 0;
+	static uint16_t BusActiveTransportStreamID = 0;
+
+	LibISDB::AnalyzerFilter::ServiceInfo Info;
+
+	if (pAnalyzer == nullptr)
+		return;
+
+	const uint16_t NetworkID = pAnalyzer->GetNetworkID();
+	const uint16_t TransportStreamID = pAnalyzer->GetTransportStreamID();
+
+	// SDT and NIT can disagree on the network id, so a change must hold before it counts.
+	static DWORD MuxChangeSince = 0;
+	static uint16_t MuxChangeNetworkID = 0;
+	static uint16_t MuxChangeTransportStreamID = 0;
+	const bool fAnnouncedOnOtherStream = AnnouncedServiceID != 0
+		&& (NetworkID != AnnouncedNetworkID
+			|| TransportStreamID != AnnouncedTransportStreamID);
+	const bool fMuxIdentityDiffers = fAnnouncedOnOtherStream
+		|| (!BusActiveServices.empty()
+			&& (NetworkID != BusActiveNetworkID
+				|| TransportStreamID != BusActiveTransportStreamID));
+	const bool fMuxChangeCandidate = fMuxIdentityDiffers
+		&& MuxChangeSince != 0
+		&& MuxChangeNetworkID == NetworkID
+		&& MuxChangeTransportStreamID == TransportStreamID;
+	constexpr DWORD MUX_CHANGE_HOLD_MS = 1500;
+	if (!fMuxIdentityDiffers)
+		MuxChangeSince = 0;	
+	if (fMuxIdentityDiffers
+			&& (!fMuxChangeCandidate
+				|| ::GetTickCount() - MuxChangeSince < MUX_CHANGE_HOLD_MS))
+	{
+		if (!fMuxChangeCandidate) {
+			MuxChangeSince = ::GetTickCount();
+			MuxChangeNetworkID = NetworkID;
+			MuxChangeTransportStreamID = TransportStreamID;
+		}
+		return;
+	}
+	MuxChangeSince = 0;	
+	if (fMuxIdentityDiffers)
+	{
+		for (const uint16_t ActiveServiceID : BusActiveServices)
+		{
+			CEwbsAlertBus::Alert Ended;
+			Ended.State = CEwbsAlertBus::State::Ended;
+			Ended.NetworkID = BusActiveNetworkID;
+			Ended.TransportStreamID = BusActiveTransportStreamID;
+			Ended.ServiceID = ActiveServiceID;
+			CEwbsAlertBus::Publish(Ended);
+		}
+		BusActiveServices.clear();
+		ServiceSignatures.clear();
+		AnnouncedServiceID = 0;
+		AnnouncedNetworkID = 0;
+		AnnouncedTransportStreamID = 0;
+		GetAppClass().MainWindow.PostClearNotificationBar();
+		BusActiveNetworkID = NetworkID;
+		BusActiveTransportStreamID = TransportStreamID;
+	}
+
+	if (!pAnalyzer->GetServiceInfoByID(ServiceID, &Info))
+		return;
+
+	// Area codes and start/end state only: the service list changes while an alert stands.
+	uint32_t Signature = ServiceID;
+	bool fActiveNow = false;
+	bool fSignalLevel = false;
+
+	for (const auto &Emergency : Info.EmergencyInfoList) {
+		if (Emergency.StartEndFlag)
+			fActiveNow = true;
+		if (Emergency.SignalLevel)
+			fSignalLevel = true;
+		Signature = Signature * 31 + (Emergency.StartEndFlag ? 7 : 3);
+		for (const uint16_t AreaCode : Emergency.AreaCodeList)
+			Signature = Signature * 31 + AreaCode;
+	}
+
+	std::vector<uint16_t> Areas;
+
+	for (const auto &Emergency : Info.EmergencyInfoList) {
+		if (!Emergency.StartEndFlag)
+			continue;
+		for (const uint16_t AreaCode : Emergency.AreaCodeList) {
+			if (!ContainsEwbsArea(Areas, AreaCode))
+				Areas.push_back(AreaCode);
+		}
+	}
+
+	std::vector<uint16_t> AllAreas;
+
+	for (const auto &Emergency : Info.EmergencyInfoList) {
+		for (const uint16_t AreaCode : Emergency.AreaCodeList) {
+			if (!ContainsEwbsArea(AllAreas, AreaCode))
+				AllAreas.push_back(AreaCode);
+		}
+	}
+
+	// An alert without an area list cannot be checked, so it is announced.
+	const uint16_t Location = GetActiveLocationCode();
+	bool fCovers = Location == 0 || Areas.empty();
+	bool fPhilippineAlert = false;
+
+	for (const uint16_t Area : Areas) {
+		if (!IsPhilippineAreaCode(Area))
+			continue;
+		fPhilippineAlert = true;
+		if (DoesEwbsAreaCover(Area, Location)) {
+			fCovers = true;
+			break;
+		}
+	}
+
+	if (!fPhilippineAlert)
+		fCovers = true;
+
+	const bool fRelevant = fActiveNow && fCovers;
+
+	const std::map<uint16_t, uint32_t>::const_iterator SignatureIt =
+		ServiceSignatures.find(ServiceID);
+	const bool fStateChanged = SignatureIt == ServiceSignatures.end()
+		|| SignatureIt->second != Signature || Location != LastLocation;
+	const bool fTakeOver = fRelevant && AnnouncedServiceID == 0;
+	if (!fStateChanged && !fTakeOver)
+		return;
+
+	ServiceSignatures[ServiceID] = Signature;
+	LastLocation = Location;
+
+	const bool fBusMine = BusActiveServices.count(ServiceID) != 0;
+	if (fStateChanged && (!Info.EmergencyInfoList.empty() || fBusMine)) {
+		CEwbsAlertBus::Alert BusAlert;
+
+		BusAlert.State = fActiveNow
+			? CEwbsAlertBus::State::Active : CEwbsAlertBus::State::Ended;
+		BusAlert.fStartEndFlag = fActiveNow;
+		BusAlert.fSignalLevel = fSignalLevel;
+		BusAlert.NetworkID = pAnalyzer->GetNetworkID();
+		BusAlert.TransportStreamID = pAnalyzer->GetTransportStreamID();
+		BusAlert.ServiceID = ServiceID;
+		BusAlert.ServiceName = Info.ServiceName;
+		BusAlert.ProviderName = Info.ProviderName;
+		BuildEwbsAlertAreas(AllAreas, &BusAlert.Areas);
+		BusAlert.AreaText = FormatEwbsAreas(AllAreas);
+		if (!BusAlert.AreaText.empty() && BusAlert.AreaText.front() == TEXT(' '))
+			BusAlert.AreaText.erase(0, 1);
+		if (fActiveNow)
+			BusAlert.BannerText = FormatEwbsBannerText(Areas);
+		BusAlert.LocationCode = Location;
+		BusAlert.fCoversLocation = fCovers;
+		BusAlert.fRelevant = fRelevant;
+
+		if (CEwbsAlertBus::Publish(BusAlert))
+		{
+			if (fActiveNow)
+			{
+				BusActiveServices.insert(ServiceID);
+				BusActiveNetworkID = NetworkID;
+				BusActiveTransportStreamID = TransportStreamID;
+			}
+			else if (fBusMine)
+			{
+				BusActiveServices.erase(ServiceID);
+			}
+		}
+		else
+			GetAppClass().AddLog(GetUIStringCached(60643, TEXT("緊急警報のアラートバスに書き込めませんでした。")));
+	}
+
+	// Only the service that announced an alert can end it.
+	if (!fRelevant && AnnouncedServiceID != ServiceID)
+		return;
+
+	if (!fRelevant) {
+		if (AnnouncedServiceID == ServiceID) {
+			AnnouncedServiceID = 0;
+			// A persistent warning has no hide timer: clear the bar before the "ended" notice.
+			GetAppClass().MainWindow.PostClearNotificationBar();
+			GetAppClass().AddLog(GetUIStringCached(60644, TEXT("緊急警報放送が終了しました。")));
+			GetAppClass().MainWindow.PostNotification(
+				GetUIString(IDS_UI_EWBS_ENDED, TEXT("緊急警報は終了しました")).c_str(),
+				CNotificationBarOptions::NOTIFY_EWBS,
+				CNotificationBar::MessageType::Info,
+				false, true);
+		}
+		return;
+	}
+
+	if (AnnouncedServiceID != 0 && AnnouncedServiceID != ServiceID)
+		return;
+
+	AnnouncedServiceID = ServiceID;
+	AnnouncedNetworkID = NetworkID;
+	AnnouncedTransportStreamID = TransportStreamID;
+
+	String Text = FormatEwbsBannerText(Areas);
+
+	GetAppClass().AddLog(GetUIStringCached(60645, TEXT("緊急警報放送を受信しました: {}")), Text.c_str());
+	GetAppClass().MainWindow.PostNotification(
+		Text.c_str(), CNotificationBarOptions::NOTIFY_EWBS,
+		CNotificationBar::MessageType::Warning,
+		false, true,
+		GetAppClass().RegionOptions.GetKeepAlertVisible());
+}
+
+} // namespace
+
+
 void CAppMain::CEngineEventListener::OnPMTUpdated(LibISDB::AnalyzerFilter *pAnalyzer, uint16_t ServiceID)
 {
 	OnServiceInfoUpdated(pAnalyzer);
+	NotifyEmergencyInformation(pAnalyzer, ServiceID);
 }
 
 void CAppMain::CEngineEventListener::OnSDTUpdated(LibISDB::AnalyzerFilter *pAnalyzer)
@@ -1777,6 +2805,12 @@ bool CAppMain::CCaptureWindowEventHandler::OnKeyDown(UINT KeyCode, UINT Flags)
 {
 	m_App.MainWindow.SendMessage(WM_KEYDOWN, KeyCode, Flags);
 	return true;
+}
+
+
+const wchar_t *FindEwbsAreaName(uint16_t Code)
+{
+	return FindEwbsAreaNameImpl(Code);
 }
 
 

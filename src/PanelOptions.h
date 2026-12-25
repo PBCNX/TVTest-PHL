@@ -71,6 +71,8 @@ namespace TVTest
 		bool GetPanelItemVisibility(int ID) const;
 		bool ApplyItemList(CPanelForm *pPanelForm) const;
 
+	void TranslateDefaultTitles();
+
 	private:
 		struct PanelItemInfo
 		{
@@ -92,7 +94,8 @@ namespace TVTest
 		int m_Opacity = 100;
 		Style::Font m_Font;
 		Style::Font m_CurSettingFont;
-		bool m_fSpecCaptionFont = true;
+		bool m_fTitlesTranslated = false;
+	bool m_fSpecCaptionFont = true;
 		Style::Font m_CaptionFont;
 		Style::Font m_CurSettingCaptionFont;
 		String m_InitialTab;

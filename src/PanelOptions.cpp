@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "AppMain.h"
 #include "PanelOptions.h"
@@ -67,8 +68,39 @@ CPanelOptions::~CPanelOptions()
 }
 
 
+// Translate on first use, not in the constructor: that runs while GetAppClass()'s static CAppMain is being built,
+// and GetUIStringCached() would re-enter it and deadlock.
+void CPanelOptions::TranslateDefaultTitles()
+{
+	if (m_fTitlesTranslated)
+		return;
+	m_fTitlesTranslated = true;
+
+	static const struct {
+		LPCTSTR pszID;
+		UINT ID;
+		LPCTSTR pszTitle;
+	} Defaults[] = {
+		{TEXT("Information"), 60408, TEXT("情報")},
+		{TEXT("ProgramList"), 60409, TEXT("番組表")},
+		{TEXT("Channel"),     60410, TEXT("チャンネル")},
+		{TEXT("Control"),     60411, TEXT("操作")},
+		{TEXT("Caption"),     60412, TEXT("字幕")},
+	};
+
+	for (PanelItemInfo &Item : m_AvailItemList) {
+		for (const auto &Default : Defaults) {
+			if (CompareID(Item.ID, Default.pszID) && Item.Title == Default.pszTitle) {
+				Item.Title = GetUIStringCached(Default.ID, Default.pszTitle);
+				break;
+			}
+		}
+	}
+}
+
 bool CPanelOptions::InitializePanelForm(CPanelForm *pPanelForm)
 {
+	TranslateDefaultTitles();
 	pPanelForm->SetTabFont(m_Font);
 	pPanelForm->SetPageFont(m_Font);
 	if (m_fSpecCaptionFont) {
@@ -347,6 +379,7 @@ INT_PTR CPanelOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lPara
 	switch (uMsg) {
 	case WM_INITDIALOG:
 		{
+			TranslateDefaultTitles();
 			DlgCheckBox_Check(
 				hDlg, IDC_PANELOPTIONS_SNAPATMAINWINDOW,
 				m_fSnapAtMainWindow);
@@ -408,7 +441,7 @@ INT_PTR CPanelOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lPara
 			}
 			UpdateItemListControlsState();
 
-			DlgComboBox_AddString(hDlg, IDC_PANELOPTIONS_FIRSTTAB, TEXT("最後に表示したタブ"));
+			DlgComboBox_AddString(hDlg, IDC_PANELOPTIONS_FIRSTTAB, GetUIStringCached(60886, TEXT("最後に表示したタブ")));
 			int Sel = 0;
 			if (!m_InitialTab.empty()) {
 				LPTSTR p;
@@ -426,9 +459,9 @@ INT_PTR CPanelOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lPara
 			DlgComboBox_SetCurSel(hDlg, IDC_PANELOPTIONS_FIRSTTAB, Sel);
 
 			static const LPCTSTR TabStyleList[] = {
-				TEXT("文字のみ"),
-				TEXT("アイコンのみ"),
-				TEXT("アイコンと文字"),
+				GetUIStringCached(60887, TEXT("文字のみ")),
+				GetUIStringCached(60888, TEXT("アイコンのみ")),
+				GetUIStringCached(60889, TEXT("アイコンと文字")),
 			};
 			for (const LPCTSTR pszText : TabStyleList)
 				DlgComboBox_AddString(hDlg, IDC_PANELOPTIONS_TABSTYLE, pszText);

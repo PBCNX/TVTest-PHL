@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "AppMain.h"
 #include "LibISDB/LibISDB/TS/TSInformation.hpp"
@@ -111,9 +112,9 @@ bool CMainDisplay::BuildViewer(BYTE VideoStreamType)
 		EnableViewer(false);
 
 	m_App.AddLog(
-		TEXT("DirectShowの初期化を行います({})..."),
+		GetUIStringCached(60865, TEXT("DirectShowの初期化を行います({})...")),
 		VideoStreamType == LibISDB::STREAM_TYPE_INVALID ?
-			TEXT("映像なし") :
+			GetUIStringCached(60435, TEXT("映像なし")) :
 			LibISDB::GetStreamTypeText(VideoStreamType));
 
 	LibISDB::ViewerFilter *pViewer = m_App.CoreEngine.GetFilter<LibISDB::ViewerFilter>();
@@ -135,12 +136,12 @@ bool CMainDisplay::BuildViewer(BYTE VideoStreamType)
 	pViewer->SetAACDecoderType(m_App.AudioOptions.GetAACDecoder());
 
 	if (!m_App.CoreEngine.BuildMediaViewer(OpenSettings)) {
-		m_App.Core.OnError(&m_App.CoreEngine, TEXT("DirectShowの初期化ができません。"));
+		m_App.Core.OnError(&m_App.CoreEngine, GetUIStringCached(60866, TEXT("DirectShowの初期化ができません。")));
 		return false;
 	}
 	m_App.AudioOptions.ApplyMediaViewerOptions();
 
-	m_App.AddLog(TEXT("DirectShowの初期化を行いました。"));
+	m_App.AddLog(GetUIStringCached(60867, TEXT("DirectShowの初期化を行いました。")));
 
 	return true;
 }

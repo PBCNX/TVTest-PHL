@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "AppMain.h"
 #include "PanAndScanOptions.h"
@@ -150,8 +151,28 @@ CPanAndScanOptions::CPanAndScanOptions()
 }
 
 
+// Translate on first use, not in the constructor: GetAppClass()'s static CAppMain is still being built,
+// and GetUIStringCached() re-enters it and deadlocks.
+void CPanAndScanOptions::TranslatePresetNames()
+{
+	if (m_fPresetNamesTranslated)
+		return;
+	m_fPresetNamesTranslated = true;
+
+	for (PanAndScanInfo &e : m_PresetList) {
+		if (e.ID >= 1 && e.ID <= lengthof(DefaultPresetList)
+				&& ::lstrcmp(e.szName, DefaultPresetList[e.ID - 1].szName) == 0) {
+			StringCchCopy(e.szName, MAX_NAME,
+				GetUIStringCached(IDS_UI_PANANDSCAN_FIRST + e.ID - 1, e.szName));
+		}
+	}
+}
+
+
 bool CPanAndScanOptions::Show(HWND hwndOwner)
 {
+	TranslatePresetNames();
+
 	return ShowDialog(
 		hwndOwner,
 		GetAppClass().GetResourceInstance(), MAKEINTRESOURCE(IDD_PANANDSCANOPTIONS)) == IDOK;
@@ -196,7 +217,16 @@ bool CPanAndScanOptions::WriteSettings(CSettings &Settings)
 		TCHAR szKey[32], szSettings[256];
 
 		StringFormat(szKey, TEXT("Preset{}.Name"), i);
-		Settings.Write(szKey, Info.szName);
+		const TCHAR *pszName = Info.szName;
+		if (Info.ID >= 1 && Info.ID <= lengthof(DefaultPresetList)) {
+			const LPCTSTR pszDefault = DefaultPresetList[Info.ID - 1].szName;
+			const LPCTSTR pszTranslated =
+				GetUIStringCached(IDS_UI_PANANDSCAN_FIRST + Info.ID - 1, pszDefault);
+			if (::lstrcmp(Info.szName, pszDefault) == 0
+					|| ::lstrcmp(Info.szName, pszTranslated) == 0)
+				pszName = pszDefault;
+		}
+		Settings.Write(szKey, pszName);
 		StringFormat(szKey, TEXT("Preset{}"), i);
 		FormatPanAndScanInfo(Info.Info, szSettings, lengthof(szSettings));
 		Settings.Write(szKey, szSettings);
@@ -352,10 +382,10 @@ INT_PTR CPanAndScanOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM 
 			lvc.mask = LVCF_FMT | LVCF_WIDTH | LVCF_TEXT | LVCF_SUBITEM;
 			lvc.fmt = LVCFMT_LEFT;
 			lvc.cx = 80;
-			lvc.pszText = const_cast<LPTSTR>(TEXT("名前"));
+			lvc.pszText = const_cast<LPTSTR>(GetUIStringCached(60595, TEXT("名前")));
 			lvc.iSubItem = 0;
 			ListView_InsertColumn(hwndList, 0, &lvc);
-			lvc.pszText = const_cast<LPTSTR>(TEXT("設定"));
+			lvc.pszText = const_cast<LPTSTR>(GetUIStringCached(60877, TEXT("設定")));
 			lvc.iSubItem = 1;
 			ListView_InsertColumn(hwndList, 1, &lvc);
 
@@ -492,7 +522,7 @@ INT_PTR CPanAndScanOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM 
 					TEXT("すべてのファイル\0*.*\0");
 				ofn.lpstrFile = szFileName;
 				ofn.nMaxFile = lengthof(szFileName);
-				ofn.lpstrTitle = TEXT("パン&スキャン設定の読み込み");
+				ofn.lpstrTitle = GetUIStringCached(60878, TEXT("パン&スキャン設定の読み込み"));
 				ofn.Flags = OFN_HIDEREADONLY | OFN_FILEMUSTEXIST | OFN_EXPLORER;
 				if (FileOpenDialog(&ofn)) {
 					Import(szFileName);
@@ -513,7 +543,7 @@ INT_PTR CPanAndScanOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM 
 					TEXT("すべてのファイル\0*.*\0");
 				ofn.lpstrFile = szFileName;
 				ofn.nMaxFile = lengthof(szFileName);
-				ofn.lpstrTitle = TEXT("パン&スキャン設定の保存");
+				ofn.lpstrTitle = GetUIStringCached(60879, TEXT("パン&スキャン設定の保存"));
 				ofn.Flags = OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT | OFN_EXPLORER;
 				ofn.lpstrDefExt = TEXT("ini");
 				if (FileSaveDialog(&ofn)) {
@@ -705,7 +735,7 @@ bool CPanAndScanOptions::GetSettings(CPanAndScanOptions::PanAndScanInfo *pInfo) 
 	::GetDlgItemText(m_hDlg, IDC_PANANDSCAN_NAME, pInfo->szName, MAX_NAME);
 
 	if (!GetPanAndScanSettings(&pInfo->Info)) {
-		::MessageBox(m_hDlg, TEXT("入力された値が正しくありません。"), nullptr, MB_OK | MB_ICONINFORMATION);
+		::MessageBox(m_hDlg, GetUIStringCached(60880, TEXT("入力された値が正しくありません。")), nullptr, MB_OK | MB_ICONINFORMATION);
 		return false;
 	}
 
@@ -781,7 +811,7 @@ bool CPanAndScanOptions::Export(LPCTSTR pszFileName) const
 		pszFileName, GENERIC_WRITE, 0, nullptr,
 		CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
 	if (hFile == INVALID_HANDLE_VALUE) {
-		::MessageBox(m_hDlg, TEXT("ファイルを作成できません。"), nullptr, MB_OK | MB_ICONEXCLAMATION);
+		::MessageBox(m_hDlg, GetUIStringCached(60881, TEXT("ファイルを作成できません。")), nullptr, MB_OK | MB_ICONEXCLAMATION);
 		return false;
 	}
 
@@ -820,10 +850,12 @@ bool CPanAndScanOptions::Export(LPCTSTR pszFileName) const
 
 bool CPanAndScanOptions::GetCommandText(int Command, LPTSTR pszText, size_t MaxLength)
 {
+	TranslatePresetNames();
+
 	if (Command < m_FirstID || Command > m_LastID)
 		return false;
 	const int Index = Command - m_FirstID;
-	const size_t Length = StringFormat(pszText, MaxLength, TEXT("パン&スキャン{}"), Index + 1);
+	const size_t Length = StringVFormat(pszText, MaxLength, GetUIStringCached(60882, TEXT("パン&スキャン{}")), Index + 1);
 	if (static_cast<size_t>(Index) < m_PresetList.size()) {
 		StringFormat(
 			pszText + Length, MaxLength - Length,

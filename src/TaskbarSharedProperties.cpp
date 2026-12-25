@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "TaskbarSharedProperties.h"
 #include "AppMain.h"
@@ -45,7 +46,7 @@ bool CTaskbarSharedProperties::Open(LPCTSTR pszName, const CRecentChannelList *p
 				&fExists)) {
 		GetAppClass().AddLog(
 			CLogItem::LogType::Error,
-			TEXT("共有メモリ({})を作成できません。"),
+			GetUIStringCached(60937, TEXT("共有メモリ({})を作成できません。")),
 			pszName);
 		return false;
 	}

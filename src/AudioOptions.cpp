@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "AppMain.h"
 #include "AudioOptions.h"
@@ -85,6 +86,9 @@ const DWORD CAudioOptions::m_AudioLanguageList[] = {
 	LibISDB::LANGUAGE_CODE_RUS, // ロシア語
 	LibISDB::LANGUAGE_CODE_SPA, // スペイン語
 	LibISDB::LANGUAGE_CODE_ZHO, // 中国語
+	// 保存値は並び順ではなく言語コード (DlgComboBox_SetItemData を見よ)。
+	LibISDB::LANGUAGE_CODE_TGL,
+	LibISDB::LANGUAGE_CODE_FIL,
 	LibISDB::LANGUAGE_CODE_ETC, // その他
 };
 
@@ -267,7 +271,7 @@ INT_PTR CAudioOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lPara
 	case WM_INITDIALOG:
 		{
 			int Sel = 0;
-			DlgComboBox_AddString(hDlg, IDC_OPTIONS_AUDIODEVICE, TEXT("デフォルト"));
+			DlgComboBox_AddString(hDlg, IDC_OPTIONS_AUDIODEVICE, GetUIStringCached(60753, TEXT("デフォルト")));
 			LibISDB::DirectShow::DeviceEnumerator DevEnum;
 			if (DevEnum.EnumDevice(CLSID_AudioRendererCategory)
 					&& DevEnum.GetFilterList(&m_AudioDeviceList)) {
@@ -301,7 +305,7 @@ INT_PTR CAudioOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lPara
 			DlgComboBox_SetCurSel(hDlg, IDC_OPTIONS_AUDIODEVICE, Sel);
 
 			Sel = 0;
-			DlgComboBox_AddString(hDlg, IDC_OPTIONS_AUDIOFILTER, TEXT("なし"));
+			DlgComboBox_AddString(hDlg, IDC_OPTIONS_AUDIOFILTER, GetUIStringCached(60534, TEXT("なし")));
 			LibISDB::DirectShow::FilterFinder FilterFinder;
 			static const GUID InputTypes[] = {
 				MEDIATYPE_Audio, MEDIASUBTYPE_PCM
@@ -347,9 +351,9 @@ INT_PTR CAudioOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lPara
 			DlgComboBox_SetCurSel(hDlg, IDC_OPTIONS_AACDECODER, static_cast<int>(m_AACDecoder));
 
 			static const LPCTSTR SpdifModeList[] = {
-				TEXT("パススルー出力を行わない"),
-				TEXT("常にパススルー出力を行う"),
-				TEXT("音声の形式に応じてパススルー出力を行う"),
+				GetUIStringCached(60754, TEXT("パススルー出力を行わない")),
+				GetUIStringCached(60755, TEXT("常にパススルー出力を行う")),
+				GetUIStringCached(60756, TEXT("音声の形式に応じてパススルー出力を行う")),
 			};
 			for (LPCTSTR pszMode : SpdifModeList)
 				DlgComboBox_AddString(hDlg, IDC_OPTIONS_SPDIFMODE, pszMode);
@@ -578,9 +582,9 @@ INT_PTR CAudioOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lPara
 
 void CAudioOptions::GetLanguageText(DWORD Language, bool fSub, LPTSTR pszText, int MaxText) const
 {
-	LibISDB::GetLanguageText_ja(Language, pszText, MaxText);
+	LibISDB::GetLanguageText(Language, pszText, MaxText);
 	if (fSub)
-		::StrCatBuff(pszText, TEXT("(副音声)"), MaxText);
+		::StrCatBuff(pszText, GetUIStringCached(60757, TEXT("(副音声)")), MaxText);
 }
 
 

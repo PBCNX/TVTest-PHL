@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "FeaturedEvents.h"
 #include "AppMain.h"
@@ -263,8 +264,8 @@ static void InitServiceListView(
 	lvg.mask |= LVGF_STATE | LVGF_TASK;
 	lvg.stateMask = ~0U;
 	lvg.state = LVGS_COLLAPSIBLE;
-	lvg.pszTask = const_cast<LPTSTR>(TEXT("選択"));
-	lvg.pszHeader = const_cast<LPTSTR>(TEXT("地上"));
+	lvg.pszTask = const_cast<LPTSTR>(GetUIStringCached(60830, TEXT("選択")));
+	lvg.pszHeader = const_cast<LPTSTR>(GetUIStringCached(60732, TEXT("地上")));
 	lvg.iGroupId = GROUP_ID_TERRESTRIAL;
 	ListView_InsertGroup(hwndList, -1, &lvg);
 	lvg.pszHeader = const_cast<LPTSTR>(TEXT("BS"));
@@ -346,9 +347,9 @@ static BOOL ServiceListViewGetInfoTip(
 	if (pChannelInfo == nullptr)
 		return FALSE;
 
-	StringFormat(
+	StringVFormat(
 		pGetInfoTip->pszText, pGetInfoTip->cchTextMax,
-		TEXT("{0}\r\nサービス: {1} ({1:#04x})\r\nネットワークID: {2} ({2:#04x})\r\nTSID: {3} ({3:#04x})"),
+		GetUIStringCached(60831, TEXT("{0}\r\nサービス: {1} ({1:#04x})\r\nネットワークID: {2} ({2:#04x})\r\nTSID: {3} ({3:#04x})")),
 		pChannelInfo->GetName(),
 		pChannelInfo->GetServiceID(),
 		pChannelInfo->GetNetworkID(),
@@ -374,9 +375,9 @@ static BOOL ServiceListViewOnLinkClick(HWND hDlg, NMLVLINK *pLink)
 		int ID;
 		LPCTSTR pszText;
 	} CommandList[] = {
-		{COMMAND_CHECKALL,    TEXT("すべて選択")},
-		{COMMAND_UNCHECKALL,  TEXT("すべて解除")},
-		{COMMAND_INVERTCHECK, TEXT("選択の反転")},
+		{COMMAND_CHECKALL,    GetUIStringCached(60832, TEXT("すべて選択"))},
+		{COMMAND_UNCHECKALL,  GetUIStringCached(60833, TEXT("すべて解除"))},
+		{COMMAND_INVERTCHECK, GetUIStringCached(60834, TEXT("選択の反転"))},
 	};
 
 	CPopupMenu Menu;
@@ -659,15 +660,15 @@ INT_PTR CFeaturedEventsDialog::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 			lvc.mask = LVCF_FMT | LVCF_WIDTH | LVCF_TEXT | LVCF_SUBITEM;
 			lvc.fmt = LVCFMT_LEFT;
 			lvc.cx = m_SettingsColumnWidth[SETTINGS_COLUMN_NAME];
-			lvc.pszText = const_cast<LPTSTR>(TEXT("名前"));
+			lvc.pszText = const_cast<LPTSTR>(GetUIStringCached(60595, TEXT("名前")));
 			lvc.iSubItem = 0;
 			ListView_InsertColumn(hwndList, 0, &lvc);
 			lvc.cx = m_SettingsColumnWidth[SETTINGS_COLUMN_KEYWORD];
-			lvc.pszText = const_cast<LPTSTR>(TEXT("キーワード"));
+			lvc.pszText = const_cast<LPTSTR>(GetUIStringCached(60835, TEXT("キーワード")));
 			lvc.iSubItem = 1;
 			ListView_InsertColumn(hwndList, 1, &lvc);
 			lvc.cx = m_SettingsColumnWidth[SETTINGS_COLUMN_GENRE];
-			lvc.pszText = const_cast<LPTSTR>(TEXT("ジャンル"));
+			lvc.pszText = const_cast<LPTSTR>(GetUIStringCached(60836, TEXT("ジャンル")));
 			lvc.iSubItem = 2;
 			ListView_InsertColumn(hwndList, 2, &lvc);
 
@@ -1019,17 +1020,17 @@ void CFeaturedEventsDialog::UpdateSearchSettingsItem(HWND hDlg, int Item)
 						pszText = EpgGenre.GetText(i, j);
 						if (pszText != nullptr) {
 							if (fFirst) {
-								Genre += TEXT("（");
+								Genre += GetUIStringCached(60837, TEXT("（"));
 								fFirst = false;
 							} else {
-								Genre += TEXT("、");
+								Genre += GetUIStringCached(60642, TEXT("、"));
 							}
 							Genre += pszText;
 						}
 					}
 				}
 				if (!fFirst)
-					Genre += TEXT("）");
+					Genre += GetUIStringCached(60838, TEXT("）"));
 			}
 		}
 	}

@@ -19,9 +19,11 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "StatusItems.h"
 #include "AppMain.h"
+#include "AppUtil.h"
 #include "Menu.h"
 #include "resource.h"
 #include "Common/DebugDef.h"
@@ -39,7 +41,7 @@ CChannelStatusItem::CChannelStatusItem()
 void CChannelStatusItem::Draw(HDC hdc, const RECT &ItemRect, const RECT &DrawRect, DrawFlag Flags)
 {
 	if (!!(Flags & DrawFlag::Preview)) {
-		DrawText(hdc, DrawRect, TEXT("アフリカ中央テレビ"));
+		DrawText(hdc, DrawRect, GetUIStringCached(60400, TEXT("アフリカ中央テレビ")));
 		return;
 	}
 
@@ -63,7 +65,7 @@ void CChannelStatusItem::Draw(HDC hdc, const RECT &ItemRect, const RECT &DrawRec
 			pInfo->GetChannelNo(),
 			App.Core.GetCurrentServiceName(szService, lengthof(szService)) ? szService : pInfo->GetName());
 	} else {
-		StringCopy(szText, TEXT("<チャンネル>"));
+		StringCopy(szText, GetUIStringCached(60737, TEXT("<チャンネル>")));
 	}
 	DrawText(hdc, DrawRect, szText);
 }
@@ -294,7 +296,7 @@ void CAudioChannelStatusItem::Draw(HDC hdc, const RECT &ItemRect, const RECT &Dr
 
 	TCHAR szText[64];
 	if (App.UICore.FormatCurrentAudioText(szText, lengthof(szText)) <= 0)
-		StringCopy(szText, TEXT("<音声>"));
+		StringCopy(szText, GetUIStringCached(60738, TEXT("<音声>")));
 	DrawText(hdc, rc, szText);
 }
 
@@ -392,9 +394,9 @@ void CRecordStatusItem::Draw(HDC hdc, const RECT &ItemRect, const RECT &DrawRect
 			fRemain ? TEXT("-") : TEXT(""),
 			RecordSec / (60 * 60), (RecordSec / 60) % 60, RecordSec % 60);
 	} else if (RecordManager.IsReserved()) {
-		StringCopy(szText, TEXT("■ 録画待機"));
+		StringCopy(szText, GetUIStringCached(60925, TEXT("■ 録画待機")));
 	} else {
-		StringCopy(szText, TEXT("■ <録画>"));
+		StringCopy(szText, GetUIStringCached(60926, TEXT("■ <録画>")));
 	}
 	DrawText(hdc, rc, szText);
 }
@@ -467,18 +469,18 @@ size_t CRecordStatusItem::GetTipText(LPTSTR pszText, size_t MaxLength)
 		const LONGLONG WroteSize = pRecordTask->GetWroteSize();
 		if (WroteSize >= 0) {
 			const unsigned int Size = static_cast<unsigned int>(WroteSize / (1024 * 1024 / 100));
-			Length += StringFormat(
+			Length += StringVFormat(
 				pszText + Length, MaxLength - Length,
-				TEXT("\r\nサイズ: {}.{:02} MB"),
+				GetUIStringCached(60927, TEXT("\r\nサイズ: {}.{:02} MB")),
 				Size / 100, Size % 100);
 		}
 
 		const LONGLONG DiskFreeSpace = pRecordTask->GetFreeSpace();
 		if (DiskFreeSpace > 0) {
 			const unsigned int FreeSpace = static_cast<unsigned int>(DiskFreeSpace / static_cast<ULONGLONG>(1024 * 1024 * 1024 / 100));
-			Length += StringFormat(
+			Length += StringVFormat(
 				pszText + Length, MaxLength - Length,
-				TEXT("\r\n空き容量: {}.{:02} GB"),
+				GetUIStringCached(60928, TEXT("\r\n空き容量: {}.{:02} GB")),
 				FreeSpace / 100, FreeSpace % 100);
 		}
 
@@ -721,8 +723,11 @@ bool CClockStatusItem::UpdateContent()
 			fResult = pAnalyzer->GetInterpolatedTOTTime(&Time);
 		else
 			fResult = pAnalyzer->GetTOTTime(&Time);
-		if (!fResult)
+		if (!fResult) {
 			Time.Reset();
+		} else {
+			ApplyTOTLocalTime(&Time);
+		}
 	} else {
 		Time.NowLocal();
 	}
@@ -840,7 +845,7 @@ CProgramInfoStatusItem::CProgramInfoStatusItem()
 void CProgramInfoStatusItem::Draw(HDC hdc, const RECT &ItemRect, const RECT &DrawRect, DrawFlag Flags)
 {
 	if (!!(Flags & DrawFlag::Preview)) {
-		DrawText(hdc, DrawRect, TEXT("1:00～1:30 今日のニュース"));
+		DrawText(hdc, DrawRect, GetUIStringCached(60929, TEXT("1:00～1:30 今日のニュース")));
 		return;
 	}
 
@@ -874,7 +879,7 @@ bool CProgramInfoStatusItem::UpdateContent()
 	CStaticStringFormatter Formatter(szText, lengthof(szText));
 
 	if (m_fNext)
-		Formatter.Append(TEXT("次: "));
+		Formatter.Append(GetUIStringCached(60930, TEXT("次: ")));
 	if (m_EventInfo.StartTime.IsValid()) {
 		TCHAR szTime[EpgUtil::MAX_EVENT_TIME_LENGTH];
 		if (EpgUtil::FormatEventTime(m_EventInfo, szTime, lengthof(szTime)) > 0) {
@@ -992,6 +997,7 @@ bool CProgramInfoStatusItem::UpdateProgress()
 		const LibISDB::AnalyzerFilter *pAnalyzer =
 			GetAppClass().CoreEngine.GetFilter<LibISDB::AnalyzerFilter>();
 		LibISDB::DateTime CurTime;
+		// Raw TOT, not ApplyTOTLocalTime(): progress compares it with the EPG time base; converting would mix UTC and JST.
 		const bool fValid =
 			m_EventInfo.StartTime.IsValid() &&
 			pAnalyzer != nullptr &&
@@ -1117,7 +1123,7 @@ CTunerStatusItem::CTunerStatusItem()
 void CTunerStatusItem::Draw(HDC hdc, const RECT &ItemRect, const RECT &DrawRect, DrawFlag Flags)
 {
 	if (!!(Flags & DrawFlag::Preview)) {
-		DrawText(hdc, DrawRect, TEXT("地デジ"));
+		DrawText(hdc, DrawRect, GetUIStringCached(60931, TEXT("地デジ")));
 		return;
 	}
 
@@ -1130,11 +1136,11 @@ void CTunerStatusItem::Draw(HDC hdc, const RECT &ItemRect, const RECT &DrawRect,
 			ChannelManager.GetTuningSpaceName(
 				pChInfo != nullptr ? pChInfo->GetSpace() : ChannelManager.GetCurrentSpace());
 		if (pszText == nullptr)
-			pszText = TEXT("<チューナー>");
+			pszText = GetUIStringCached(60723, TEXT("<チューナー>"));
 	} else if (ChannelManager.GetCurrentSpace() == CChannelManager::SPACE_ALL) {
-		pszText = TEXT("すべて");
+		pszText = GetUIStringCached(60726, TEXT("すべて"));
 	} else {
-		pszText = TEXT("<チューナー>");
+		pszText = GetUIStringCached(60723, TEXT("<チューナー>"));
 	}
 	DrawText(hdc, DrawRect, pszText);
 }
@@ -1255,6 +1261,90 @@ void CFavoritesStatusItem::OnLButtonDown(int x, int y)
 void CFavoritesStatusItem::OnRButtonDown(int x, int y)
 {
 	GetAppClass().UICore.DoCommand(CM_ADDTOFAVORITES);
+}
+
+
+CRegionStatusItem::CRegionStatusItem()
+	: CStatusItem(STATUS_ITEM_REGION, SizeValue(9 * EM_FACTOR, SizeUnit::EM))
+{
+}
+
+bool CRegionStatusItem::UpdateContent()
+{
+	const int Region = static_cast<int>(GetAppClass().RegionOptions.GetRegion());
+
+	if (Region == m_Region)
+		return false;
+
+	m_Region = Region;
+	return true;
+}
+
+void CRegionStatusItem::Draw(HDC hdc, const RECT &ItemRect, const RECT &DrawRect, DrawFlag Flags)
+{
+	const CRegionOptions::Region Region = GetAppClass().RegionOptions.GetRegion();
+	const LPCTSTR pszRegion =
+		Region == CRegionOptions::Region::Japan
+			? GetUIStringCached(IDS_UI_REGION_COUNTRY_JAPAN, GetUIStringCached(60650, TEXT("日本")))
+			: GetUIStringCached(IDS_UI_REGION_COUNTRY_PHL, GetUIStringCached(60648, TEXT("フィリピン")));
+
+	TCHAR szText[64];
+	StringVFormat(szText, TEXT("{}: {}"), GetUIStringCached(IDS_UI_STATUS_REGION, TEXT("地域")), pszRegion);
+	DrawText(hdc, DrawRect, szText);
+}
+
+void CRegionStatusItem::OnLButtonDown(int x, int y)
+{
+	ChooseRegion();
+}
+
+void CRegionStatusItem::OnRButtonDown(int x, int y)
+{
+	ChooseRegion();
+}
+
+void CRegionStatusItem::ChooseRegion()
+{
+	CAppMain &App = GetAppClass();
+	const CRegionOptions::Region Current = App.RegionOptions.GetRegion();
+
+	const HMENU hmenu = ::CreatePopupMenu();
+
+	if (hmenu == nullptr)
+		return;
+
+	::AppendMenu(
+		hmenu, MF_STRING | MF_GRAYED, 0,
+		GetUIStringCached(IDS_UI_REGION_RESTART_WARNING, GetUIStringCached(60932, TEXT("注意: プログラムが再起動します"))));
+	::AppendMenu(hmenu, MF_SEPARATOR, 0, nullptr);
+	::AppendMenu(
+		hmenu, MF_STRING | (Current == CRegionOptions::Region::Philippines ? MF_CHECKED : 0),
+		1, GetUIStringCached(IDS_UI_REGION_COUNTRY_PHL, GetUIStringCached(60648, TEXT("フィリピン"))));
+	::AppendMenu(
+		hmenu, MF_STRING | (Current == CRegionOptions::Region::Japan ? MF_CHECKED : 0),
+		2, GetUIStringCached(IDS_UI_REGION_COUNTRY_JAPAN, GetUIStringCached(60650, TEXT("日本"))));
+
+	POINT pt;
+	UINT Flags;
+	RECT rc;
+
+	GetMenuPos(&pt, &Flags, &rc);
+	const int Command = static_cast<int>(::TrackPopupMenu(
+		hmenu, TPM_RETURNCMD | TPM_LEFTALIGN | Flags | TPM_RIGHTBUTTON,
+		pt.x, pt.y, 0, App.MainWindow.GetHandle(), &rc));
+	::DestroyMenu(hmenu);
+
+	if (Command == 0)
+		return;
+
+	const CRegionOptions::Region Selected =
+		Command == 2 ? CRegionOptions::Region::Japan : CRegionOptions::Region::Philippines;
+
+	if (Selected != Current) {
+		App.RegionOptions.SetRegion(Selected);
+		if (!App.GeneralOptions.RestartForRegion())
+			App.RegionOptions.SetRegion(Current);
+	}
 }
 
 

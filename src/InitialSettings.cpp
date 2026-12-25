@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "AppMain.h"
 #include "InitialSettings.h"
@@ -72,6 +73,29 @@ INT_PTR CInitialSettings::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lP
 	switch (uMsg) {
 	case WM_INITDIALOG:
 		{
+			// Preselect the options in force: /init edits the current choice, a first run gets the defaults.
+			const CAppMain &App = GetAppClass();
+
+			m_Language = App.GeneralOptions.GetLanguage();
+			m_Region = App.RegionOptions.GetRegion();
+
+			DlgComboBox_AddString(
+				hDlg, IDC_INITIALSETTINGS_LANGUAGE,
+				GetUIStringCached(60839, TEXT("日本語")));
+			DlgComboBox_AddString(
+				hDlg, IDC_INITIALSETTINGS_LANGUAGE, TEXT("English"));
+			DlgComboBox_SetCurSel(
+				hDlg, IDC_INITIALSETTINGS_LANGUAGE, static_cast<int>(m_Language));
+
+			DlgComboBox_AddString(
+				hDlg, IDC_INITIALSETTINGS_REGION,
+				GetUIString(IDS_UI_REGION_COUNTRY_PHL, TEXT("フィリピン")).c_str());
+			DlgComboBox_AddString(
+				hDlg, IDC_INITIALSETTINGS_REGION,
+				GetUIString(IDS_UI_REGION_COUNTRY_JAPAN, TEXT("日本")).c_str());
+			DlgComboBox_SetCurSel(
+				hDlg, IDC_INITIALSETTINGS_REGION, static_cast<int>(m_Region));
+
 			{
 				const HWND hwndLogo = ::GetDlgItem(hDlg, IDC_INITIALSETTINGS_LOGO);
 				RECT rc;
@@ -186,7 +210,7 @@ INT_PTR CInitialSettings::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lP
 				ofn.lpstrFile = szFileName;
 				ofn.nMaxFile = lengthof(szFileName);
 				ofn.lpstrInitialDir = InitDir.c_str();
-				ofn.lpstrTitle = TEXT("BonDriverの選択");
+				ofn.lpstrTitle = GetUIStringCached(60722, TEXT("BonDriverの選択"));
 				ofn.Flags = OFN_HIDEREADONLY | OFN_FILEMUSTEXIST | OFN_EXPLORER;
 				if (FileOpenDialog(&ofn)) {
 					::SetDlgItemText(hDlg, IDC_INITIALSETTINGS_DRIVER, szFileName);
@@ -201,13 +225,9 @@ INT_PTR CInitialSettings::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lP
 				::GetDlgItemText(hDlg, IDC_INITIALSETTINGS_RECORDFOLDER, szFolder, lengthof(szFolder));
 				if (BrowseFolderDialog(
 							hDlg, szFolder,
-							TEXT("録画ファイルの保存先フォルダ:")))
+							GetUIStringCached(60017, TEXT("録画ファイルの保存先フォルダ:"))))
 					::SetDlgItemText(hDlg, IDC_INITIALSETTINGS_RECORDFOLDER, szFolder);
 			}
-			return TRUE;
-
-		case IDC_INITIALSETTINGS_HELP:
-			GetAppClass().UICore.ShowHelpContent(HELP_ID_INITIALSETTINGS);
 			return TRUE;
 
 		case IDOK:
@@ -237,7 +257,7 @@ INT_PTR CInitialSettings::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lP
 						TEXT("{0} のデコーダが見付からないため、{0} の映像は再生できません。\n")
 						TEXT("映像を再生するにはデコーダをインストールしてください。"),
 						Codecs);
-					::MessageBox(hDlg, Message.c_str(), TEXT("お知らせ"), MB_OK | MB_ICONINFORMATION);
+					::MessageBox(hDlg, Message.c_str(), GetUIStringCached(60423, TEXT("お知らせ")), MB_OK | MB_ICONINFORMATION);
 				}
 
 				String Mpeg2DecoderName, H264DecoderName, H265DecoderName;
@@ -275,7 +295,7 @@ INT_PTR CInitialSettings::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lP
 								|| ::StrCmpNI(H264DecoderName.c_str(), e.pszDecoder, Length) == 0)
 							|| ::StrCmpNI(H265DecoderName.c_str(), e.pszDecoder, Length) == 0) {
 						if (::MessageBox(
-									hDlg, e.pszMessage, TEXT("注意"),
+									hDlg, e.pszMessage, GetUIStringCached(60860, TEXT("注意")),
 									MB_YESNO | MB_ICONINFORMATION) == IDYES)
 							return TRUE;
 						break;
@@ -284,7 +304,7 @@ INT_PTR CInitialSettings::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lP
 
 				if (!LibISDB::DirectShow::VideoRenderer::IsAvailable(VideoRenderer)) {
 					::MessageBox(
-						hDlg, TEXT("選択されたレンダラはこの環境で利用可能になっていません。"),
+						hDlg, GetUIStringCached(60742, TEXT("選択されたレンダラはこの環境で利用可能になっていません。")),
 						nullptr, MB_OK | MB_ICONEXCLAMATION);
 					return TRUE;
 				}
@@ -304,13 +324,24 @@ INT_PTR CInitialSettings::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lP
 				const CAppMain::CreateDirectoryResult CreateDirResult =
 					GetAppClass().CreateDirectory(
 						hDlg, szRecordFolder,
-						TEXT("録画ファイルの保存先フォルダ \"{}\" がありません。\n")
-						TEXT("作成しますか?"));
+						GetUIStringCached(60021, TEXT("録画ファイルの保存先フォルダ \"{}\" がありません。\n作成しますか?")));
 				if (CreateDirResult == CAppMain::CreateDirectoryResult::Error) {
 					SetDlgItemFocus(hDlg, IDC_INITIALSETTINGS_RECORDFOLDER);
 					return TRUE;
 				}
 				m_RecordFolder = szRecordFolder;
+
+				const int Language =
+					static_cast<int>(DlgComboBox_GetCurSel(hDlg, IDC_INITIALSETTINGS_LANGUAGE));
+				if (Language >= CGeneralOptions::LANGUAGE_JAPANESE
+						&& Language <= CGeneralOptions::LANGUAGE_ENGLISH)
+					m_Language = static_cast<CGeneralOptions::Language>(Language);
+
+				const int Region =
+					static_cast<int>(DlgComboBox_GetCurSel(hDlg, IDC_INITIALSETTINGS_REGION));
+				if (Region >= static_cast<int>(CRegionOptions::Region::Philippines)
+						&& Region <= static_cast<int>(CRegionOptions::Region::Japan))
+					m_Region = static_cast<CRegionOptions::Region>(Region);
 			}
 			[[fallthrough]];
 		case IDCANCEL:
@@ -414,7 +445,7 @@ void CInitialSettings::InitDecoderList(int ID, const GUID &SubType, LPCTSTR pszD
 
 	DlgComboBox_InsertString(
 		m_hDlg, ID,
-		0, !FilterList.empty() || pszDefaultDecoderName != nullptr ? TEXT("自動") : TEXT("<デコーダが見付かりません>"));
+		0, !FilterList.empty() || pszDefaultDecoderName != nullptr ? GetUIStringCached(60727, TEXT("自動")) : GetUIStringCached(60743, TEXT("<デコーダが見付かりません>")));
 	DlgComboBox_SetCurSel(m_hDlg, ID, Sel);
 }
 

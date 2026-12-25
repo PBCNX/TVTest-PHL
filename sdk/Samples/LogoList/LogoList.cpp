@@ -105,11 +105,13 @@ const LPCTSTR CLogoList::LOGO_LIST_WINDOW_CLASS = TEXT("TV Logo List Window");
 // プラグインの情報を返す
 bool CLogoList::GetPluginInfo(TVTest::PluginInfo *pInfo)
 {
+	// Read from the host ini, because this runs before the app pointer exists.
+	const bool fEnglish = TVTest::IsHostUiEnglishFromIni();
 	pInfo->Type           = TVTest::PLUGIN_TYPE_NORMAL;
 	pInfo->Flags          = TVTest::PLUGIN_FLAG_DISABLEONSTART;
-	pInfo->pszPluginName  = L"局ロゴの一覧";
+	pInfo->pszPluginName  = fEnglish ? L"Logo list" : L"局ロゴの一覧";
 	pInfo->pszCopyright   = L"Public Domain";
-	pInfo->pszDescription = L"局ロゴを一覧表示します。";
+	pInfo->pszDescription = fEnglish ? L"Lists the station logos." : L"局ロゴを一覧表示します。";
 	return true;
 }
 
@@ -205,7 +207,7 @@ bool CLogoList::Enable(bool fEnable)
 			const DWORD Style = WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME;
 			const DWORD ExStyle = WS_EX_TOOLWINDOW;
 			if (::CreateWindowEx(
-					ExStyle, LOGO_LIST_WINDOW_CLASS, TEXT("局ロゴの一覧"), Style,
+					ExStyle, LOGO_LIST_WINDOW_CLASS, (TVTest::IsHostUiEnglish(m_pApp) ? TEXT("Station logos") : TEXT("局ロゴの一覧")), Style,
 					0, 0, 320, 320, m_pApp->GetAppWindow(), nullptr, g_hinstDLL, this) == nullptr)
 				return false;
 

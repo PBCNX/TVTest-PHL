@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "DrawUtil.h"
 #include "Graphics.h"
@@ -768,7 +769,7 @@ bool GetDefaultUIFont(LOGFONT *pFont)
 	LOGFONT MessageFont;
 	if (GetSystemFont(FontType::Message, &MessageFont)) {
 		// メイリオだと行間が空きすぎるのが…
-		if (::lstrcmp(MessageFont.lfFaceName, TEXT("メイリオ")) == 0
+		if (::lstrcmp(MessageFont.lfFaceName, GetUIStringCached(60791, TEXT("メイリオ"))) == 0
 				|| ::lstrcmpi(MessageFont.lfFaceName, TEXT("Meiryo")) == 0) {
 			pFont->lfHeight = -std::abs(MessageFont.lfHeight);
 			pFont->lfWeight = FW_NORMAL;

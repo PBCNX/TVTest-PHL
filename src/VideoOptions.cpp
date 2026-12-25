@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "AppMain.h"
 #include "VideoOptions.h"
@@ -34,7 +35,7 @@ namespace TVTest
 
 
 const CVideoOptions::RendererInfo CVideoOptions::m_RendererList[] = {
-	{LibISDB::DirectShow::VideoRenderer::RendererType::Default,            TEXT("システムデフォルト")},
+	{LibISDB::DirectShow::VideoRenderer::RendererType::Default,            nullptr},
 	//{LibISDB::DirectShow::VideoRenderer::RendererType::VMR7,               TEXT("VMR7")},
 	{LibISDB::DirectShow::VideoRenderer::RendererType::VMR9,               TEXT("VMR9")},
 	//{LibISDB::DirectShow::VideoRenderer::RendererType::VMR7Renderless,     TEXT("VMR7 Renderless")},
@@ -52,6 +53,10 @@ bool CVideoOptions::GetRendererInfo(int Index, RendererInfo *pInfo)
 	if (Index < 0 || Index >= lengthof(m_RendererList))
 		return false;
 	*pInfo = m_RendererList[Index];
+	if (pInfo->Renderer == LibISDB::DirectShow::VideoRenderer::RendererType::Default) {
+		// Resolved on use: static initialisers run before the English resources are loaded.
+		pInfo->pszName = GetUIStringCached(60979, TEXT("システムデフォルト"));
+	}
 	return true;
 }
 
@@ -294,7 +299,7 @@ INT_PTR CVideoOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lPara
 					if (!LibISDB::DirectShow::VideoRenderer::IsAvailable(Renderer)) {
 						SettingError();
 						::MessageBox(
-							hDlg, TEXT("選択されたレンダラはこの環境で利用可能になっていません。"),
+							hDlg, GetUIStringCached(60742, TEXT("選択されたレンダラはこの環境で利用可能になっていません。")),
 							nullptr, MB_OK | MB_ICONEXCLAMATION);
 						return TRUE;
 					}
@@ -386,7 +391,7 @@ void CVideoOptions::SetVideoDecoderList(
 			m_hDlg, ID,
 			pszDefaultDecoderName != nullptr ?
 			pszDefaultDecoderName :
-			TEXT("<デコーダが見付かりません>"));
+			GetUIStringCached(60743, TEXT("<デコーダが見付かりません>")));
 	} else {
 		if (pszDefaultDecoderName != nullptr)
 			DlgComboBox_AddString(m_hDlg, ID, pszDefaultDecoderName);
@@ -407,7 +412,7 @@ void CVideoOptions::SetVideoDecoderList(
 
 		String Text;
 
-		Text = TEXT("自動");
+		Text = GetUIStringCached(60727, TEXT("自動"));
 		if (!DecoderName.empty()) {
 			Sel = static_cast<int>(DlgComboBox_FindStringExact(m_hDlg, ID, -1, DecoderName.c_str())) + 1;
 		} else {

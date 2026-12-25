@@ -700,6 +700,7 @@ namespace TVTest
 			HDC hdc, const RECT &ColumnRect, const RECT &PaintRect,
 			Theme::CThemeDraw &ThemeDraw, CTextDraw &TextDraw, bool fBackground);
 		void DrawHeaderBackground(Theme::CThemeDraw &ThemeDraw, const RECT &Rect, bool fCur) const;
+		void DrawNoEventInfo(HDC hdc, const RECT &Rect, CTextDraw &TextDraw, int LineHeight);
 		void DrawServiceHeader(
 			ProgramGuide::CServiceInfo *pServiceInfo,
 			HDC hdc, const RECT &Rect, Theme::CThemeDraw &ThemeDraw,

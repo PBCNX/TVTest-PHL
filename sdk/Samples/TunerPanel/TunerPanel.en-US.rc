@@ -1,0 +1,25 @@
+// English translation of DBCTRADO's TVTest sdk/Samples/TunerPanel/TunerPanel.rc (GPL-2.0-or-later).
+// Translation Copyright (C) 2026 PBCNX. SPDX-License-Identifier: GPL-2.0-or-later
+#include <windows.h>
+#include "resource.h"
+
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+#pragma code_page(65001)
+
+
+IDM_MENU MENU
+BEGIN
+	POPUP ""
+	BEGIN
+		MENUITEM "&Logo and channel name", CM_VIEW_LIST
+		MENUITEM "&Logo only", CM_VIEW_LOGO
+		MENUITEM SEPARATOR
+		POPUP "Logo &size"
+		BEGIN
+			MENUITEM "&Small", CM_LOGOSIZE_SMALL
+			MENUITEM "&Medium", CM_LOGOSIZE_MEDIUM
+			MENUITEM "&Large", CM_LOGOSIZE_LARGE
+			MENUITEM "E&xtra large", CM_LOGOSIZE_EXTRALARGE
+		END
+	END
+END

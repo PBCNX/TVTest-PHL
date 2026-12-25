@@ -21,6 +21,10 @@
 #include "resource.h"
 
 
+// The dialog comes from AutoSnapShot.en-US.dll beside the plugin when the host is English.
+static HINSTANCE g_hRes = g_hinstDLL;
+
+
 // プラグインクラス
 class CAutoSnapShot : public TVTest::CTVTestPlugin
 {
@@ -52,7 +56,9 @@ bool CAutoSnapShot::GetPluginInfo(TVTest::PluginInfo *pInfo)
 	pInfo->Flags          = TVTest::PLUGIN_FLAG_HASSETTINGS;
 	pInfo->pszPluginName  = L"Auto Snap Shot";
 	pInfo->pszCopyright   = L"Public Domain";
-	pInfo->pszDescription = L"一定時間ごとにキャプチャする";
+	pInfo->pszDescription = TVTest::IsHostUiEnglishFromIni()
+		? L"Captures a snapshot at a fixed interval"
+		: L"一定時間ごとにキャプチャする";
 	return true;
 }
 
@@ -60,6 +66,9 @@ bool CAutoSnapShot::GetPluginInfo(TVTest::PluginInfo *pInfo)
 bool CAutoSnapShot::Initialize()
 {
 	// 初期化処理
+
+	g_hRes = TVTest::LoadLanguageResources(
+		g_hinstDLL, TEXT("AutoSnapShot"), TVTest::IsHostUiEnglish(m_pApp));
 
 	WNDCLASS wc;
 
@@ -121,7 +130,7 @@ LRESULT CALLBACK CAutoSnapShot::EventCallback(UINT Event, LPARAM lParam1, LPARAM
 			TVTest::ShowDialogInfo Info;
 
 			Info.Flags = 0;
-			Info.hinst = g_hinstDLL;
+			Info.hinst = g_hRes;
 			Info.pszTemplate = MAKEINTRESOURCE(IDD_SETTINGS);
 			Info.pMessageFunc = DlgProc;
 			Info.pClientData = pThis;

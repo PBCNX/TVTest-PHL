@@ -21,6 +21,7 @@
 #include "stdafx.h"
 #include "TVTest.h"
 #include "AppMain.h"
+#include "AppUtil.h"
 #include "DriverManager.h"
 #include <algorithm>
 #include "Common/DebugDef.h"
@@ -112,17 +113,43 @@ bool CDriverInfo::LoadTuningSpaceList(LoadTuningSpaceListMode Mode)
 
 					for (NumSpaces = 0; Driver.EnumTuningSpace(NumSpaces) != nullptr; NumSpaces++);
 					m_DriverSpaceList.Reserve(NumSpaces);
-					StringUtility::Assign(m_TunerName, Driver.GetTunerName());
+
+					// Names from a driver built with the ANSI code page arrive one byte per character;
+					// see RepairMangledDriverName(). The repair is logged once, not per repeated label.
+					int RepairedCount = 0;
+					String FirstRepaired;
+
+					String Name = RepairMangledDriverName(Driver.GetTunerName());
+
+					if (Name != Driver.GetTunerName()) {
+						RepairedCount++;
+						FirstRepaired = Name;
+					}
+					StringUtility::Assign(m_TunerName, Name.c_str());
 					for (int i = 0; i < NumSpaces; i++) {
 						CTuningSpaceInfo *pTuningSpaceInfo = m_DriverSpaceList.GetTuningSpaceInfo(i);
-						LPCTSTR pszName = Driver.EnumTuningSpace(i);
-
-						pTuningSpaceInfo->SetName(pszName);
 						CChannelList *pChannelList = pTuningSpaceInfo->GetChannelList();
+						LPCTSTR pszName;
+
+						Name = RepairMangledDriverName(Driver.EnumTuningSpace(i));
+						if (Name != Driver.EnumTuningSpace(i)) {
+							RepairedCount++;
+							if (FirstRepaired.empty())
+								FirstRepaired = Name;
+						}
+						pTuningSpaceInfo->SetName(Name.c_str());
 						for (int j = 0; (pszName = Driver.EnumChannelName(i, j)) != nullptr; j++) {
-							pChannelList->AddChannel(CChannelInfo(i, j, j + 1, pszName));
+							Name = RepairMangledDriverName(pszName);
+							if (Name != pszName) {
+								RepairedCount++;
+								if (FirstRepaired.empty())
+									FirstRepaired = Name;
+							}
+							pChannelList->AddChannel(CChannelInfo(i, j, j + 1, Name.c_str()));
 						}
 					}
+					if (RepairedCount > 0)
+						ReportRepairedDriverNames(RepairedCount, FirstRepaired);
 					m_fDriverSpaceLoaded = true;
 				}
 			}

@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "AppMain.h"
 #include "ChannelInput.h"
@@ -167,9 +168,9 @@ INT_PTR CChannelInputOptionsDialog::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam,
 	case WM_INITDIALOG:
 		{
 			static const LPCTSTR KeyModeList[] = {
-				TEXT("無効"),
-				TEXT("単キー"),
-				TEXT("連続入力"),
+				GetUIStringCached(60733, TEXT("無効")),
+				GetUIStringCached(60768, TEXT("単キー")),
+				GetUIStringCached(60769, TEXT("連続入力")),
 			};
 
 			for (int i = 0; i <= static_cast<int>(CChannelInputOptions::KeyType::Last_); i++) {
@@ -181,8 +182,8 @@ INT_PTR CChannelInputOptionsDialog::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam,
 
 			DlgEdit_SetUInt(hDlg, IDC_CHANNELINPUT_TIMEOUT, m_Options.KeyTimeout);
 
-			DlgComboBox_AddString(hDlg, IDC_CHANNELINPUT_TIMEOUTMODE, TEXT("確定"));
-			DlgComboBox_AddString(hDlg, IDC_CHANNELINPUT_TIMEOUTMODE, TEXT("キャンセル"));
+			DlgComboBox_AddString(hDlg, IDC_CHANNELINPUT_TIMEOUTMODE, GetUIStringCached(60770, TEXT("確定")));
+			DlgComboBox_AddString(hDlg, IDC_CHANNELINPUT_TIMEOUTMODE, GetUIStringCached(60771, TEXT("キャンセル")));
 			DlgComboBox_SetCurSel(hDlg, IDC_CHANNELINPUT_TIMEOUTMODE, m_Options.fKeyTimeoutCancel ? 1 : 0);
 		}
 		return TRUE;

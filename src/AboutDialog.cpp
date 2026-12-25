@@ -23,9 +23,11 @@
 #include "AppMain.h"
 #include "AboutDialog.h"
 #include "DialogUtil.h"
+#include "Localization.h"
 #include "TVTestVersion.h"
 #include "LibISDB/LibISDB/LibISDBVersion.hpp"
 #include "resource.h"
+#include "Help.h"
 #include "Common/DebugDef.h"
 
 
@@ -34,6 +36,138 @@ namespace TVTest
 
 
 static constexpr size_t MAX_INFO_TEXT = 256;
+
+static const TCHAR *const LINK_URL[] = {
+	TEXT("https://github.com/DBCTRADO/TVTest"),
+	TEXT("https://github.com/PBCNX/TVTest-PHL")
+};
+
+static String GetLinkText()
+{
+	String Text;
+
+	for (const TCHAR *const pszURL : LINK_URL) {
+		if (!Text.empty())
+			Text += TEXT("\r\n");
+		Text += pszURL;
+	}
+
+	return Text;
+}
+
+static constexpr WORD CMD_OPEN_LINK = 1;
+static constexpr WORD CMD_COPY_LINK = 2;
+
+static constexpr UINT_PTR TIMER_LINK_FEEDBACK = 1;
+static constexpr UINT LINK_FEEDBACK_MS = 2500;
+
+static void ShowLinkFeedback(HWND hDlg, const TCHAR *pszText)
+{
+	if (const HWND hwndLink = ::GetDlgItem(hDlg, IDC_ABOUT_LINK)) {
+		::SetWindowText(hwndLink, pszText);
+		::SetTimer(hDlg, TIMER_LINK_FEEDBACK, LINK_FEEDBACK_MS, nullptr);
+	}
+}
+
+static int GetLinkIndex(HWND hwndLink, const DrawUtil::CFont &Font, const POINT &pt)
+{
+	int LineHeight = 0;
+
+	if (const HDC hdc = ::GetDC(hwndLink)) {
+		const HFONT hfontOld = DrawUtil::SelectObject(hdc, Font);
+		SIZE size;
+		if (::GetTextExtentPoint32(hdc, TEXT("Xg"), 2, &size))
+			LineHeight = static_cast<int>(size.cy);
+		::SelectObject(hdc, hfontOld);
+		::ReleaseDC(hwndLink, hdc);
+	}
+
+	const int Count = static_cast<int>(lengthof(LINK_URL));
+
+	if (pt.y < 0)
+		return 0;
+	if (LineHeight > 0) {
+		const int Index = pt.y / LineHeight;
+		if (Index < Count)
+			return Index;
+	}
+	return Count - 1;
+}
+
+static HANDLE OpenLinkLog(TCHAR *pszPath, size_t PathLength)
+{
+	TCHAR szName[] = TEXT("TVTest-PHL.about-link.log");
+
+	if (::GetModuleFileName(nullptr, pszPath, static_cast<DWORD>(PathLength)) != 0) {
+		if (TCHAR *p = _tcsrchr(pszPath, _T('\\'))) {
+			StringCopy(p + 1, szName, PathLength - static_cast<size_t>(p + 1 - pszPath));
+			const HANDLE hFile = ::CreateFile(
+				pszPath, FILE_APPEND_DATA, FILE_SHARE_READ, nullptr,
+				OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+			if (hFile != INVALID_HANDLE_VALUE)
+				return hFile;
+		}
+	}
+
+	if (::GetTempPath(static_cast<DWORD>(PathLength), pszPath) != 0) {
+		const size_t Length = ::_tcslen(pszPath);
+		if (Length + lengthof(szName) <= PathLength)
+			StringCopy(pszPath + Length, szName, PathLength - Length);
+		return ::CreateFile(
+			pszPath, FILE_APPEND_DATA, FILE_SHARE_READ, nullptr,
+			OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+	}
+
+	return INVALID_HANDLE_VALUE;
+}
+
+static void LogLinkAttempt(
+	HWND hDlg, int Index, LPCTSTR pszMethod, DWORD Result, bool fAccepted,
+	bool fWasActive, bool fWasForeground)
+{
+	TCHAR szPath[MAX_PATH];
+	const HANDLE hFile = OpenLinkLog(szPath, lengthof(szPath));
+	if (hFile == INVALID_HANDLE_VALUE)
+		return;
+
+	SYSTEMTIME st;
+	::GetLocalTime(&st);
+
+	TCHAR szLine[1024];
+	StringFormat(
+		szLine,
+		TEXT("{:04}-{:02}-{:02} {:02}:{:02}:{:02}  line {}  {}  {}={} {}"
+			"  active={}  foreground={}\r\n"),
+		st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond,
+		Index, LINK_URL[Index], pszMethod, Result,
+		fAccepted ? TEXT("accepted") : TEXT("REFUSED"),
+		fWasActive ? TEXT("yes") : TEXT("no"),
+		fWasForeground ? TEXT("yes") : TEXT("no"));
+
+	char szUtf8[2048];
+	const int Length = ::WideCharToMultiByte(
+		CP_UTF8, 0, szLine, -1, szUtf8, static_cast<int>(lengthof(szUtf8)), nullptr, nullptr);
+	if (Length > 1) {
+		DWORD Written = 0;
+		::WriteFile(hFile, szUtf8, static_cast<DWORD>(Length - 1), &Written, nullptr);
+	}
+	::CloseHandle(hFile);
+}
+
+// Shared opener in Help.cpp is plain ShellExecuteEx("open"): no PowerShell or cmd. A
+// low-integrity-label folder makes Windows start the exe and browser with low rights, so no page loads.
+static void OpenLink(HWND hDlg, int Index, bool fWasActive, bool fWasForeground)
+{
+	const bool fOpened = OpenURLInBrowser(LINK_URL[Index], hDlg);
+	const DWORD Result = fOpened ? 0 : ::GetLastError();
+	LogLinkAttempt(hDlg, Index, TEXT("ShellExecuteEx"), Result, fOpened, fWasActive, fWasForeground);
+
+	if (!fOpened) {
+		ShowLinkFeedback(
+			hDlg, GetUIStringCached(IDS_UI_ABOUT_OPENFAILED, TEXT("アドレスを開けませんでした")));
+		ShowURLOpenError(hDlg, TEXT("TVTest-PHL"), LINK_URL[Index]);
+	}
+}
 
 
 CAboutDialog::~CAboutDialog()
@@ -85,9 +219,6 @@ INT_PTR CAboutDialog::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 			StringCopy(
 				szText,
 				ABOUT_VERSION_TEXT
-#ifdef VERSION_HASH
-				TEXT(" ") VERSION_HASH
-#endif
 				TEXT(" (")
 #ifdef _DEBUG
 				TEXT("Debug")
@@ -104,7 +235,8 @@ INT_PTR CAboutDialog::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 
 			const size_t Length = StringFormat(
 				szText,
-				TEXT("Work with LibISDB ver.") LIBISDB_VERSION_STRING
+				ABOUT_BASE_TEXT TEXT("\r\n")
+				TEXT("Work with LibISDB-PHL ver.") LIBISDB_VERSION_STRING
 #ifdef LIBISDB_VERSION_HASH
 				TEXT(" ") LIBISDB_VERSION_HASH
 #endif
@@ -120,6 +252,7 @@ INT_PTR CAboutDialog::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 			::DrawText(hdc, szText, -1, &rcText, DT_CALCRECT | DT_NOPREFIX);
 			DrawUtil::SelectObject(hdc, m_LinkFont);
 
+			::SetWindowText(hwndLink, GetLinkText().c_str());
 			::GetWindowText(hwndLink, szText, lengthof(szText));
 			RECT rcLinkText = {0, 0, 0, 0};
 			::DrawText(hdc, szText, -1, &rcLinkText, DT_CALCRECT | DT_NOPREFIX);
@@ -127,37 +260,39 @@ INT_PTR CAboutDialog::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 			::SelectObject(hdc, hfontOld);
 			::ReleaseDC(hDlg, hdc);
 
-			if (rcText.right < rcHeaderText.right)
-				rcText.right = rcHeaderText.right;
-			if (rcText.right < rcLinkText.right)
-				rcText.right = rcLinkText.right;
-
-			RECT rcInfo;
-			::GetWindowRect(hwndInfo, &rcInfo);
-			::OffsetRect(&rcInfo, -rcInfo.left, -rcInfo.top);
-			RECT rcLink;
+			RECT rcHeader, rcInfo, rcLink, rcLogo;
+			GetDlgItemRect(hDlg, IDC_ABOUT_HEADER, &rcHeader);
+			GetDlgItemRect(hDlg, IDC_ABOUT_INFO, &rcInfo);
 			GetDlgItemRect(hDlg, IDC_ABOUT_LINK, &rcLink);
-			RECT rcLogo;
-			::GetWindowRect(hwndLogo, &rcLogo);
+			GetDlgItemRect(hDlg, IDC_ABOUT_LOGO, &rcLogo);
 
-			if (rcInfo.bottom < rcText.bottom || rcInfo.right < rcText.right
-					|| rcLink.bottom - rcLink.top < rcLinkText.bottom) {
-				const int Width = std::max(rcInfo.right, rcText.right);
-				const int Height = std::max(rcInfo.bottom, rcText.bottom);
-				const int XDiff = Width - rcInfo.right;
-				int YDiff = Height - rcInfo.bottom;
+			const int Gap = rcInfo.top - rcHeader.bottom;
+			const int HeaderHeight = rcHeader.bottom - rcHeader.top;
+			const int Width = std::max(
+				std::max(rcInfo.right - rcInfo.left, rcText.right),
+				rcHeaderText.right);
+			const int InfoTop = rcHeader.bottom + Gap;
+			const int InfoHeight = std::max(rcText.bottom, rcInfo.bottom - rcInfo.top);
+			const int LinkTop = InfoTop + InfoHeight + Gap;
+			const int LinkHeight = std::max(rcLinkText.bottom, rcLink.bottom - rcLink.top);
 
-				::SetWindowPos(
-					hwndInfo, nullptr, 0, 0, Width, Height,
-					SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
-				::OffsetRect(&rcLink, 0, YDiff);
-				rcLink.right += XDiff;
-				YDiff += rcLinkText.bottom - (rcLink.bottom - rcLink.top);
-				RECT rcHeader;
-				::GetWindowRect(hwndHeader, &rcHeader);
-				::SetWindowPos(
-					hwndHeader, nullptr, 0, 0, Width, rcHeader.bottom - rcHeader.top,
-					SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
+			::SetWindowPos(
+				hwndHeader, nullptr, rcHeader.left, rcHeader.top, Width, HeaderHeight,
+				SWP_NOZORDER | SWP_NOACTIVATE);
+			::SetWindowPos(
+				hwndInfo, nullptr, rcInfo.left, InfoTop, Width, InfoHeight,
+				SWP_NOZORDER | SWP_NOACTIVATE);
+			::SetWindowPos(
+				hwndLink, nullptr, rcLink.left, LinkTop, Width, LinkHeight,
+				SWP_NOZORDER | SWP_NOACTIVATE);
+
+			RECT rcClient;
+			::GetClientRect(hDlg, &rcClient);
+			const int XDiff = std::max(
+				0, static_cast<int>(rcInfo.left + Width - rcClient.right));
+			const int YDiff = std::max(
+				0, static_cast<int>(LinkTop + LinkHeight + Gap - rcClient.bottom));
+			if (XDiff != 0 || YDiff != 0) {
 				RECT rcDialog;
 				::GetWindowRect(hDlg, &rcDialog);
 				::SetWindowPos(
@@ -165,21 +300,13 @@ INT_PTR CAboutDialog::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 					(rcDialog.right - rcDialog.left) + XDiff,
 					(rcDialog.bottom - rcDialog.top) + YDiff,
 					SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
-				RECT rcClient;
 				::GetClientRect(hDlg, &rcClient);
-				::SetWindowPos(
-					hwndLogo, nullptr, 0, 0,
-					rcLogo.right - rcLogo.left, rcClient.bottom,
-					SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
 			}
 
 			::SetWindowPos(
-				hwndLink, nullptr,
-				rcLink.left + ((rcLink.right - rcLink.left) - rcLinkText.right) / 2,
-				rcLink.top,
-				rcLinkText.right,
-				rcLinkText.bottom,
-				SWP_NOZORDER | SWP_NOACTIVATE);
+				hwndLogo, nullptr, 0, 0,
+				rcLogo.right - rcLogo.left, rcClient.bottom,
+				SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
 
 			::SetRect(&rcLogo, rcLogo.right - rcLogo.left, 0, 0, 0);
 			if (!Util::OS::IsWindows8OrLater()
@@ -233,6 +360,11 @@ INT_PTR CAboutDialog::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 				::GetDlgItemText(hDlg, IDC_ABOUT_INFO, szText, lengthof(szText));
 				::DrawText(pdis->hDC, szText, -1, &pdis->rcItem, DT_CENTER | DT_NOPREFIX);
 			} else if (pdis->CtlID == IDC_ABOUT_LINK) {
+				const HBRUSH hbrBack = ::CreateSolidBrush(Colors.Info2);
+				if (hbrBack != nullptr) {
+					::FillRect(pdis->hDC, &pdis->rcItem, hbrBack);
+					::DeleteObject(hbrBack);
+				}
 				DrawUtil::SelectObject(pdis->hDC, m_LinkFont);
 				::SetTextColor(pdis->hDC, Colors.LinkText);
 				::GetDlgItemText(hDlg, IDC_ABOUT_LINK, szText, lengthof(szText));
@@ -245,20 +377,88 @@ INT_PTR CAboutDialog::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 		}
 		return TRUE;
 
+	case WM_CONTEXTMENU:
+		{
+			const HWND hwndLink = ::GetDlgItem(hDlg, IDC_ABOUT_LINK);
+			if (reinterpret_cast<HWND>(wParam) != hwndLink)
+				break;
+
+			POINT pt;
+			if (lParam == -1) {
+				RECT rc;
+				::GetWindowRect(hwndLink, &rc);
+				pt.x = (rc.left + rc.right) / 2;
+				pt.y = (rc.top + rc.bottom) / 2;
+			} else {
+				pt.x = GET_X_LPARAM(lParam);
+				pt.y = GET_Y_LPARAM(lParam);
+			}
+
+			POINT ptClient = pt;
+			::ScreenToClient(hwndLink, &ptClient);
+			RECT rcLink;
+			::GetClientRect(hwndLink, &rcLink);
+			::InflateRect(&rcLink, 8, 8);
+			if (!::PtInRect(&rcLink, ptClient))
+				break;
+
+			const int Index = GetLinkIndex(hwndLink, m_LinkFont, ptClient);
+
+			const HMENU hmenu = ::CreatePopupMenu();
+			if (hmenu == nullptr)
+				break;
+			::AppendMenu(hmenu, MF_STRING | MF_GRAYED, 0, LINK_URL[Index]);
+			::AppendMenu(hmenu, MF_SEPARATOR, 0, nullptr);
+			::AppendMenu(
+				hmenu, MF_STRING, CMD_OPEN_LINK,
+				GetUIStringCached(IDS_UI_ABOUT_OPENLINK, TEXT("リンクを開く")));
+			::AppendMenu(
+				hmenu, MF_STRING, CMD_COPY_LINK,
+				GetUIStringCached(IDS_UI_ABOUT_COPYLINK, TEXT("アドレスをコピー")));
+			::SetMenuDefaultItem(hmenu, CMD_OPEN_LINK, FALSE);
+
+			::SetForegroundWindow(hDlg);
+			const int Cmd = static_cast<int>(::TrackPopupMenu(
+				hmenu, TPM_RETURNCMD | TPM_RIGHTBUTTON | TPM_NONOTIFY,
+				pt.x, pt.y, 0, hDlg, nullptr));
+			::DestroyMenu(hmenu);
+
+			if (Cmd == CMD_OPEN_LINK) {
+				OpenLink(hDlg, Index, true, true);
+			} else if (Cmd == CMD_COPY_LINK) {
+				CopyTextToClipboard(hDlg, LINK_URL[Index]);
+			}
+		}
+		return TRUE;
+
 	case WM_COMMAND:
 		switch (LOWORD(wParam)) {
 		case IDC_ABOUT_LINK:
 			if (HIWORD(wParam) == STN_CLICKED) {
-				TCHAR szText[MAX_INFO_TEXT];
+				const HWND hwndLink = ::GetDlgItem(hDlg, IDC_ABOUT_LINK);
+				POINT pt;
+				::GetCursorPos(&pt);
+				::ScreenToClient(hwndLink, &pt);
+				const int Index = GetLinkIndex(hwndLink, m_LinkFont, pt);
 
-				if (::GetDlgItemText(hDlg, IDC_ABOUT_LINK, szText, lengthof(szText)) > 0)
-					::ShellExecute(nullptr, TEXT("open"), szText, nullptr, nullptr, SW_SHOW);
+				const bool fWasActive = ::GetActiveWindow() == hDlg;
+				const bool fWasForeground = ::GetForegroundWindow() == hDlg;
+				OpenLink(hDlg, Index, fWasActive, fWasForeground);
 			}
 			return TRUE;
 
 		case IDOK:
 		case IDCANCEL:
 			::EndDialog(hDlg, LOWORD(wParam));
+			return TRUE;
+		}
+		break;
+
+	case WM_TIMER:
+		if (wParam == TIMER_LINK_FEEDBACK) {
+			::KillTimer(hDlg, TIMER_LINK_FEEDBACK);
+			if (const HWND hwndLink = ::GetDlgItem(hDlg, IDC_ABOUT_LINK))
+				::SetWindowText(hwndLink, GetLinkText().c_str());
 			return TRUE;
 		}
 		break;

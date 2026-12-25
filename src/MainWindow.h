@@ -62,6 +62,10 @@ namespace TVTest
 	constexpr UINT WM_APP_AUDIOLISTCHANGED       = WM_APP + 18;
 	constexpr UINT WM_APP_SPDIFPASSTHROUGHERROR  = WM_APP + 19;
 	constexpr UINT WM_APP_UPDATECLOCK            = WM_APP + 20;
+	// PBCNX: WM_APP_VIDEOAREA lets a plugin restrict video to a view RECT; null releases it (TVTEST_MESSAGE_SETVIDEOAREA).
+	// PBCNX: WM_APP_CLEARNOTIFICATIONBAR hides the notification bar now, UI thread only.
+	constexpr UINT WM_APP_VIDEOAREA              = WM_APP + 21;
+	constexpr UINT WM_APP_CLEARNOTIFICATIONBAR  = WM_APP + 22;
 
 	enum {
 		CONTAINER_ID_VIEW = 1,
@@ -183,7 +187,11 @@ namespace TVTest
 			LPCTSTR pszText,
 			unsigned int NotifyType,
 			CNotificationBar::MessageType MessageType = CNotificationBar::MessageType::Info,
-			bool fSkippable = false);
+			bool fSkippable = false,
+			bool fLarge = false,
+			bool fPersistent = false);
+
+	void PostClearNotificationBar();
 
 		static bool Initialize(HINSTANCE hinst);
 
@@ -198,6 +206,10 @@ namespace TVTest
 		void SetTheme(const Theme::CThemeManager *pThemeManager) override;
 
 	private:
+		void ShowNotificationBarInternal(
+			LPCTSTR pszText, CNotificationBar::MessageType Type,
+			DWORD Duration, bool fSkippable, bool fLarge, bool fPersistent = false);
+
 		enum {
 			TIMER_ID_UPDATE              = 0x0001U,
 			TIMER_ID_OSD                 = 0x0002U,
@@ -482,6 +494,8 @@ namespace TVTest
 			CNotificationBar::MessageType MessageType;
 			DWORD Duration;
 			bool fSkippable;
+			bool fLarge;
+			bool fPersistent = false;
 		};
 
 		static constexpr DWORD UPDATE_TIMER_INTERVAL = 500;
@@ -627,6 +641,7 @@ namespace TVTest
 		static const DirectShowFilterPropertyInfo m_DirectShowFilterPropertyList[];
 		static CMainWindow *m_pThis;
 		static HHOOK m_hHook;
+		static HWINEVENTHOOK m_hReorderHook;
 
 	// CUISkin
 		HWND GetMainWindow() const override { return m_hwnd; }
@@ -736,6 +751,9 @@ namespace TVTest
 			HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam,
 			UINT_PTR uIdSubclass, DWORD_PTR dwRefData);
 		static LRESULT CALLBACK HookProc(int nCode, WPARAM wParam, LPARAM lParam);
+		static void CALLBACK ReorderEventProc(
+			HWINEVENTHOOK hWinEventHook, DWORD Event, HWND hwnd,
+			LONG idObject, LONG idChild, DWORD idEventThread, DWORD dwmsEventTime);
 		static LRESULT CALLBACK MenuSubclassProc(
 			HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam,
 			UINT_PTR uIdSubclass, DWORD_PTR dwRefData);

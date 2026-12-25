@@ -19,6 +19,7 @@
 
 
 #include "stdafx.h"
+#include "Localization.h"
 #include "TVTest.h"
 #include "AppMain.h"
 #include "Logger.h"
@@ -153,6 +154,7 @@ bool CLogger::ReadSettings(CSettings &Settings)
 	BlockLock Lock(m_Lock);
 
 	Settings.Read(TEXT("OutputLogToFile"), &m_fOutputToFile);
+	Settings.Read(TEXT("CrashReporter"), &m_fCrashReporter);
 	if (m_fOutputToFile && m_LogList.size() > 0) {
 		SaveToFile(nullptr, true);
 	}
@@ -163,6 +165,7 @@ bool CLogger::ReadSettings(CSettings &Settings)
 bool CLogger::WriteSettings(CSettings &Settings)
 {
 	Settings.Write(TEXT("OutputLogToFile"), m_fOutputToFile);
+	Settings.Write(TEXT("CrashReporter"), m_fCrashReporter);
 	return true;
 }
 
@@ -430,9 +433,9 @@ INT_PTR CLogger::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			ListView_InsertColumn(hwndList, COLUMN_DUMMY + 1, &lvc);
 			lvc.fmt = LVCFMT_LEFT;
 			lvc.cx = 80;
-			lvc.pszText = const_cast<LPTSTR>(TEXT("日時"));
+			lvc.pszText = const_cast<LPTSTR>(GetUIStringCached(60525, TEXT("日時")));
 			ListView_InsertColumn(hwndList, COLUMN_TIME + 1, &lvc);
-			lvc.pszText = const_cast<LPTSTR>(TEXT("内容"));
+			lvc.pszText = const_cast<LPTSTR>(GetUIStringCached(60492, TEXT("内容")));
 			ListView_InsertColumn(hwndList, COLUMN_TEXT + 1, &lvc);
 			ListView_DeleteColumn(hwndList, COLUMN_DUMMY); // ダミーのダミーを削除
 
@@ -469,6 +472,7 @@ INT_PTR CLogger::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			m_Lock.Unlock();
 
 			DlgCheckBox_Check(hDlg, IDC_LOG_OUTPUTTOFILE, m_fOutputToFile);
+		DlgCheckBox_Check(hDlg, IDC_LOG_CRASHREPORTER, m_fCrashReporter);
 
 			AddControls({
 				{IDC_LOG_LIST,         AlignFlag::All},
@@ -494,14 +498,14 @@ INT_PTR CLogger::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 		case IDC_LOG_SAVE:
 			{
 				if (!SaveToFile(nullptr, false)) {
-					::MessageBox(hDlg, TEXT("保存ができません。"), nullptr, MB_OK | MB_ICONEXCLAMATION);
+					::MessageBox(hDlg, GetUIStringCached(60735, TEXT("保存ができません。")), nullptr, MB_OK | MB_ICONEXCLAMATION);
 				} else {
 					TCHAR szMessage[MAX_PATH + 64];
 
-					StringFormat(
+					StringVFormat(
 						szMessage,
-						TEXT("ログを \"{}\" に保存しました。"), m_DefaultLogFileName);
-					::MessageBox(hDlg, szMessage, TEXT("ログ保存"), MB_OK | MB_ICONINFORMATION);
+						GetUIStringCached(60863, TEXT("ログを \"{}\" に保存しました。")), m_DefaultLogFileName);
+					::MessageBox(hDlg, szMessage, GetUIStringCached(60864, TEXT("ログ保存")), MB_OK | MB_ICONINFORMATION);
 				}
 			}
 			return TRUE;
@@ -542,6 +546,13 @@ INT_PTR CLogger::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 		case PSN_APPLY:
 			{
 				const bool fOutput = DlgCheckBox_IsChecked(hDlg, IDC_LOG_OUTPUTTOFILE);
+				const bool fCrashReporter = DlgCheckBox_IsChecked(hDlg, IDC_LOG_CRASHREPORTER);
+
+				// Takes effect on the next run: the reporter's handlers are installed once at start-up.
+				if (fCrashReporter != m_fCrashReporter) {
+					m_fCrashReporter = fCrashReporter;
+					m_fChanged = true;
+				}
 
 				if (fOutput != m_fOutputToFile) {
 					BlockLock Lock(m_Lock);
