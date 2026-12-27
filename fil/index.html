@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fil">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TVTest-PHL Help (Filipino)</title>
+<meta name="description" content="Help sa Filipino para sa TVTest-PHL, isang libreng digital TV receiver para sa Windows, na ginawa para sa Pilipinas.">
+<link rel="alternate" hreflang="en" href="https://tvtest-phl.pbcnx.com/">
+<link rel="alternate" hreflang="fil" href="https://tvtest-phl.pbcnx.com/fil/">
+<style>
+:root{--bg:#f6f7f9;--ink:#1b2330;--dim:#566173;--line:#d5dae2;--card:#fff;--link:#0b5cad;--bar:linear-gradient(90deg,#c0c0c0 0 14.28%,#c0c000 0 28.57%,#00c0c0 0 42.85%,#00c000 0 57.14%,#c000c0 0 71.42%,#c00000 0 85.71%,#0000c0 0)}
+@media (prefers-color-scheme:dark){:root{--bg:#12161d;--ink:#e8ecf2;--dim:#a3aebf;--line:#2d3643;--card:#1a202a;--link:#7db8f5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif}
+.bar{height:10px;background:var(--bar)}
+main{max-width:44rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+h1{font-size:2.1rem;line-height:1.2;margin:0 0 .4rem}
+h2{font-size:1.3rem;margin:2.4rem 0 .6rem}
+p{margin:.6rem 0}
+img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px;margin:1.4rem 0}
+.lead{color:var(--dim);font-size:1.1rem}
+a{color:var(--link)}
+.note{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1rem 1.2rem;margin:1.6rem 0}
+.note p{margin:0}
+li{margin:.45rem 0}
+footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;color:var(--dim);font-size:.92rem}
+nav ol{margin:0;padding-left:1.5rem}
+h2{scroll-margin-top:1rem}
+code,pre{font-family:Consolas,"Cascadia Mono",monospace;font-size:.92em}
+code{overflow-wrap:anywhere}
+pre{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:.8rem 1rem;overflow-x:auto}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:1rem 0}
+th,td{border-bottom:1px solid var(--line);padding:.55rem .8rem .55rem 0;text-align:left;vertical-align:top}
+</style>
+</head>
+<body>
+<div class="bar"></div>
+<main>
+<h1>TVTest-PHL Help</h1>
+<p class="lead">Ang TVTest-PHL ay libreng digital TV receiver para sa Windows, na ginawa para sa Pilipinas.</p>
+<p><a href="../" lang="en" hreflang="en">English</a> · Filipino</p>
+<img src="../main.png" width="1254" height="755" alt="Ang TVTest-PHL habang pinapanood ang PBCNX test channel">
+<p><a href="https://github.com/PBCNX/TVTest-PHL/releases"><strong>I-download ang TVTest-PHL</strong></a></p>
+<p>English ang mga button at menu ng programa, kaya English din ang mga pangalan nila rito.</p>
+
+<nav class="note" aria-label="Nasa page na ito">
+<ol>
+<li><a href="#need">Mga kailangan</a></li>
+<li><a href="#start">Start</a></li>
+<li><a href="#area">EWBS Area</a></li>
+<li><a href="#scan">Mag-scan ng mga channel</a></li>
+<li><a href="#watch">Manood gamit ang TVTest-PHL</a></li>
+<li><a href="#record">Record at Play</a></li>
+<li><a href="#tuner">Magdagdag o magpalit ng tuner</a></li>
+<li><a href="#trouble">Kung may problema...</a></li>
+<li><a href="#known">Mga known na issues</a></li>
+<li><a href="#report">I-report ang mga issue at problema</a></li>
+<li><a href="#remove">I-uninstall ang TVTest-PHL</a></li>
+</ol>
+</nav>
+
+<h2 id="need">1. Mga kailangan</h2>
+<ul>
+<li>PC na may 64-bit na Windows 10 o Windows 11.</li>
+<li>TV tuner at ang <strong>BonDriver</strong> nito. Maliit na file ito (<code>BonDriver_*.dll</code>) na nagko-connect sa TVTest-PHL at sa tuner mo. Hindi kasama sa download ang tuner at ang BonDriver. Kunin ang BonDriver sa maker ng tuner mo, o sa project nito. Dapat <strong>64-bit (x64)</strong> ang version. Hindi gagana sa TVTest-PHL ang 32-bit na BonDriver.</li>
+</ul>
+
+<h2 id="start">2. Start</h2>
+<ol>
+<li>I-unzip ang download sa sariling folder, halimbawa <code>C:\TVTest-PHL</code>. Dapat magkakasama ang lahat ng file.</li>
+<li>I-open ang <strong>TVTest-PHL.exe</strong>. Puwedeng lumabas ang "Windows protected your PC", dahil walang code signature ang file. Kung gusto mo munang i-check ang download, i-compare ang SHA-256 nito sa nasa download page. Tapos piliin ang <strong>More info</strong>, tapos <strong>Run anyway</strong>.</li>
+<li>Lalabas ang <strong>Initial Settings</strong> screen. I-set ang mga ito, tapos i-click ang <strong>OK</strong>:</li>
+</ol>
+<div class="scroll"><table>
+<tr><th scope="col">Setting</th><th scope="col">Ano ang pipiliin</th></tr>
+<tr><td>BonDriver</td><td>Ang file ng tuner mo. Kung wala ito sa list, i-click ang <strong>...</strong> para hanapin.</td></tr>
+<tr><td>MPEG-2, H.264 at H.265 decoder</td><td>Iwan sa <strong>Auto</strong>. Kung "&lt;No decoder found&gt;" ang nakasulat sa H.265, okay lang 'yon: H.264 ang gamit ng digital TV sa Pilipinas.</td></tr>
+<tr><td>Video renderer</td><td>Iwan sa <strong>EVR</strong>.</td></tr>
+<tr><td>Language at Region</td><td>Nakapili na ang <strong>English</strong> at <strong>Philippines</strong>.</td></tr>
+<tr><td>Recording folder</td><td>Dito mase-save ang mga recording mo. Usually, sa Videos folder mo.</td></tr>
+</table></div>
+<p>Puwede mong palitan ang lahat ng ito sa Settings. <strong>Para i-open ang Settings, i-right-click ang picture at piliin ang Settings.</strong> Walang menu bar sa itaas ng window.</p>
+
+<h2 id="area">3. EWBS Area</h2>
+<p>I-open ang <strong>Settings, PHL Region</strong> at piliin kung saan ang lokasyon mo. Kung nasa list ang syudad mo, piliin ito. Kung wala, piliin ang probinsya. Dito tinitingnan ng TVTest-PHL kung ang isang Alerto o Emergency Warning (EWBS) ay para sa iyong lugar. Kung wala kang piniling lugar, lalabas lahat ng mga alerto.</p>
+<img src="../phl-region.png" alt="Ang PHL Region page sa Settings, na may naka-select na lokasyon sa Manila">
+
+<h2 id="scan">4. Mag-scan ng mga channel</h2>
+<ol>
+<li>I-right-click ang picture at piliin ang <strong>Settings</strong>, tapos <strong>Channel scan</strong>.</li>
+<li>I-click ang <strong>Start scan</strong> at hintayin na matapos.</li>
+<li>I-click ang <strong>OK</strong> sa Settings. Ito lang ang magse-save ng mga channel mo. Kapag <strong>Cancel</strong> ang na-click mo sa Settings, mawawala ang bagong list.</li>
+</ol>
+
+<h2 id="watch">5. Manood gamit ang TVTest-PHL</h2>
+<p>Pumili ng channel sa <strong>Channel</strong> menu, o sa channel button sa status bar.</p>
+<p>May dalawang extra na kailangan ng plugin. Separate ang download ng mga ito. Ilagay ang mga plugin file (<code>.tvtp</code>) sa folder na <code>Plugins</code>, katabi ng TVTest-PHL.exe, tapos i-restart ang programa.</p>
+<ul>
+<li><strong>Captions:</strong> TVCaptionMod2-PHL.</li>
+<li><strong>Data pages:</strong> TVTDataBroadcastingWV2-PHL. Pindutin ang <strong>d</strong> sa channel na may data page.</li>
+</ul>
+<p>Ito ang Philippine version namin ng dalawang plugin. Coming soon pa lang; wala pang download ngayon.</p>
+
+<h2 id="record">6. Record at Play</h2>
+<p>I-click ang record button sa status bar, o piliin ang <strong>Start/stop recording</strong> sa menu. Ganoon din para mag-stop. <code>.ts</code> files ang mga recording, at nase-save sa folder na naka-set sa <strong>Settings, Recording</strong>.</p>
+<p>Para i-play ang recording sa TVTest-PHL, kailangan mo ang TvtPlay plugin at ang <code>BonDriver_UDP.dll</code>. Kailangan i-download ang mga ito separately. Ilagay ang TvtPlay (<code>TvtPlay.tvtp</code>) sa Plugins folder, gaya ng nasa number 5. Ilagay ang BonDriver_UDP.dll sa <strong>BonDriver search folder</strong>. Makikita mo kung aling folder ito sa <strong>Settings</strong>, sa loob ng <strong>General</strong>. Kung blangko ang setting na 'yon, ilagay ang file sa folder kung saan nakalagay ang TVTest-PHL.exe (kadalasan, sa mismong folder na in-unzip mo). Tapos mag-open ng command prompt sa folder ng TVTest-PHL at i-run ito:</p>
+<pre>TVTest-PHL.exe /d BonDriver_UDP.dll "D:\recordings\example.ts"</pre>
+
+<h2 id="tuner">7. Magdagdag o magpalit ng tuner</h2>
+<ol>
+<li>Ilagay ang bagong BonDriver, at ang mga file na kasama nito, sa isang folder sa PC mo.</li>
+<li>Sa <strong>Settings, General</strong>, i-set ang <strong>BonDriver search folder</strong> sa folder na 'yon at i-click ang <strong>OK</strong>. Tapos i-close ang programa at i-open ulit.</li>
+<li>Sa <strong>Settings, General</strong>, sa ilalim ng <strong>Default BonDriver</strong>, piliin ang <strong>Specified BonDriver</strong> at ang tuner mo. I-click ang <strong>OK</strong>.</li>
+<li>Mag-<a href="#scan">channel scan</a> ulit.</li>
+</ol>
+
+<h2 id="trouble">8. Kung may problema...</h2>
+<ul>
+<li><strong>May sound pero walang picture.</strong> I-open ang <strong>Settings, Video</strong> at pumili ng ibang H.264/AVC decoder o ibang video renderer. Tapos i-try ulit ang channel.</li>
+<li><strong>"Cannot initialize the BonDriver".</strong> I-set ang BonDriver search folder sa folder kung nasaan ang file ng tuner mo, gaya ng nasa number 7, tapos i-restart ang programa.</li>
+</ul>
+
+<h2 id="known">9. Mga known na issues sa 0.1.0</h2>
+<ul>
+<li>Puwedeng advanced nang 8 oras ang relo sa data page ng TV5.</li>
+<li>Puwedeng maputol ang text sa About box kapag pinalitan mo ang display scaling ng Windows habang naka-open ang programa (nakita sa 150%).</li>
+<li>Lalabas lang ang file na <code>TVTest-PHL.exceptions.txt</code> katabi ng programa kung naka-check ang <strong>Write crash reports</strong> sa <strong>Settings, Log</strong>. Hindi ibig sabihin na nag-crash ang programa.</li>
+</ul>
+
+<h2 id="report">10. I-report ang mga issue at problema</h2>
+<p>Kung may problema, sabihin niyo lang sa amin sa <a href="https://github.com/PBCNX/TVTest-PHL/issues">GitHub Issues</a>. Puwedeng Filipino o English. Kailangan ng libreng GitHub account, at mababasa ng lahat ang isusulat niyo. Isama ang mga ito:</p>
+<ol>
+<li>Program version. Nasa <strong>About</strong> dialog box ito.</li>
+<li>Ano ang gamit mong tuner, at ang pangalan ng BonDriver.</li>
+<li>Ano ang mga ginawa mo, ano ang in-expect mo, at ano ang nangyari.</li>
+<li>Screenshot, kung meron. Paki-hide na lang ang private information.</li>
+</ol>
+<p><strong>Babala:</strong> huwag mag-upload ng recording ng mga TV program.</p>
+
+<h2 id="remove">11. I-uninstall ang TVTest-PHL</h2>
+<p><strong>Burahin mo lang ang folder.</strong></p>
+<p>Walang installer, kaya kailangan mo lang burahin ang folder. Pero dapat naka-close ang TVTest-PHL.</p>
+<p>Kung may mga settings ka na gusto mong itago, ilipat muna ang mga file na ito sa ibang folder:</p>
+<ol>
+<li><code>TVTest-PHL.ini</code>: ang mga settings mo.</li>
+<li><code>TVTest-PHL.tvfavorites</code>: ang mga favorite channel mo, kung meron.</li>
+<li>Ang file na <code>.ch2</code> na kapangalan ng BonDriver mo: ang list ng mga channel. Katabi ito ng BonDriver.</li>
+</ol>
+<p>Ang mga picture na kinapture mo ay nasa program folder ng TVTest-PHL, unless pinalitan mo ang folder nito.</p>
+<p>Ang mga recording naman ay nasa folder na pinili mo. Hindi sila mabubura, unless sa program folder mo rin sila sine-save.</p>
+
+<h2>Source code</h2>
+<p><a href="https://github.com/PBCNX/TVTest-PHL">TVTest-PHL sa GitHub</a></p>
+
+<footer>
+<p>Based ang TVTest-PHL sa TVTest ni DBCTRADO. Naka-release ito under the GNU General Public License, version 2 or later. Hindi ito official release ng TVTest.</p>
+</footer>
+</main>
+</body>
+</html>
