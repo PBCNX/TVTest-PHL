@@ -76,22 +76,27 @@ th,td{border-bottom:1px solid var(--line);padding:.55rem .8rem .55rem 0;text-ali
 <tr><td>Language and Region</td><td><strong>English</strong> and <strong>Philippines</strong> are already chosen.</td></tr>
 <tr><td>Recording folder</td><td>Where your recordings go. The usual place is your Videos folder.</td></tr>
 </table></div>
-<p>You can change all of these later in Settings.</p>
+<p>You can change all of these later in Settings. <strong>To open Settings, right-click the picture and choose Settings.</strong> There is no menu bar at the top of the window.</p>
 
 <h2 id="area">3. Your area, for emergency warnings</h2>
 <p>Open <strong>Settings, PHL Region</strong> and choose your province. In Metro Manila, choose your city or town instead. A few other large cities, such as Baguio, Cebu City and Davao City, are listed by name too. Emergency warnings (EWBS) are matched against it. Without a location, every warning is shown and none is marked as yours.</p>
 <img src="phl-region.png" alt="The PHL Region page in Settings, with a location in Manila chosen">
 
 <h2 id="scan">4. Find the channels</h2>
-<p>Open <strong>Settings, Channel scan</strong> and click <strong>Start scan</strong>.</p>
+<ol>
+<li>Right-click the picture and choose <strong>Settings</strong>, then <strong>Channel scan</strong>.</li>
+<li>Click <strong>Start scan</strong> and wait until it ends.</li>
+<li>Click <strong>OK</strong> in Settings. Only this saves your channels. If you click <strong>Cancel</strong> in Settings, the new list is lost.</li>
+</ol>
 
 <h2 id="watch">5. Watch</h2>
 <p>Choose a channel from the <strong>Channel</strong> menu or the channel button on the status bar.</p>
 <p>Two extras need their own plugins, which are separate downloads. Put the plugin files (<code>.tvtp</code>) in a folder named <code>Plugins</code> beside TVTest-PHL.exe, then start the program again.</p>
 <ul>
-<li><strong>Captions:</strong> the TVCaptionMod2 plugin.</li>
-<li><strong>Data pages:</strong> the TVTDataBroadcastingWV2 plugin. Press <strong>d</strong> on a channel that has a data page.</li>
+<li><strong>Captions:</strong> TVCaptionMod2-PHL.</li>
+<li><strong>Data pages:</strong> TVTDataBroadcastingWV2-PHL. Press <strong>d</strong> on a channel that has a data page.</li>
 </ul>
+<p>These are our Philippine versions of the two plugins. They are coming; there is no download yet.</p>
 
 <h2 id="record">6. Record and play back</h2>
 <p>Click the record button on the status bar, or choose <strong>Start/stop recording</strong> from the menu. Do the same to stop. Recordings are <code>.ts</code> files, saved in the folder set in <strong>Settings, Recording</strong>.</p>
@@ -101,9 +106,9 @@ th,td{border-bottom:1px solid var(--line);padding:.55rem .8rem .55rem 0;text-ali
 <h2 id="tuner">7. Add or change a tuner</h2>
 <ol>
 <li>Put the new BonDriver and the files that came with it in a folder on your PC.</li>
-<li>In <strong>Settings, General</strong>, set <strong>BonDriver search folder</strong> to that folder and click <strong>OK</strong>. Restart the program if it asks.</li>
-<li>In <strong>Settings, General</strong>, under <strong>Default BonDriver</strong>, choose <strong>Specified BonDriver</strong> and pick your tuner.</li>
-<li>Run a channel scan again.</li>
+<li>In <strong>Settings, General</strong>, set <strong>BonDriver search folder</strong> to that folder and click <strong>OK</strong>. Then close the program and start it again.</li>
+<li>In <strong>Settings, General</strong>, under <strong>Default BonDriver</strong>, choose <strong>Specified BonDriver</strong> and pick your tuner. Click <strong>OK</strong>.</li>
+<li>Run a <a href="#scan">channel scan</a> again.</li>
 </ol>
 
 <h2 id="trouble">8. If something goes wrong</h2>
@@ -116,7 +121,7 @@ th,td{border-bottom:1px solid var(--line);padding:.55rem .8rem .55rem 0;text-ali
 <ul>
 <li>The clock inside TV5's data page can be 8 hours ahead.</li>
 <li>The text in the About box can be cut off after you change the Windows display scaling while the program runs (seen at 150%).</li>
-<li>A file named <code>TVTest-PHL.exceptions.txt</code> appears beside the program only if you turn on the crash reporter in <strong>Settings, Log</strong>. It does not mean that the program crashed.</li>
+<li>A file named <code>TVTest-PHL.exceptions.txt</code> appears beside the program only if you check <strong>Write crash reports</strong> in <strong>Settings, Log</strong>. It does not mean that the program crashed.</li>
 </ul>
 
 <h2 id="report">10. Report a problem</h2>
@@ -130,7 +135,7 @@ th,td{border-bottom:1px solid var(--line);padding:.55rem .8rem .55rem 0;text-ali
 <p>Please do not upload recordings of TV programs. They belong to the stations.</p>
 
 <h2 id="remove">11. Remove the program</h2>
-<p>Delete its folder. There is no installer. Your recordings stay where you saved them, unless that is the same folder.</p>
+<p>There is no installer, so you only delete the folder. Close the program first, and move out anything you want to keep: <strong>pictures you captured are saved in the program's folder</strong>, unless you chose another one. Your recordings stay in the folder you chose, unless that is the same folder.</p>
 
 <h2>Source code</h2>
 <p><a href="https://github.com/PBCNX/TVTest-PHL">TVTest-PHL on GitHub</a></p>
