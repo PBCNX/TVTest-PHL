@@ -23,22 +23,37 @@ void SetUIStringHostApp(CAppMain *pApp)
 
 String GetUIString(UINT ID, LPCTSTR pszFallback)
 {
+	return GetUIStringWithLength(
+		ID, pszFallback, pszFallback != nullptr ? static_cast<size_t>(::lstrlen(pszFallback)) : 0);
+}
+
+
+String GetUIStringWithLength(UINT ID, LPCTSTR pszFallback, size_t Length)
+{
 	if (g_pUIStringHostApp == nullptr)
-		return String(pszFallback != nullptr ? pszFallback : TEXT(""));
+		return pszFallback != nullptr ? String(pszFallback, Length) : String();
 
 	const HINSTANCE hInst = g_pUIStringHostApp->GetResourceInstance();
 
 	if (hInst != nullptr) {
-		TCHAR szText[512];
-		if (::LoadString(hInst, ID, szText, lengthof(szText)) > 0)
-			return String(szText);
+		TCHAR szText[1024];
+		const int Loaded = ::LoadString(hInst, ID, szText, lengthof(szText));
+		if (Loaded > 0)
+			return String(szText, static_cast<size_t>(Loaded));
 	}
 
-	return String(pszFallback != nullptr ? pszFallback : TEXT(""));
+	return pszFallback != nullptr ? String(pszFallback, Length) : String();
 }
 
 
 LPCTSTR GetUIStringCached(UINT ID, LPCTSTR pszFallback)
+{
+	return GetUIStringCachedWithLength(
+		ID, pszFallback, pszFallback != nullptr ? static_cast<size_t>(::lstrlen(pszFallback)) : 0);
+}
+
+
+LPCTSTR GetUIStringCachedWithLength(UINT ID, LPCTSTR pszFallback, size_t Length)
 {
 	// No lookup before the app exists: re-entering GetAppClass()'s static deadlocks. No host: return the fallback uncached.
 	if (g_pUIStringHostApp == nullptr)
@@ -49,7 +64,25 @@ LPCTSTR GetUIStringCached(UINT ID, LPCTSTR pszFallback)
 	std::lock_guard<std::mutex> Lock(CacheLock);
 	auto it = Cache.find(ID);
 	if (it == Cache.end())
-		it = Cache.emplace(ID, GetUIString(ID, pszFallback)).first;
+		it = Cache.emplace(ID, GetUIStringWithLength(ID, pszFallback, Length)).first;
+	return it->second.c_str();
+}
+
+
+LPCTSTR GetUIStringFilterCachedWithLength(UINT ID, LPCTSTR pszFallback, size_t Length)
+{
+	// OPENFILENAME reads the filter until two NULs; keep a trailing NUL of our own
+	// because LoadString's count does not include one (and rc.exe drops the last \0).
+	static std::mutex CacheLock;
+	static std::map<UINT, String> Cache;
+	std::lock_guard<std::mutex> Lock(CacheLock);
+	auto it = Cache.find(ID);
+	if (it == Cache.end()) {
+		String Text = GetUIStringWithLength(ID, pszFallback, Length);
+		if (Text.empty() || Text.back() != TEXT('\0'))
+			Text.push_back(TEXT('\0'));
+		it = Cache.emplace(ID, std::move(Text)).first;
+	}
 	return it->second.c_str();
 }
 

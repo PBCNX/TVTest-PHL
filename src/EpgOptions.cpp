@@ -387,7 +387,7 @@ INT_PTR CEpgOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 					szFileName, lengthof(szFileName));
 				InitOpenFileName(&ofn);
 				ofn.hwndOwner = hDlg;
-				ofn.lpstrFilter = TEXT("すべてのファイル\0*.*\0");
+				ofn.lpstrFilter = GetUIStringFilterCached(61012, TEXT("すべてのファイル\0*.*\0"));
 				ofn.lpstrFile = szFileName;
 				ofn.nMaxFile = lengthof(szFileName);
 				if (szFileName[0] == '\0' || ::PathIsFileSpec(szFileName)) {
@@ -437,7 +437,7 @@ INT_PTR CEpgOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 				::GetDlgItemText(hDlg, IDC_LOGOOPTIONS_DATAFILENAME, szFileName, lengthof(szFileName));
 				InitOpenFileName(&ofn);
 				ofn.hwndOwner = hDlg;
-				ofn.lpstrFilter = TEXT("すべてのファイル\0*.*\0");
+				ofn.lpstrFilter = GetUIStringFilterCached(61012, TEXT("すべてのファイル\0*.*\0"));
 				ofn.lpstrFile = szFileName;
 				ofn.nMaxFile = lengthof(szFileName);
 				if (szFileName[0] == '\0' || ::PathIsFileSpec(szFileName)) {

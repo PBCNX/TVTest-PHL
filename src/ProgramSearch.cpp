@@ -1520,7 +1520,7 @@ INT_PTR CEventSearchSettingsDialog::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam,
 				TCHAR szText[lengthof(szName) + 64];
 				StringVFormat(
 					szText, GetUIStringCached(60906, TEXT("設定 \"{}\" を{}しました。")),
-					szName, pSettings == nullptr ? GetUIStringCached(60560, TEXT("保存")) : TEXT("上書き"));
+					szName, pSettings == nullptr ? GetUIStringCached(60560, TEXT("保存")) : GetUIStringCached(61017, TEXT("上書き")));
 				::MessageBox(hDlg, szText, GetUIStringCached(60746, TEXT("設定の保存")), MB_OK | MB_ICONINFORMATION);
 			}
 			return TRUE;
@@ -2147,7 +2147,7 @@ INT_PTR CProgramSearchDialog::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 				NMLVEMPTYMARKUP *pnmMarkup = reinterpret_cast<NMLVEMPTYMARKUP*>(lParam);
 
 				pnmMarkup->dwFlags = EMF_CENTERED;
-				StringCopy(pnmMarkup->szMarkup, L"検索された番組はありません");
+				StringCopy(pnmMarkup->szMarkup, GetUIStringCached(61018, TEXT("検索された番組はありません")));
 				::SetWindowLongPtr(hDlg, DWLP_MSGRESULT, TRUE);
 			}
 			return TRUE;

@@ -1581,9 +1581,10 @@ LRESULT CMainWindow::OnMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lPara
 			m_App.CoreEngine.ResetViewer();
 
 			ShowMessage(
-				TEXT("S/PDIFパススルー出力ができません。\n")
-				TEXT("デバイスがパススルー出力に対応しているか、\n")
-				TEXT("またパススルー出力できるように設定されているか確認してください。"),
+				GetUIStringCached(61003,
+					TEXT("S/PDIFパススルー出力ができません。\n")
+					TEXT("デバイスがパススルー出力に対応しているか、\n")
+					TEXT("またパススルー出力できるように設定されているか確認してください。")),
 				GetUIStringCached(60419, TEXT("S/PDIFパススルー出力エラー")),
 				MB_OK | MB_ICONEXCLAMATION);
 		}

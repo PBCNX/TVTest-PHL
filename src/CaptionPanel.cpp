@@ -337,9 +337,10 @@ void CCaptionPanel::OnCommand(int Command)
 				InitOpenFileName(&ofn);
 				ofn.hwndOwner = m_hwnd;
 				ofn.lpstrFilter =
-					TEXT("テキストファイル(UTF-16 LE)(*.*)\0*.*\0")
-					TEXT("テキストファイル(UTF-8)(*.*)\0*.*\0")
-					TEXT("テキストファイル(Shift_JIS)(*.*)\0*.*\0");
+					GetUIStringFilterCached(61008,
+						TEXT("テキストファイル(UTF-16 LE)(*.*)\0*.*\0")
+						TEXT("テキストファイル(UTF-8)(*.*)\0*.*\0")
+						TEXT("テキストファイル(Shift_JIS)(*.*)\0*.*\0"));
 				ofn.nFilterIndex = static_cast<int>(m_SaveCharEncoding) + 1;
 				ofn.lpstrFile = szFileName;
 				ofn.nMaxFile = lengthof(szFileName);

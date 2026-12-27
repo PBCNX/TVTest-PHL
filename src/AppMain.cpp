@@ -1196,11 +1196,14 @@ int CAppMain::Main(HINSTANCE hInstance, LPCTSTR pszCmdLine, int nCmdShow)
 		}
 		if (!CmdLineOptions.m_fSingleTask) {
 			if (!Core.IsSilent()) {
+				const String Message =
+					String(APP_NAME) + GetUIStringCached(61006,
+						TEXT(" は既に起動しています。\n")
+						TEXT("ウィンドウが見当たらない場合はタスクマネージャに隠れていますので\n")
+						TEXT("強制終了させてください。"));
 				::MessageBox(
 					nullptr,
-					APP_NAME TEXT(" は既に起動しています。\n")
-					TEXT("ウィンドウが見当たらない場合はタスクマネージャに隠れていますので\n")
-					TEXT("強制終了させてください。"),
+					Message.c_str(),
 					APP_NAME,
 					MB_OK | MB_ICONEXCLAMATION);
 			}
@@ -1613,8 +1616,9 @@ int CAppMain::Main(HINSTANCE hInstance, LPCTSTR pszCmdLine, int nCmdShow)
 		} else if (m_fFirstExecute
 				&& ChannelManager.GetFileAllChannelList()->NumChannels() == 0) {
 			if (MainWindow.ShowMessage(
-						TEXT("最初にチャンネルスキャンを行うことをおすすめします。\r\n")
-						TEXT("今すぐチャンネルスキャンを行いますか?"),
+						GetUIStringCached(60997,
+							TEXT("最初にチャンネルスキャンを行うことをおすすめします。\r\n")
+							TEXT("今すぐチャンネルスキャンを行いますか?")),
 						GetUIStringCached(60634, TEXT("チャンネルスキャンの確認")),
 						MB_YESNO | MB_ICONINFORMATION) == IDYES) {
 				ShowOptionDialog(MainWindow.GetHandle(), COptionDialog::PAGE_CHANNELSCAN);

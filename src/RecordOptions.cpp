@@ -242,9 +242,10 @@ bool CRecordOptions::ConfirmServiceChange(HWND hwndOwner, const CRecordManager *
 	if (pRecordManager->GetCurServiceOnly()) {
 		if (::MessageBox(
 					hwndOwner,
-					TEXT("現在のサービスのみ録画中です。\r\n")
-					TEXT("サービスの変更をすると正常に再生できなくなるかも知れません。\r\n")
-					TEXT("サービスを変更しますか?"),
+					GetUIStringCached(61004,
+						TEXT("現在のサービスのみ録画中です。\r\n")
+						TEXT("サービスの変更をすると正常に再生できなくなるかも知れません。\r\n")
+						TEXT("サービスを変更しますか?")),
 					GetUIStringCached(60010, TEXT("変更の確認")),
 					MB_OKCANCEL | MB_DEFBUTTON2 | MB_ICONEXCLAMATION) != IDOK)
 			return false;
@@ -292,9 +293,10 @@ bool CRecordOptions::ConfirmExit(HWND hwndOwner, const CRecordManager *pRecordMa
 	if (pRecordManager->IsReserved()) {
 		if (::MessageBox(
 					hwndOwner,
-					TEXT("録画の設定がされています。\r\n")
-					TEXT("終了すると録画は行われません。\r\n")
-					TEXT("終了してもいいですか?"),
+					GetUIStringCached(61005,
+						TEXT("録画の設定がされています。\r\n")
+						TEXT("終了すると録画は行われません。\r\n")
+						TEXT("終了してもいいですか?")),
 					GetUIStringCached(60002, TEXT("終了の確認")),
 					MB_OKCANCEL | MB_DEFBUTTON2 | MB_ICONEXCLAMATION) != IDOK)
 			return false;
@@ -504,8 +506,9 @@ INT_PTR CRecordOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
 				const CAppMain::CreateDirectoryResult CreateDirResult =
 					GetAppClass().CreateDirectory(
 						hDlg, SaveFolder.c_str(),
-						TEXT("録画ファイルの保存先フォルダ \"{}\" がありません。\n")
-						TEXT("作成しますか?"));
+						GetUIStringCached(60021,
+							TEXT("録画ファイルの保存先フォルダ \"{}\" がありません。\n")
+							TEXT("作成しますか?")));
 				if (CreateDirResult == CAppMain::CreateDirectoryResult::Error) {
 					SettingError();
 					SetDlgItemFocus(hDlg, IDC_RECORDOPTIONS_SAVEFOLDER);

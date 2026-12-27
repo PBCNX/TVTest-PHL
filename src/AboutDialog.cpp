@@ -268,7 +268,8 @@ INT_PTR CAboutDialog::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 
 			const int Gap = rcInfo.top - rcHeader.bottom;
 			const int HeaderHeight = rcHeader.bottom - rcHeader.top;
-			const int Width = std::max(
+			const int TextPadding = m_StyleScaling.DipToPixels(12);
+			const int Width = TextPadding + std::max(
 				std::max(rcInfo.right - rcInfo.left, rcText.right),
 				rcHeaderText.right);
 			const int InfoTop = rcHeader.bottom + Gap;

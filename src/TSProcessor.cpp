@@ -291,7 +291,7 @@ bool CTSProcessor::ShowPropertyPage(HWND hwndOwner, HINSTANCE hinst)
 				hr = m_pTSProcessor->QueryInterface(IID_IUnknown, reinterpret_cast<void**>(&pObject));
 				if (SUCCEEDED(hr)) {
 					hr = ::OleCreatePropertyFrame(
-						hwndOwner, 0, 0, L"プロパティ",
+						hwndOwner, 0, 0, GetUIStringCached(61019, TEXT("プロパティ")),
 						1, &pObject, Pages.cElems, Pages.pElems,
 						::GetUserDefaultLCID(),
 						0, nullptr);

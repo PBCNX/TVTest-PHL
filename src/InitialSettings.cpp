@@ -205,8 +205,9 @@ INT_PTR CInitialSettings::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lP
 				InitOpenFileName(&ofn);
 				ofn.hwndOwner = hDlg;
 				ofn.lpstrFilter =
-					TEXT("BonDriver(BonDriver*.dll)\0BonDriver*.dll\0")
-					TEXT("すべてのファイル\0*.*\0");
+					GetUIStringFilterCached(61007,
+						TEXT("BonDriver(BonDriver*.dll)\0BonDriver*.dll\0")
+						TEXT("すべてのファイル\0*.*\0"));
 				ofn.lpstrFile = szFileName;
 				ofn.nMaxFile = lengthof(szFileName);
 				ofn.lpstrInitialDir = InitDir.c_str();
@@ -238,7 +239,12 @@ INT_PTR CInitialSettings::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lP
 					DlgComboBox_GetCount(hDlg, IDC_INITIALSETTINGS_H264DECODER) > 1;
 				const bool fH265Decoder =
 					DlgComboBox_GetCount(hDlg, IDC_INITIALSETTINGS_H265DECODER) > 1;
-				if (!fMpeg2Decoder || !fH264Decoder || !fH265Decoder) {
+				const int SelectedRegion =
+					static_cast<int>(DlgComboBox_GetCurSel(hDlg, IDC_INITIALSETTINGS_REGION));
+				const bool fPhilippineRegion =
+					SelectedRegion == static_cast<int>(CRegionOptions::Region::Philippines);
+				const bool fMissingH265 = !fH265Decoder && !fPhilippineRegion;
+				if (!fMpeg2Decoder || !fH264Decoder || fMissingH265) {
 					String Codecs, Message;
 					if (!fMpeg2Decoder)
 						Codecs = TEXT("MPEG-2");
@@ -247,15 +253,16 @@ INT_PTR CInitialSettings::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lP
 							Codecs += TEXT("/");
 						Codecs += TEXT("H.264(AVC)");
 					}
-					if (!fH265Decoder) {
+					if (fMissingH265) {
 						if (!Codecs.empty())
 							Codecs += TEXT("/");
 						Codecs += TEXT("H.265(HEVC)");
 					}
-					StringFormat(
+					StringVFormat(
 						&Message,
-						TEXT("{0} のデコーダが見付からないため、{0} の映像は再生できません。\n")
-						TEXT("映像を再生するにはデコーダをインストールしてください。"),
+						GetUIStringCached(61001,
+							TEXT("{0} のデコーダが見付からないため、{0} の映像は再生できません。\n")
+							TEXT("映像を再生するにはデコーダをインストールしてください。")),
 						Codecs);
 					::MessageBox(hDlg, Message.c_str(), GetUIStringCached(60423, TEXT("お知らせ")), MB_OK | MB_ICONINFORMATION);
 				}
@@ -282,10 +289,11 @@ INT_PTR CInitialSettings::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lP
 				} ConflictList[] = {
 					{
 						TEXT("CyberLink"), LibISDB::DirectShow::VideoRenderer::RendererType::Default,
-						TEXT("CyberLink のデコーダとデフォルトレンダラの組み合わせで、\n")
-						TEXT("一部の番組で比率がおかしくなる現象が出る事があるため、\n")
-						TEXT("レンダラをデフォルト以外にすることをお奨めします。\n")
-						TEXT("現在の設定を変更しますか?")
+						GetUIStringCached(61002,
+							TEXT("CyberLink のデコーダとデフォルトレンダラの組み合わせで、\n")
+							TEXT("一部の番組で比率がおかしくなる現象が出る事があるため、\n")
+							TEXT("レンダラをデフォルト以外にすることをお奨めします。\n")
+							TEXT("現在の設定を変更しますか?"))
 					},
 				};
 				for (const auto &e : ConflictList) {
@@ -337,11 +345,9 @@ INT_PTR CInitialSettings::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lP
 						&& Language <= CGeneralOptions::LANGUAGE_ENGLISH)
 					m_Language = static_cast<CGeneralOptions::Language>(Language);
 
-				const int Region =
-					static_cast<int>(DlgComboBox_GetCurSel(hDlg, IDC_INITIALSETTINGS_REGION));
-				if (Region >= static_cast<int>(CRegionOptions::Region::Philippines)
-						&& Region <= static_cast<int>(CRegionOptions::Region::Japan))
-					m_Region = static_cast<CRegionOptions::Region>(Region);
+				if (SelectedRegion >= static_cast<int>(CRegionOptions::Region::Philippines)
+						&& SelectedRegion <= static_cast<int>(CRegionOptions::Region::Japan))
+					m_Region = static_cast<CRegionOptions::Region>(SelectedRegion);
 			}
 			[[fallthrough]];
 		case IDCANCEL:

@@ -13,7 +13,7 @@ by DBCTRADO.
 You need 64-bit Windows 10 or 11, a TV tuner and its BonDriver. The tuner and the BonDriver are not
 included.
 
-- **Download:** coming soon.
+- **Download:** [Releases](https://github.com/PBCNX/TVTest-PHL/releases)
 - **Instructions:** [tvtest-phl.pbcnx.com](https://tvtest-phl.pbcnx.com/)
 - **Changes:** [docs/CHANGELOG.md](docs/CHANGELOG.md)
 

@@ -91,7 +91,19 @@ namespace TVTest {
 
 	String GetUIString(UINT ID, LPCTSTR pszFallback);
 
+	String GetUIStringWithLength(UINT ID, LPCTSTR pszFallback, size_t Length);
+
 	LPCTSTR GetUIStringCached(UINT ID, LPCTSTR pszFallback);
+
+	LPCTSTR GetUIStringCachedWithLength(UINT ID, LPCTSTR pszFallback, size_t Length);
+
+	LPCTSTR GetUIStringFilterCachedWithLength(UINT ID, LPCTSTR pszFallback, size_t Length);
+
+	template <size_t N>
+	inline LPCTSTR GetUIStringFilterCached(UINT ID, const TCHAR (&Fallback)[N])
+	{
+		return GetUIStringFilterCachedWithLength(ID, Fallback, N - 1);
+	}
 
 	String GetUIStringFor(bool fEnglish, UINT ID, LPCTSTR pszFallback);
 

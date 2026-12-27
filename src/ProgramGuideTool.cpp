@@ -294,8 +294,9 @@ INT_PTR CProgramGuideTool::CProgramGuideToolDialog::DlgProc(HWND hDlg, UINT uMsg
 				InitOpenFileName(&ofn);
 				ofn.hwndOwner = hDlg;
 				ofn.lpstrFilter =
-					TEXT("実行ファイル(*.exe;*.bat)\0*.exe;*.bat\0")
-					TEXT("すべてのファイル\0*.*\0");
+					GetUIStringFilterCached(61010,
+						TEXT("実行ファイル(*.exe;*.bat)\0*.exe;*.bat\0")
+						TEXT("すべてのファイル\0*.*\0"));
 				ofn.nFilterIndex = 1;
 				ofn.lpstrFile = szFileName;
 				ofn.nMaxFile = MAX_PATH;

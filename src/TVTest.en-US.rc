@@ -820,7 +820,7 @@ BEGIN
     IDS_MENU_ADDTOFAVORITES,        "&Add to Favorites"
     IDS_MENU_ORGANIZEFAVORITES,     "Manage fav&orites..."
 
-    IDS_POWERREQUEST                "TVTest playing"
+    IDS_POWERREQUEST                "TVTest-PHL playing"
 END
 
 IDD_ABOUT DIALOG 0, 0, 224, 80
@@ -838,7 +838,7 @@ END
 
 IDD_INITIALSETTINGS DIALOG 0, 0, 316, 228
 STYLE DS_MODALFRAME | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
-CAPTION "TVTest Initial Settings"
+CAPTION "TVTest-PHL Initial Settings"
 FONT DIALOG_FONT_SIZE, DIALOG_FONT_NAME
 BEGIN
 	CONTROL "", IDC_INITIALSETTINGS_LOGO, WC_STATIC, SS_BITMAP | SS_CENTERIMAGE | WS_CHILD | WS_VISIBLE, 0, 0, 68, 228
@@ -888,7 +888,7 @@ BEGIN
 	AUTOCHECKBOX "&Stay resident", IDC_OPTIONS_RESIDENT, 8, 8, 56, 9
 	AUTOCHECKBOX "&Keep a single instance", IDC_OPTIONS_KEEPSINGLETASK, 8, 20, 96, 9
 	AUTOCHECKBOX "Do not close EP&G program guide when closing main window", IDC_OPTIONS_STANDALONEPROGRAMGUIDE, 8, 32, 216, 9
-	AUTOCHECKBOX "Group taskbar buttons by path(&T) (*Requires restart)", IDC_OPTIONS_USEUNIQUEAPPID, 8, 44, 216, 9
+	AUTOCHECKBOX "Group &taskbar buttons by path (*Requires restart)", IDC_OPTIONS_USEUNIQUEAPPID, 8, 44, 216, 9
 	AUTOCHECKBOX "Switch to One Seg if full-seg cannot be received(&1)", IDC_OPTIONS_ENABLE1SEGFALLBACK, 8, 56, 184, 9
 
 	LTEXT "BonDriver search &folder: (*Restart)", -1, 8, 72, 128, 8
@@ -903,13 +903,13 @@ BEGIN
 	PUSHBUTTON "...", IDC_OPTIONS_DEFAULTDRIVER_BROWSE, 228, 148, 12, 12
 	GROUPBOX "Default BonDriver", -1, 8, 100, 240, 68, WS_CLIPSIBLINGS
 
-	AUTOCHECKBOX "Enable jump list(&J)", IDC_OPTIONS_ENABLEJUMPLIST, 12, 176, 112, 9
-	AUTOCHECKBOX "Do not launch multiple instances from the jump list(&S)", IDC_OPTIONS_JUMPLISTKEEPSINGLETASK, 16, 188, 228, 9
+	AUTOCHECKBOX "Enable &jump list", IDC_OPTIONS_ENABLEJUMPLIST, 12, 176, 112, 9
+	AUTOCHECKBOX "Do not launch multiple in&stances from the jump list", IDC_OPTIONS_JUMPLISTKEEPSINGLETASK, 16, 188, 228, 9
 	GROUPBOX "", -1, 8, 176, 240, 28, WS_CLIPSIBLINGS
 
-	AUTOCHECKBOX "Disable screen saver(&S)", IDC_OPTIONS_NOSCREENSAVER, 16, 218, 128, 9
-	AUTOCHECKBOX "Disable monitor power saving(&L)", IDC_OPTIONS_NOMONITORLOWPOWER, 16, 228, 132, 9
-	AUTOCHECKBOX "Only when active(&C)", IDC_OPTIONS_NOMONITORLOWPOWERACTIVEONLY, 24, 238, 80, 9
+	AUTOCHECKBOX "Di&sable screen saver", IDC_OPTIONS_NOSCREENSAVER, 16, 218, 128, 9
+	AUTOCHECKBOX "Disab&le monitor power saving", IDC_OPTIONS_NOMONITORLOWPOWER, 16, 228, 132, 9
+	AUTOCHECKBOX "Only when a&ctive", IDC_OPTIONS_NOMONITORLOWPOWERACTIVEONLY, 24, 238, 80, 9
 
 	GROUPBOX "Suppression", -1, 8, 208, 240, 44, WS_CLIPSIBLINGS
 
@@ -2311,7 +2311,7 @@ BEGIN
 	59017, "Recording"
 	59018, "Capture"
 	59019, "Channel scan"
-	59020, "EPG/Program information"
+	59020, "EPG/Program info"
 	59021, "EPG program guide"
 	59022, "Plugin"
 	59023, "TS processor"
@@ -2952,7 +2952,7 @@ BEGIN
 	60577, "An unsupported key was pressed."
 	60578, "Sorry"
 	60579, "Channel scan"
-	60580, "・{}\n"
+	60580, "• {}\n"
 	60581, "Saved the channel file to {}."
 	60582, "Cannot save the channel file {}."
 	60583, "{} s"
@@ -3034,7 +3034,7 @@ BEGIN
 	60659, "BonDriver settings"
 	60660, "Recording"
 	60661, "Capture"
-	60662, "EPG/Program information"
+	60662, "EPG/Program info"
 	60663, "Plugins"
 	60664, "TS processor"
 	60665, "Log"
@@ -3370,4 +3370,29 @@ BEGIN
 	59160, "Thu"
 	59161, "Fri"
 	59162, "Sat"
+	60995, "Could not capture the current image.\nTry changing the renderer or decoder."
+	60996, "A recording is already scheduled.\nStarting a recording will discard the existing setting.\nDo you want to start recording?"
+	60997, "We recommend scanning channels first.\r\nDo you want to scan for channels now?"
+	60998, "This BonDriver may have channels that differ from the preset.\nWe recommend scanning without using the preset.\nDo you want to load the preset?"
+	60999, "There are no channels in this tuning space.\nCheck that the correct tuning space is selected\nand that the tuner is set up correctly."
+	61000, "Out of {} channels, {} channel changes were rejected by the BonDriver.\n(This is not a problem if all receivable channels were scanned.)"
+	61001, "No {0} decoder was found, so {0} video cannot be played.\nInstall a decoder to play the video."
+	61002, "With a CyberLink decoder and the default renderer,\nthe aspect ratio may be wrong on some programs.\nWe recommend using a renderer other than the default.\nDo you want to change the current setting?"
+	61003, "S/PDIF passthrough output is not possible.\nCheck that the device supports passthrough output\nand that it is configured to allow passthrough output."
+	61004, "Only the current service is being recorded.\r\nChanging the service may stop the recording playing back correctly.\r\nChange the service?"
+	61005, "A recording is scheduled.\r\nExiting will cancel the recording.\r\nExit anyway?"
+	61006, " is already running.\nIf you cannot find its window, it may be hidden in Task Manager;\nplease terminate it from there."
+	61007, "BonDriver(BonDriver*.dll)\0BonDriver*.dll\0All files\0*.*\0"
+	61008, "Text file (UTF-16 LE) (*.*)\0*.*\0Text file (UTF-8) (*.*)\0*.*\0Text file (Shift_JIS) (*.*)\0*.*\0"
+	61009, "Settings files (*.ini)\0*.ini\0All files\0*.*\0"
+	61010, "Executable files (*.exe;*.bat)\0*.exe;*.bat\0All files\0*.*\0"
+	61011, "Image files (*.bmp;*.gif;*.jpg;*.jpeg;*.png)\0*.bmp;*.gif;*.jpg;*.jpeg;*.png\0BMP files (*.bmp)\0*.bmp\0GIF files (*.gif)\0*.gif\0JPEG files (*.jpg;*.jpeg)\0*.jpg;*.jpeg\0PNG files (*.png)\0*.png\0All files\0*.*\0"
+	61012, "All files\0*.*\0"
+	61013, "TS files (*.ts)\0*.ts\0All files\0*.*\0"
+	61014, "Nearest neighbor"
+	61015, "Linear interpolation"
+	61016, "Average pixel"
+	61017, "Overwrite"
+	61018, "No programs were found."
+	61019, "Properties"
 END

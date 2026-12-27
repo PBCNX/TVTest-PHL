@@ -1071,7 +1071,7 @@ INT_PTR CRecordManager::CRecordSettingsDialog::DlgProc(HWND hDlg, UINT uMsg, WPA
 				InitOpenFileName(&ofn);
 				ofn.hwndOwner = hDlg;
 				ofn.lpstrFilter =
-					TEXT("TSファイル(*.ts)\0*.ts\0すべてのファイル\0*.*\0");
+					GetUIStringFilterCached(61013, TEXT("TSファイル(*.ts)\0*.ts\0すべてのファイル\0*.*\0"));
 				ofn.lpstrFile = szFileName;
 				ofn.nMaxFile = MAX_PATH;
 				ofn.lpstrTitle = GetUIStringCached(60919, TEXT("保存ファイル名"));

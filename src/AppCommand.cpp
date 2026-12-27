@@ -781,8 +781,9 @@ bool CAppCommand::CaptureCopySave(CCommandManager::InvokeParameters &Params)
 	if (!Image) {
 		::SetCursor(hcurOld);
 		m_App.UICore.GetSkin()->ShowMessage(
-			TEXT("現在の画像を取得できません。\n")
-			TEXT("レンダラやデコーダを変えてみてください。"),
+			GetUIStringCached(60995,
+				TEXT("現在の画像を取得できません。\n")
+				TEXT("レンダラやデコーダを変えてみてください。")),
 			GetUIStringCached(60716, TEXT("画像キャプチャ")),
 			MB_OK | MB_ICONEXCLAMATION);
 		return true;
@@ -991,9 +992,10 @@ bool CAppCommand::Record(CCommandManager::InvokeParameters &Params)
 	} else {
 		if (m_App.RecordManager.IsReserved()) {
 			if (m_App.UICore.GetSkin()->ShowMessage(
-						TEXT("既に設定されている録画があります。\n")
-						TEXT("録画を開始すると既存の設定が破棄されます。\n")
-						TEXT("録画を開始してもいいですか?"),
+						GetUIStringCached(60996,
+							TEXT("既に設定されている録画があります。\n")
+							TEXT("録画を開始すると既存の設定が破棄されます。\n")
+							TEXT("録画を開始してもいいですか?")),
 						GetUIStringCached(60712, TEXT("録画開始の確認")),
 						MB_OKCANCEL | MB_ICONEXCLAMATION | MB_DEFBUTTON2) != IDOK) {
 				return true;
@@ -1088,9 +1090,10 @@ bool CAppCommand::StartTimeShiftRecording(CCommandManager::InvokeParameters &Par
 	if (!m_App.RecordManager.IsRecording()) {
 		if (m_App.RecordManager.IsReserved()) {
 			if (m_App.UICore.GetSkin()->ShowMessage(
-						TEXT("既に設定されている録画があります。\n")
-						TEXT("録画を開始すると既存の設定が破棄されます。\n")
-						TEXT("録画を開始してもいいですか?"),
+						GetUIStringCached(60996,
+							TEXT("既に設定されている録画があります。\n")
+							TEXT("録画を開始すると既存の設定が破棄されます。\n")
+							TEXT("録画を開始してもいいですか?")),
 						GetUIStringCached(60712, TEXT("録画開始の確認")),
 						MB_OKCANCEL | MB_ICONEXCLAMATION | MB_DEFBUTTON2) != IDOK) {
 				return true;
@@ -1403,8 +1406,9 @@ bool CAppCommand::DriverBrowse(CCommandManager::InvokeParameters &Params)
 
 	ofn.hwndOwner = m_App.UICore.GetDialogOwner();
 	ofn.lpstrFilter =
-		TEXT("BonDriver(BonDriver*.dll)\0BonDriver*.dll\0")
-		TEXT("すべてのファイル\0*.*\0");
+		GetUIStringFilterCached(61007,
+			TEXT("BonDriver(BonDriver*.dll)\0BonDriver*.dll\0")
+			TEXT("すべてのファイル\0*.*\0"));
 	ofn.lpstrFile = szFileName;
 	ofn.nMaxFile = lengthof(szFileName);
 	ofn.lpstrInitialDir = InitDir.c_str();

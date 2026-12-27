@@ -518,8 +518,9 @@ INT_PTR CPanAndScanOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM 
 				InitOpenFileName(&ofn);
 				ofn.hwndOwner = hDlg;
 				ofn.lpstrFilter =
-					TEXT("設定ファイル(*.ini)\0*.ini\0")
-					TEXT("すべてのファイル\0*.*\0");
+					GetUIStringFilterCached(61009,
+						TEXT("設定ファイル(*.ini)\0*.ini\0")
+						TEXT("すべてのファイル\0*.*\0"));
 				ofn.lpstrFile = szFileName;
 				ofn.nMaxFile = lengthof(szFileName);
 				ofn.lpstrTitle = GetUIStringCached(60878, TEXT("パン&スキャン設定の読み込み"));
@@ -539,8 +540,9 @@ INT_PTR CPanAndScanOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM 
 				InitOpenFileName(&ofn);
 				ofn.hwndOwner = hDlg;
 				ofn.lpstrFilter =
-					TEXT("設定ファイル(*.ini)\0*.ini\0")
-					TEXT("すべてのファイル\0*.*\0");
+					GetUIStringFilterCached(61009,
+						TEXT("設定ファイル(*.ini)\0*.ini\0")
+						TEXT("すべてのファイル\0*.*\0"));
 				ofn.lpstrFile = szFileName;
 				ofn.nMaxFile = lengthof(szFileName);
 				ofn.lpstrTitle = GetUIStringCached(60879, TEXT("パン&スキャン設定の保存"));

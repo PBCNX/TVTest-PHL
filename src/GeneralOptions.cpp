@@ -343,8 +343,9 @@ INT_PTR CGeneralOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
 				InitOpenFileName(&ofn);
 				ofn.hwndOwner = hDlg;
 				ofn.lpstrFilter =
-					TEXT("BonDriver(BonDriver*.dll)\0BonDriver*.dll\0")
-					TEXT("すべてのファイル\0*.*\0");
+					GetUIStringFilterCached(61007,
+						TEXT("BonDriver(BonDriver*.dll)\0BonDriver*.dll\0")
+						TEXT("すべてのファイル\0*.*\0"));
 				ofn.lpstrFile = szFileName;
 				ofn.nMaxFile = lengthof(szFileName);
 				ofn.lpstrInitialDir = InitDir.c_str();

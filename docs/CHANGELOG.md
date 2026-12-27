@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (not released yet)
+## 0.1.0
 
 - First public release: a fork of TVTest 0.10.0 develop (upstream 53a17dde) for ISDB-T in the Philippines.
 - English and Japanese interface; Initial Settings for Language and Region.

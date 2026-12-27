@@ -494,9 +494,9 @@ INT_PTR CCaptureOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
 			DlgComboBox_SetCurSel(hDlg, IDC_CAPTUREOPTIONS_SIZE, Sel);
 
 			static const LPCTSTR ResizeInterpolationText[] = {
-				TEXT("最近傍法"),
-				TEXT("線形補間法"),
-				TEXT("平均画素法"),
+				GetUIStringCached(61014, TEXT("最近傍法")),
+				GetUIStringCached(61015, TEXT("線形補間法")),
+				GetUIStringCached(61016, TEXT("平均画素法")),
 				TEXT("Lanczos2"),
 				TEXT("Lanczos3"),
 				TEXT("Bicubic"),

@@ -6,6 +6,18 @@ enough):
 ```text
 git clone --recursive https://github.com/PBCNX/TVTest-PHL.git
 cd TVTest-PHL
+```
+
+A fresh copy calls itself 0.1.1. Before the first build, write `-1` into
+`src\TVTestBuildNumber.txt` so the first build is 0.1.0 (in PowerShell):
+
+```powershell
+Set-Content -LiteralPath src\TVTestBuildNumber.txt -Value -1 -Encoding ascii
+```
+
+Then build:
+
+```text
 msbuild src\LibISDB\Projects\LibISDB.vcxproj /p:Configuration=Release /p:Platform=x64
 msbuild src\LibISDB\Projects\LibISDBWindows.vcxproj /p:Configuration=Release /p:Platform=x64
 msbuild src\LibISDB\Projects\fdk-aac.vcxproj /p:Configuration=Release /p:Platform=x64

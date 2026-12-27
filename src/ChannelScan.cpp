@@ -720,9 +720,10 @@ bool CChannelScan::SetPreset(bool fAuto)
 			return false;
 		if (::MessageBox(
 					m_hDlg,
-					TEXT("この BonDriver はプリセットとチャンネルが異なっている可能性があります。\n")
-					TEXT("プリセットを使用せずに、スキャンを行うことをお勧めします。\n")
-					TEXT("プリセットを読み込みますか？"),
+					GetUIStringCached(60998,
+						TEXT("この BonDriver はプリセットとチャンネルが異なっている可能性があります。\n")
+						TEXT("プリセットを使用せずに、スキャンを行うことをお勧めします。\n")
+						TEXT("プリセットを読み込みますか？")),
 					GetUIStringCached(60594, TEXT("プリセット読み込み")),
 					MB_YESNO | MB_DEFBUTTON2 | MB_ICONINFORMATION) != IDYES)
 			return false;
@@ -890,9 +891,10 @@ INT_PTR CChannelScan::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 					if (pSourceFilter->GetChannelName(Space, 0) == nullptr) {
 						::MessageBox(
 							hDlg,
-							TEXT("このチューニング空間にはチャンネルがありません。\n")
-							TEXT("正しいチューニング空間が選択されているか、\n")
-							TEXT("チューナーが正しく設定されているか確認してください。"),
+							GetUIStringCached(60999,
+								TEXT("このチューニング空間にはチャンネルがありません。\n")
+								TEXT("正しいチューニング空間が選択されているか、\n")
+								TEXT("チューナーが正しく設定されているか確認してください。")),
 							GetUIStringCached(60579, TEXT("チャンネルスキャン")),
 							MB_OK | MB_ICONEXCLAMATION);
 						return TRUE;
@@ -1438,10 +1440,11 @@ INT_PTR CChannelScan::ScanDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lP
 					const int ErrorCount = HIWORD(lParam);
 					String Message;
 					if (ErrorCount < ChannelCount) {
-						StringFormat(
+						StringVFormat(
 							&Message,
-							TEXT("{}チャンネルのうち、{}回のチャンネル変更が BonDriver に受け付けられませんでした。\n")
-							TEXT("(受信できるチャンネルが全てスキャンできていれば問題はありません)"),
+							GetUIStringCached(61000,
+								TEXT("{}チャンネルのうち、{}回のチャンネル変更が BonDriver に受け付けられませんでした。\n")
+								TEXT("(受信できるチャンネルが全てスキャンできていれば問題はありません)")),
 							ChannelCount, ErrorCount);
 						Dialog.Show(hDlg, CMessageDialog::MessageType::Info, Message.c_str(), nullptr, nullptr, GetUIStringCached(60423, TEXT("お知らせ")));
 					} else {
