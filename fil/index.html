@@ -41,7 +41,15 @@ th,td{border-bottom:1px solid var(--line);padding:.55rem .8rem .55rem 0;text-ali
 <p class="lead">Ang TVTest-PHL ay libreng digital TV receiver para sa Windows, na ginawa para sa Pilipinas.</p>
 <p><a href="../" lang="en" hreflang="en">English</a> · Filipino</p>
 <img src="../main.png" width="1254" height="755" alt="Ang TVTest-PHL habang pinapanood ang PBCNX test channel">
-<p><a href="https://github.com/PBCNX/TVTest-PHL/releases"><strong>I-download ang TVTest-PHL</strong></a></p>
+<p><a href="https://github.com/PBCNX/DTVph-Builds/releases"><strong>I-download ang TVTest-PHL: Philippine Suite</strong></a>. Mayroon na itong mga plugin para sa:</p>
+<ul>
+<li>Captions</li>
+<li>BML Datacast pages</li>
+<li>EWBS Alert</li>
+<li>Player para sa mga file na ni-record</li>
+</ul>
+<p>Kung 'yung programa lang ng TVTest-PHL ang gusto mo, i-click <a href="https://github.com/PBCNX/TVTest-PHL/releases">ito</a>.</p>
+<p>Kung kailangan mo ang mas detalyadong gabay, bisitahin ang <a href="../" lang="en" hreflang="en">English Help</a>.</p>
 <p>English ang mga button at menu ng programa, kaya English din ang mga pangalan nila rito.</p>
 
 <nav class="note" aria-label="Nasa page na ito">
@@ -95,17 +103,27 @@ th,td{border-bottom:1px solid var(--line);padding:.55rem .8rem .55rem 0;text-ali
 
 <h2 id="watch">5. Manood gamit ang TVTest-PHL</h2>
 <p>Pumili ng channel sa <strong>Channel</strong> menu, o sa channel button sa status bar.</p>
-<p>May dalawang extra na kailangan ng plugin. Separate ang download ng mga ito. Ilagay ang mga plugin file (<code>.tvtp</code>) sa folder na <code>Plugins</code>, katabi ng TVTest-PHL.exe, tapos i-restart ang programa.</p>
+<p>Kapag dinownload mo ang TVTest-PHL: Philippine Suite, naka-bukas na by default ang mga plugin na ito:</p>
 <ul>
-<li><strong>Captions:</strong> TVCaptionMod2-PHL.</li>
-<li><strong>Data pages:</strong> TVTDataBroadcastingWV2-PHL. Pindutin ang <strong>d</strong> sa channel na may data page.</li>
+<li><strong>Captions:</strong> Kusang lalabas sa video kung ang istasyon na pinapanood mo ay mayroon nito.</li>
+<li><strong>BML Datacast pages:</strong> Mga BML page ng ilang istasyon.
+<ul>
+<li>Para makita, i-right-click ang video, piliin ang <strong>Panel window</strong>, tapos ang tab na <strong>Data broadcasting</strong> (minsan nasa pinakahuling tab sa kanan).</li>
+<li>Pindutin ang <strong>d</strong> sa remote para i-open at i-close ang BML page.</li>
+</ul></li>
 </ul>
-<p>Ito ang Philippine version namin ng dalawang plugin. Coming soon pa lang; wala pang download ngayon.</p>
 
 <h2 id="record">6. Record at Play</h2>
 <p>I-click ang record button sa status bar, o piliin ang <strong>Start/stop recording</strong> sa menu. Ganoon din para mag-stop. <code>.ts</code> files ang mga recording, at nase-save sa folder na naka-set sa <strong>Settings, Recording</strong>.</p>
-<p>Para i-play ang recording sa TVTest-PHL, kailangan mo ang TvtPlay plugin at ang <code>BonDriver_UDP.dll</code>. Kailangan i-download ang mga ito separately. Ilagay ang TvtPlay (<code>TvtPlay.tvtp</code>) sa Plugins folder, gaya ng nasa number 5. Ilagay ang BonDriver_UDP.dll sa <strong>BonDriver search folder</strong>. Makikita mo kung aling folder ito sa <strong>Settings</strong>, sa loob ng <strong>General</strong>. Kung blangko ang setting na 'yon, ilagay ang file sa folder kung saan nakalagay ang TVTest-PHL.exe (kadalasan, sa mismong folder na in-unzip mo). Tapos mag-open ng command prompt sa folder ng TVTest-PHL at i-run ito:</p>
-<pre>TVTest-PHL.exe /d BonDriver_UDP.dll "D:\recordings\example.ts"</pre>
+<h3>I-play ang mga recording</h3>
+<p>Kaya ring i-play ng TVTest-PHL: Philippine Suite ang mga recording mo. Hindi kailangan ng tuner para dito.</p>
+<ol>
+<li>I-right-click ang video, piliin ang <strong>Tuner</strong>, tapos ang <code>BonDriver_Pipe.dll</code>. May lalabas na bar na may mga button sa ibaba ng window. Magiging <strong>UDP/Compat</strong> ang nakasulat sa status bar. Normal lang 'yon.<br>
+<img style="width:auto;max-width:100%" src="../images/status-bar-pipe.png" alt="Ang tuner sa status bar: UDP/Compat, Pipe #0"></li>
+<li>I-click ang pinaka-unang button sa bar at piliin ang recording mo. Puwede mo ring i-drag-and-drop ang file papunta sa TVTest-PHL window.<br>
+<img style="width:auto;max-width:100%" src="../images/player-bar.png" alt="Ang kaliwang dulo ng bar: ang unang button ang nag-o-open ng file"></li>
+</ol>
+<p>Para bumalik sa TV: i-right-click ang video, piliin ang <strong>Tuner</strong>, tapos ang tuner mo.</p>
 
 <h2 id="tuner">7. Magdagdag o magpalit ng tuner</h2>
 <ol>
@@ -114,6 +132,7 @@ th,td{border-bottom:1px solid var(--line);padding:.55rem .8rem .55rem 0;text-ali
 <li>Sa <strong>Settings, General</strong>, sa ilalim ng <strong>Default BonDriver</strong>, piliin ang <strong>Specified BonDriver</strong> at ang tuner mo. I-click ang <strong>OK</strong>.</li>
 <li>Mag-<a href="#scan">channel scan</a> ulit.</li>
 </ol>
+<p>Kapag may naka-set na <strong>BonDriver search folder</strong>, doon lang naghahanap ang programa. Para ma-play pa rin ang mga recording mo, kopyahin din doon ang <code>BonDriver_Pipe.dll</code> mula sa folder ng TVTest-PHL.</p>
 
 <h2 id="trouble">8. Kung may problema...</h2>
 <ul>
@@ -121,9 +140,10 @@ th,td{border-bottom:1px solid var(--line);padding:.55rem .8rem .55rem 0;text-ali
 <li><strong>"Cannot initialize the BonDriver".</strong> I-set ang BonDriver search folder sa folder kung nasaan ang file ng tuner mo, gaya ng nasa number 7, tapos i-restart ang programa.</li>
 </ul>
 
-<h2 id="known">9. Mga known na issues sa 0.1.0</h2>
+<h2 id="known">9. Mga known na issues sa 0.1.19</h2>
 <ul>
-<li>Puwedeng advanced nang 8 oras ang relo sa data page ng TV5.</li>
+<li>Hindi gumagana ang click ng mouse sa data page ng GMA. Gamitin ang mga arrow at ang mga color button ng remote.</li>
+<li>Sa ilang data page, mali ang lumalabas na character para sa Ñ at ñ. Aayusin namin ito.</li>
 <li>Puwedeng maputol ang text sa About box kapag pinalitan mo ang display scaling ng Windows habang naka-open ang programa (nakita sa 150%).</li>
 <li>Lalabas lang ang file na <code>TVTest-PHL.exceptions.txt</code> katabi ng programa kung naka-check ang <strong>Write crash reports</strong> sa <strong>Settings, Log</strong>. Hindi ibig sabihin na nag-crash ang programa.</li>
 </ul>

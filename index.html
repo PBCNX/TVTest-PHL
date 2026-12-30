@@ -1,160 +1,272 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TVTest-PHL Help</title>
-<meta name="description" content="Help for TVTest-PHL, a free digital TV receiver for Windows, made for the Philippines.">
-<link rel="alternate" hreflang="en" href="https://tvtest-phl.pbcnx.com/">
-<link rel="alternate" hreflang="fil" href="https://tvtest-phl.pbcnx.com/fil/">
-<style>
-:root{--bg:#f6f7f9;--ink:#1b2330;--dim:#566173;--line:#d5dae2;--card:#fff;--link:#0b5cad;--bar:linear-gradient(90deg,#c0c0c0 0 14.28%,#c0c000 0 28.57%,#00c0c0 0 42.85%,#00c000 0 57.14%,#c000c0 0 71.42%,#c00000 0 85.71%,#0000c0 0)}
-@media (prefers-color-scheme:dark){:root{--bg:#12161d;--ink:#e8ecf2;--dim:#a3aebf;--line:#2d3643;--card:#1a202a;--link:#7db8f5}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif}
-.bar{height:10px;background:var(--bar)}
-main{max-width:44rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
-h1{font-size:2.1rem;line-height:1.2;margin:0 0 .4rem}
-h2{font-size:1.3rem;margin:2.4rem 0 .6rem}
-p{margin:.6rem 0}
-img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px;margin:1.4rem 0}
-.lead{color:var(--dim);font-size:1.1rem}
-a{color:var(--link)}
-.note{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1rem 1.2rem;margin:1.6rem 0}
-.note p{margin:0}
-li{margin:.45rem 0}
-footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;color:var(--dim);font-size:.92rem}
-nav ol{margin:0;padding-left:1.5rem}
-h2{scroll-margin-top:1rem}
-code,pre{font-family:Consolas,"Cascadia Mono",monospace;font-size:.92em}
-code{overflow-wrap:anywhere}
-pre{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:.8rem 1rem;overflow-x:auto}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;margin:1rem 0}
-th,td{border-bottom:1px solid var(--line);padding:.55rem .8rem .55rem 0;text-align:left;vertical-align:top}
-</style>
-</head>
-<body>
-<div class="bar"></div>
-<main>
-<h1>TVTest-PHL Help</h1>
-<p class="lead">TVTest-PHL is a free digital TV receiver for Windows, made for the Philippines.</p>
-<p>English · <a href="fil/" lang="fil" hreflang="fil">Filipino</a></p>
-<img src="main.png" width="1254" height="755" alt="TVTest-PHL playing the PBCNX test channel">
-<p><a href="https://github.com/PBCNX/TVTest-PHL/releases"><strong>Download TVTest-PHL</strong></a></p>
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Start here - TVTest-PHL Help</title>
 
-<nav class="note" aria-label="On this page">
-<ol>
-<li><a href="#need">What you need</a></li>
-<li><a href="#start">First start</a></li>
-<li><a href="#area">Your area, for emergency warnings</a></li>
-<li><a href="#scan">Find the channels</a></li>
-<li><a href="#watch">Watch</a></li>
-<li><a href="#record">Record and play back</a></li>
-<li><a href="#tuner">Add or change a tuner</a></li>
-<li><a href="#trouble">If something goes wrong</a></li>
-<li><a href="#known">Known issues</a></li>
-<li><a href="#report">Report a problem</a></li>
-<li><a href="#remove">Remove TVTest-PHL</a></li>
-</ol>
-</nav>
 
-<h2 id="need">1. What you need</h2>
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="Help for TVTest-PHL, a free digital TV receiver for Windows, made for the Philippines.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-22bed237.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/phl-70627949.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-5204ed27.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-6beb3fd5.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div class="phl-bar"></div>
+                <nav class="phl-lang" aria-label="Language">
+                <span class="now" aria-current="true">English</span>
+                <a href="fil/index.html" lang="fil" hreflang="fil">Filipino</a>
+                </nav>
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">TVTest-PHL Help</h1>
+
+                    <div class="right-buttons">
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="tvtest-phl-help"><a class="header" href="#tvtest-phl-help">TVTest-PHL Help</a></h1>
+<p>TVTest-PHL is a free digital TV receiver for Windows, made for the Philippines.</p>
+<p><a href="https://github.com/PBCNX/DTVph-Builds/releases"><strong>Download the Philippine Suite</strong></a></p>
+<p>This help is for version 0.1.19. On the download page, under <strong>Assets</strong>, choose the ZIP file whose name starts with <code>TVTest-PHL-Philippine-Suite-0.1.19</code>.</p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/sample-page.png" alt="TVTest-PHL on the Windows desktop, showing the PBCNX test channel with a data page and the remote"><span class="img-wrapper"><img src="images/sample-page.png" alt="TVTest-PHL on the Windows desktop, showing the PBCNX test channel with a data page and the remote"></span></label></p>
+<h2 id="what-is-in-the-philippine-suite"><a class="header" href="#what-is-in-the-philippine-suite">What is in the Philippine Suite</a></h2>
+<p>The Philippine Suite is TVTest-PHL with six extra parts, ready to use. You do not need to download them one by one.</p>
+<ul>
+<li>Captions on the picture.</li>
+<li>Emergency warnings with the words of the station and a sound.</li>
+<li>BML Datacast pages, the extra pages some stations send.</li>
+<li>A player for your recordings.</li>
+<li>A sleep timer.</li>
+<li>A graph of the signal.</li>
+</ul>
+<p>It also has a decoder for channels that use the older MPEG-2 video. See <a href="using/suite.html">The parts of the Philippine Suite</a>.</p>
+<p>You can also get <a href="https://github.com/PBCNX/TVTest-PHL/releases">TVTest-PHL alone</a>, without these parts. This help is written for the Suite.</p>
+<h2 id="what-you-need"><a class="header" href="#what-you-need">What you need</a></h2>
 <ul>
 <li>A PC with 64-bit Windows 10 or Windows 11.</li>
-<li>A TV tuner and its <strong>BonDriver</strong>, the small file (<code>BonDriver_*.dll</code>) that lets TVTest-PHL talk to your tuner. Neither one comes with TVTest-PHL. Get the BonDriver from the maker or project of your tuner. It must be the <strong>64-bit (x64)</strong> version; a 32-bit BonDriver does not work with TVTest-PHL.</li>
+<li>A digital TV tuner.</li>
+<li>The <strong>BonDriver</strong> for your tuner. This is a small file, <code>BonDriver*.dll</code>, that lets TVTest-PHL talk to the tuner. It must be the 64-bit (x64) version.</li>
 </ul>
+<p>The tuner and its BonDriver do not come with the Suite. Get the BonDriver from the maker or project of your tuner. See <a href="bondriver.html">What is a BonDriver?</a></p>
+<p>Do you have a USB stick from a Philippine shop? See <a href="bondriver.html#bondrivers-for-sticks-sold-in-the-philippines">BonDrivers for sticks sold in the Philippines</a>.</p>
+<p>Without a tuner, you can still <a href="watch.html#play-back-a-recording">play a recording</a>.</p>
+<h2 id="next-step"><a class="header" href="#next-step">Next step</a></h2>
+<p><a href="install.html">Install and first start</a></p>
+<h2 id="about-tvtest-phl"><a class="header" href="#about-tvtest-phl">About TVTest-PHL</a></h2>
+<p>TVTest-PHL is based on TVTest by DBCTRADO and is released under the GNU General Public License, version 2 or later. It is not an official TVTest release. The source code is <a href="https://github.com/PBCNX/TVTest-PHL">on GitHub</a>.</p>
 
-<h2 id="start">2. First start</h2>
-<ol>
-<li>Unzip the download into a folder of its own, for example <code>C:\TVTest-PHL</code>. Keep all the files together.</li>
-<li>Run <strong>TVTest-PHL.exe</strong>. Windows may say "Windows protected your PC", because the file has no code signature. To check your download first, compare its SHA-256 with the value on the download page. Then choose <strong>More info</strong>, <strong>Run anyway</strong>.</li>
-<li>The <strong>Initial Settings</strong> screen opens. Set these, then click <strong>OK</strong>:</li>
-</ol>
-<div class="scroll"><table>
-<tr><th scope="col">Setting</th><th scope="col">What to choose</th></tr>
-<tr><td>BonDriver</td><td>Your tuner's file. Click <strong>...</strong> to find it if it is not in the list.</td></tr>
-<tr><td>MPEG-2, H.264 and H.265 decoder</td><td>Leave on <strong>Auto</strong>. If H.265 says "&lt;No decoder found&gt;", that is fine: digital TV in the Philippines uses H.264.</td></tr>
-<tr><td>Video renderer</td><td>Leave on <strong>EVR</strong>.</td></tr>
-<tr><td>Language and Region</td><td><strong>English</strong> and <strong>Philippines</strong> are already chosen.</td></tr>
-<tr><td>Recording folder</td><td>Where your recordings go. The usual place is your Videos folder.</td></tr>
-</table></div>
-<p>You can change all of these later in Settings. <strong>To open Settings, right-click the picture and choose Settings.</strong> There is no menu bar at the top of the window.</p>
+                    </main>
 
-<h2 id="area">3. Your area, for emergency warnings</h2>
-<p>Open <strong>Settings, PHL Region</strong> and choose your location. If your city or town is in the list, choose it. If not, choose your province. TVTest-PHL uses it to check if an Emergency Warning (EWBS) is for your area. Without a location, every warning is shown.</p>
-<img src="phl-region.png" alt="The PHL Region page in Settings, with a location in Manila chosen">
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
 
-<h2 id="scan">4. Find the channels</h2>
-<ol>
-<li>Right-click the picture and choose <strong>Settings</strong>, then <strong>Channel scan</strong>.</li>
-<li>Click <strong>Start scan</strong> and wait until it ends.</li>
-<li>Click <strong>OK</strong> in Settings. Only this saves your channels. If you click <strong>Cancel</strong> in Settings, the new list is lost.</li>
-</ol>
+                            <a rel="next prefetch" href="install.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
 
-<h2 id="watch">5. Watch</h2>
-<p>Choose a channel from the <strong>Channel</strong> menu or the channel button on the status bar.</p>
-<p>Two extras need their own plugins, which are separate downloads. Put the plugin files (<code>.tvtp</code>) in a folder named <code>Plugins</code> beside TVTest-PHL.exe, then start the program again.</p>
-<ul>
-<li><strong>Captions:</strong> TVCaptionMod2-PHL.</li>
-<li><strong>Data pages:</strong> TVTDataBroadcastingWV2-PHL. Press <strong>d</strong> on a channel that has a data page.</li>
-</ul>
-<p>These are our Philippine versions of the two plugins. They are coming; there is no download yet.</p>
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
 
-<h2 id="record">6. Record and play back</h2>
-<p>Click the record button on the status bar, or choose <strong>Start/stop recording</strong> from the menu. Do the same to stop. Recordings are <code>.ts</code> files, saved in the folder set in <strong>Settings, Recording</strong>.</p>
-<p>To play a recording in TVTest-PHL, you need the TvtPlay plugin and <code>BonDriver_UDP.dll</code>, both separate downloads. Put TvtPlay (<code>TvtPlay.tvtp</code>) in the Plugins folder, as in number 5. Put BonDriver_UDP.dll in the <strong>BonDriver search folder</strong> set in <strong>Settings, General</strong>. If that setting is empty, put it beside TVTest-PHL.exe. Then open a command prompt in the TVTest-PHL folder and run this:</p>
-<pre>TVTest-PHL.exe /d BonDriver_UDP.dll "D:\recordings\example.ts"</pre>
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
 
-<h2 id="tuner">7. Add or change a tuner</h2>
-<ol>
-<li>Put the new BonDriver and the files that came with it in a folder on your PC.</li>
-<li>In <strong>Settings, General</strong>, set <strong>BonDriver search folder</strong> to that folder and click <strong>OK</strong>. Then close the program and start it again.</li>
-<li>In <strong>Settings, General</strong>, under <strong>Default BonDriver</strong>, choose <strong>Specified BonDriver</strong> and pick your tuner. Click <strong>OK</strong>.</li>
-<li>Run a <a href="#scan">channel scan</a> again.</li>
-</ol>
+                    <a rel="next prefetch" href="install.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
 
-<h2 id="trouble">8. If something goes wrong</h2>
-<ul>
-<li><strong>Sound but no picture.</strong> Open <strong>Settings, Video</strong> and choose another H.264/AVC decoder or another video renderer. Then try the channel again.</li>
-<li><strong>"Cannot initialize the BonDriver".</strong> Set the BonDriver search folder to the folder that holds your tuner's file, as in step 7, and restart.</li>
-</ul>
+        </div>
 
-<h2 id="known">9. Known issues in 0.1.0</h2>
-<ul>
-<li>The clock inside TV5's data page can be 8 hours ahead.</li>
-<li>The text in the About box can be cut off after you change the Windows display scaling while the program runs (seen at 150%).</li>
-<li>A file named <code>TVTest-PHL.exceptions.txt</code> appears beside the program only if you check <strong>Write crash reports</strong> in <strong>Settings, Log</strong>. It does not mean that the program crashed.</li>
-</ul>
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
 
-<h2 id="report">10. Report a problem</h2>
-<p>Did something go wrong, or does your tuner work well? Tell us on <a href="https://github.com/PBCNX/TVTest-PHL/issues">GitHub Issues</a>. You need a free GitHub account, and everyone can read what you write. Please include:</p>
-<ul>
-<li>the version, the first line in <strong>About</strong>;</li>
-<li>your tuner and the name of its BonDriver;</li>
-<li>what you did, what you expected and what happened;</li>
-<li>a screenshot, if you have one. Hide anything private first.</li>
-</ul>
-<p>Please do not upload recordings of TV programs. They belong to the stations.</p>
 
-<h2 id="remove">11. Remove TVTest-PHL</h2>
-<p><strong>Just delete its folder.</strong></p>
-<p>There is no installer, so deleting the folder is all you need. Close TVTest-PHL first.</p>
-<p>If you want to keep your settings, move these files to another folder first:</p>
-<ol>
-<li><code>TVTest-PHL.ini</code>: your settings.</li>
-<li><code>TVTest-PHL.tvfavorites</code>: your favorite channels, if you have any.</li>
-<li>The <code>.ch2</code> file with the same name as your BonDriver: your channel list. It is beside the BonDriver.</li>
-</ol>
-<p>Pictures you captured are in the TVTest-PHL program folder, unless you chose another folder.</p>
-<p>Your recordings are in the folder you chose. They are not deleted, unless you save them in the program folder too.</p>
 
-<h2>Source code</h2>
-<p><a href="https://github.com/PBCNX/TVTest-PHL">TVTest-PHL on GitHub</a></p>
+        <script>
+            window.playground_copyable = true;
+        </script>
 
-<footer>
-<p>TVTest-PHL is based on TVTest by DBCTRADO and is released under the GNU General Public License, version 2 or later. It is not an official TVTest release.</p>
-</footer>
-</main>
-</body>
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const fragmentMap =
+                    {"#area":"ewbs.html#set-your-location","#known":"trouble.html#known-issues","#need":"index.html#what-you-need","#record":"watch.html#record","#remove":"install.html#remove-the-program","#report":"trouble.html#report-a-problem","#scan":"channels.html","#start":"install.html","#trouble":"trouble.html","#tuner":"bondriver.html#add-or-change-a-tuner","#watch":"watch.html"}
+                ;
+                const target = fragmentMap[window.location.hash];
+                if (target) {
+                    let url = new URL(target, window.location.href);
+                    window.location.replace(url.href);
+                }
+            });
+        </script>
+
+    </div>
+    </body>
 </html>
