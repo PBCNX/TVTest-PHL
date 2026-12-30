@@ -3,6 +3,8 @@
 A free digital TV (ISDB-T) receiver for Windows, made for the Philippines. It is a fork of TVTest
 by DBCTRADO.
 
+![TVTest-PHL with the Philippine Suite: the PBCNX test channel and a sample data page](docs/screenshots/main.png)
+
 - English and Japanese interface
 - Philippine text, program guide and time
 - EWBS emergency warnings with Philippine area names
