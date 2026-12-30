@@ -332,10 +332,9 @@ INT_PTR CColorSchemeOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM
 			m_ColorPalette.SetPalette(Palette, lengthof(Palette));
 
 			AddControls({
-				{IDC_COLORSCHEME_LIST,         AlignFlag::All},
+		{IDC_COLORSCHEME_LIST,         AlignFlag::Vert},
 				{IDC_COLORSCHEME_PALETTE,      AlignFlag::Right},
-				{IDC_COLORSCHEME_PALETTEPLACE, AlignFlag::Right},
-				{IDC_COLORSCHEME_PREVIEW,      AlignFlag::BottomRight},
+		{IDC_COLORSCHEME_PALETTEPLACE, AlignFlag::Right},
 			});
 		}
 		return TRUE;

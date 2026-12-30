@@ -23,6 +23,7 @@
 #include "TVTest.h"
 #include "AppMain.h"
 #include "ChannelScan.h"
+#include "ChannelScanRule.h"
 #include "DialogUtil.h"
 #include "MessageDialog.h"
 #include "resource.h"
@@ -465,7 +466,7 @@ bool CChannelScan::AutoUpdateChannelList(CTuningSpaceList *pTuningSpaceList, std
 												&Message,
 												GetUIStringCached(60588, TEXT("サービス {} \"{}\" が TS {:#04x} から {:#04x} に移動しました。")),
 												ChannelInfo.GetServiceID(),
-												ChannelInfo.GetName(),
+												ChannelInfo.GetDisplayName(),
 												pChannelInfo->GetTransportStreamID(),
 												ChannelInfo.GetTransportStreamID());
 											pMessageList->push_back(Message);
@@ -479,7 +480,7 @@ bool CChannelScan::AutoUpdateChannelList(CTuningSpaceList *pTuningSpaceList, std
 												&Message,
 												GetUIStringCached(60589, TEXT("サービス {} \"{}\" の TS {:#04x} から {:#04x} への移動を検出しましたが、移動先 TS が見付かりません。")),
 												ServiceInfo.ServiceID,
-												pChannelInfo->GetName(),
+												pChannelInfo->GetDisplayName(),
 												pChannelInfo->GetTransportStreamID(),
 												TsInfo.TransportStreamID);
 											pMessageList->push_back(Message);
@@ -503,7 +504,7 @@ bool CChannelScan::AutoUpdateChannelList(CTuningSpaceList *pTuningSpaceList, std
 							&Message,
 							GetUIStringCached(60590, TEXT("サービス {} \"{}\" は削除されました。")),
 							pChannelInfo->GetServiceID(),
-							pChannelInfo->GetName());
+							pChannelInfo->GetDisplayName());
 						pMessageList->push_back(Message);
 					}
 
@@ -528,7 +529,7 @@ void CChannelScan::InsertChannelInfo(int Index, const CChannelInfo *pChInfo, boo
 	lvi.mask = LVIF_TEXT | LVIF_PARAM;
 	lvi.iItem = Index;
 	lvi.iSubItem = COLUMN_NAME;
-	lvi.pszText = const_cast<LPTSTR>(pChInfo->GetName());
+	lvi.pszText = const_cast<LPTSTR>(pChInfo->GetDisplayName());
 	lvi.lParam = reinterpret_cast<LPARAM>(pChInfo);
 	lvi.iItem = ListView_InsertItem(hwndList, &lvi);
 
@@ -1021,7 +1022,7 @@ INT_PTR CChannelScan::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 					CChannelPropDialog Dialog(pChInfo);
 					if (Dialog.Show(hDlg)) {
 						lvi.mask = LVIF_TEXT;
-						lvi.pszText = const_cast<LPTSTR>(pChInfo->GetName());
+						lvi.pszText = const_cast<LPTSTR>(pChInfo->GetDisplayName());
 						ListView_SetItem(hwndList, &lvi);
 						lvi.iSubItem = 4;
 						TCHAR szText[16];
@@ -1671,21 +1672,18 @@ void CChannelScan::Scan()
 					pChInfo->SetServiceType(ServiceInfo.ServiceType);
 
 					// 一部サービスはデフォルトで無効にする
-					if ((ServiceInfo.ServiceType != LibISDB::SERVICE_TYPE_DIGITAL_TV
-								&& ServiceInfo.ServiceType != LibISDB::SERVICE_TYPE_PROMOTION_VIDEO
-								&& ServiceInfo.ServiceType != LibISDB::SERVICE_TYPE_4K_TV
-#ifdef TVTEST_FOR_1SEG
-								&& ServiceInfo.ServiceType != LibISDB::SERVICE_TYPE_DATA
-#endif
-								&& ServiceInfo.ServiceType != LibISDB::SERVICE_TYPE_DIGITAL_AUDIO
-							)
-							// BSのサブチャンネル
-							|| (App.NetworkDefinition.IsBSNetworkID(NetworkID) && ServiceID < 190 && ServiceCount > 0)
-							// 地デジのサブチャンネル
-							|| (NetworkID == TransportStreamID && ServiceCount > 0)
-							// サービス名がハイフンのみ(恐らく閉局)
-							|| (Name == L"－")
-						)
+					const bool f1SegService =
+						ServiceIndex >= 0 && pAnalyzer->Is1SegService(ServiceIndex);
+					if (ChannelScanRule::IsServiceDisabledByDefault(
+							App.RegionOptions.GetRegion() == CRegionOptions::Region::Philippines,
+							ServiceInfo.ServiceType,
+							NetworkID,
+							TransportStreamID,
+							ServiceID,
+							Name,
+							ServiceCount,
+							App.NetworkDefinition.IsBSNetworkID(NetworkID),
+							f1SegService))
 						pChInfo->Enable(false);
 
 					TRACE(

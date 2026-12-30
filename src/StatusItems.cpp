@@ -57,13 +57,13 @@ void CChannelStatusItem::Draw(HDC hdc, const RECT &ItemRect, const RECT &DrawRec
 		pInfo = ChannelManager.GetChangingChannelInfo();
 		StringFormat(
 			szText, TEXT("{}: {}"),
-			pInfo->GetChannelNo(), pInfo->GetName());
+			pInfo->GetChannelNo(), pInfo->GetDisplayName());
 	} else if ((pInfo = ChannelManager.GetCurrentChannelInfo()) != nullptr) {
 		TCHAR szService[MAX_CHANNEL_NAME];
 		StringFormat(
 			szText, TEXT("{}: {}"),
 			pInfo->GetChannelNo(),
-			App.Core.GetCurrentServiceName(szService, lengthof(szService)) ? szService : pInfo->GetName());
+			App.Core.GetCurrentServiceName(szService, lengthof(szService)) ? szService : pInfo->GetDisplayName());
 	} else {
 		StringCopy(szText, GetUIStringCached(60737, TEXT("<チャンネル>")));
 	}
@@ -325,7 +325,7 @@ bool CAudioChannelStatusItem::OnMouseWheel(int x, int y, bool fHorz, int Delta, 
 
 
 CRecordStatusItem::CRecordStatusItem()
-	: CStatusItem(STATUS_ITEM_RECORD, SizeValue(6 * EM_FACTOR, SizeUnit::EM))
+	: CStatusItem(STATUS_ITEM_RECORD, SizeValue(10 * EM_FACTOR, SizeUnit::EM))
 {
 }
 
@@ -888,7 +888,7 @@ bool CProgramInfoStatusItem::UpdateContent()
 		}
 	}
 	if (!m_EventInfo.EventName.empty())
-		Formatter.Append(m_EventInfo.EventName.c_str());
+		Formatter.Append(EpgUtil::GetDisplayEventName(m_EventInfo).c_str());
 
 	bool fUpdated = false;
 
@@ -1046,7 +1046,7 @@ void CProgramInfoStatusItem::ShowPopupInfo()
 				ChInfo.GetNetworkID(), ChInfo.GetServiceID(),
 				IconWidth, IconHeight);
 
-			if (!m_EventInfoPopup.Show(&EventInfo, &rc, hIcon, ChInfo.GetName())) {
+			if (!m_EventInfoPopup.Show(&EventInfo, &rc, hIcon, ChInfo.GetDisplayName())) {
 				if (hIcon != nullptr)
 					::DestroyIcon(hIcon);
 			}
@@ -1265,7 +1265,7 @@ void CFavoritesStatusItem::OnRButtonDown(int x, int y)
 
 
 CRegionStatusItem::CRegionStatusItem()
-	: CStatusItem(STATUS_ITEM_REGION, SizeValue(9 * EM_FACTOR, SizeUnit::EM))
+	: CStatusItem(STATUS_ITEM_REGION, SizeValue(14 * EM_FACTOR, SizeUnit::EM))
 {
 }
 

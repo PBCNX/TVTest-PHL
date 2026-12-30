@@ -85,13 +85,20 @@ const wchar_t *AreaDisplayName(unsigned short Code)
 HFONT GetOptionValueFont(HWND hDlg)
 {
 	static HFONT hFont = nullptr;
+	static LOGFONT lfCreated = {};
+	LOGFONT lf = {};
+	const HWND hControl = ::GetDlgItem(hDlg, IDC_OPTIONS_REGION_LOCATION);
+	const HFONT hControlFont = GetWindowFont(hControl != nullptr ? hControl : hDlg);
 
-	if (hFont == nullptr) {
-		LOGFONT lf = {};
-
-		if (::GetObject(reinterpret_cast<HFONT>(::SendMessage(hDlg, WM_GETFONT, 0, 0)), sizeof(lf), &lf) > 0) {
-			lf.lfWeight = FW_BOLD;
+	if (::GetObject(hControlFont, sizeof(lf), &lf) > 0) {
+		lf.lfWeight = FW_BOLD;
+		if (hFont == nullptr
+				|| lf.lfHeight != lfCreated.lfHeight
+				|| ::lstrcmp(lf.lfFaceName, lfCreated.lfFaceName) != 0) {
+			if (hFont != nullptr)
+				::DeleteObject(hFont);
 			hFont = ::CreateFontIndirect(&lf);
+			lfCreated = lf;
 		}
 	}
 
@@ -545,6 +552,15 @@ INT_PTR CRegionOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
 }
 
 
+void CRegionOptions::RealizeStyle()
+{
+	CResizableDialog::RealizeStyle();
+
+	if (m_hDlg != nullptr)
+		UpdateAreaLabel(m_hDlg);
+}
+
+
 
 
 CJapanRegionOptions::~CJapanRegionOptions()
@@ -581,6 +597,20 @@ bool CJapanRegionOptions::WriteSettings(CSettings &Settings)
 	Settings.Write(TEXT("JapanPostalCode"), m_PostalCode.c_str());
 
 	return true;
+}
+
+
+static const wchar_t *GetJapanAreaRowQualifier(const JapanRegionArea &Area)
+{
+	if (GetAppClass().GeneralOptions.GetLanguage() != CGeneralOptions::LANGUAGE_ENGLISH)
+		return L"";
+	if (Area.Code == 0x16B)
+		return Area.Prefecture == 1 ? L" (east)" : L" (west)";
+	if (Area.Code == 0xAAC && Area.Prefecture == 49)
+		return L" (islands)";
+	if (Area.Code == 0xD45 && Area.Prefecture == 50)
+		return L" (islands)";
+	return L"";
 }
 
 
@@ -656,8 +686,10 @@ void CJapanRegionOptions::UpdateAreaLabel(HWND hDlg)
 		const wchar_t *pName = FindEwbsAreaName(AreaCode);
 
 		::_sntprintf_s(szCode, lengthof(szCode), _TRUNCATE, TEXT("%03X"), AreaCode);
-		if (pName != nullptr && *pName != 0)
+		if (pName != nullptr && *pName != 0) {
 			Name = pName;
+			Name += GetJapanAreaRowQualifier(pTable[m_SelectedRow - 1]);
+		}
 		Code = szCode;
 	} else {
 		Name = GetUIString(IDS_UI_REGION_SHOWALL, TEXT("すべての警報を表示"));
@@ -873,7 +905,8 @@ void CJapanRegionOptions::BuildAreaTree(HWND hTree)
 		TCHAR szText[192];
 
 		if (pName != nullptr && *pName != 0)
-			swprintf_s(szText, TEXT("[%03X] - %s"), pTable[i].Code, pName);
+			swprintf_s(szText, TEXT("[%03X] - %s%s"), pTable[i].Code, pName,
+			           GetJapanAreaRowQualifier(pTable[i]));
 		else
 			swprintf_s(szText, TEXT("[%03X]"), pTable[i].Code);
 
@@ -1028,4 +1061,14 @@ INT_PTR CJapanRegionOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM
 
 	return FALSE;
 }
+
+
+void CJapanRegionOptions::RealizeStyle()
+{
+	CResizableDialog::RealizeStyle();
+
+	if (m_hDlg != nullptr)
+		UpdateAreaLabel(m_hDlg);
+}
+
 }

@@ -465,8 +465,7 @@ INT_PTR CLogger::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 				lvi.iItem++;
 			}
-			for (int i = 1; i < NUM_COLUMNS; i++)
-				ListView_SetColumnWidth(hwndList, i, LVSCW_AUTOSIZE_USEHEADER);
+			UpdateListColumns(hwndList);
 			if (!m_LogList.empty())
 				ListView_EnsureVisible(hwndList, static_cast<int>(m_LogList.size()) - 1, FALSE);
 			m_Lock.Unlock();
@@ -581,9 +580,34 @@ void CLogger::RealizeStyle()
 	if (m_hDlg != nullptr) {
 		const HWND hwndList = ::GetDlgItem(m_hDlg, IDC_LOG_LIST);
 
-		for (int i = 1; i < NUM_COLUMNS; i++)
-			ListView_SetColumnWidth(hwndList, i, LVSCW_AUTOSIZE_USEHEADER);
+		UpdateListColumns(hwndList);
 	}
+}
+
+
+void CLogger::UpdateListColumns(HWND hwndList)
+{
+	if (hwndList == nullptr)
+		return;
+
+	// Column 0 is the 1px dummy that keeps subitem images out of the time column.
+	// LVSCW_AUTOSIZE returns the text width with too little of the item inset, so
+	// the last characters were ellipsized at every scale; add a real margin.
+	ListView_SetColumnWidth(hwndList, COLUMN_TIME, LVSCW_AUTOSIZE_USEHEADER);
+	const int HeaderWidth = ListView_GetColumnWidth(hwndList, COLUMN_TIME);
+	int TimeWidth = HeaderWidth;
+	if (ListView_GetItemCount(hwndList) > 0) {
+		ListView_SetColumnWidth(hwndList, COLUMN_TIME, LVSCW_AUTOSIZE);
+		TimeWidth = ListView_GetColumnWidth(hwndList, COLUMN_TIME)
+			+ m_pStyleScaling->LogicalPixelsToPhysicalPixels(16);
+		if (TimeWidth < HeaderWidth)
+			TimeWidth = HeaderWidth;
+	}
+	ListView_SetColumnWidth(hwndList, COLUMN_TIME, TimeWidth);
+
+	// The content column is the last one: size it after the time column so that it
+	// fills the remaining width (no horizontal scrollbar).
+	ListView_SetColumnWidth(hwndList, COLUMN_TEXT, LVSCW_AUTOSIZE_USEHEADER);
 }
 
 

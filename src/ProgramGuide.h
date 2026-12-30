@@ -88,7 +88,7 @@ namespace TVTest
 			WORD GetNetworkID() const { return m_ServiceInfo.NetworkID; }
 			WORD GetTSID() const { return m_ServiceInfo.TransportStreamID; }
 			WORD GetServiceID() const { return m_ServiceInfo.ServiceID; }
-			LPCTSTR GetServiceName() const { return m_ChannelInfo.GetName(); }
+			LPCTSTR GetServiceName() const { return m_ChannelInfo.GetDisplayName(); }
 			size_t GetIndex() const { return m_Index; }
 			void SetLogo(HBITMAP hbm) { m_hbmLogo = hbm; }
 			HBITMAP GetLogo() const { return m_hbmLogo; }
@@ -938,6 +938,7 @@ namespace TVTest
 		struct ToolbarInfo
 		{
 			LPCTSTR pszIDText;
+			UINT NameID;
 			LPCTSTR pszName;
 		};
 

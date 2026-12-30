@@ -234,7 +234,7 @@ bool CEpg::CChannelProviderManager::CFavoritesChannelProvider::GetBonDriver(
 
 	StringCopy(pszFileName, pszBonDriver, MaxLength);
 
-	return false;
+	return true;
 }
 
 

@@ -90,7 +90,7 @@ INT_PTR CEpgChannelSettings::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM
 			for (int i = 0; i < m_ChannelList.NumChannels(); i++) {
 				const CChannelInfo *pChannelInfo = m_ChannelList.GetChannelInfo(i);
 				lvi.iItem = i;
-				lvi.pszText = const_cast<LPTSTR>(pChannelInfo->GetName());
+				lvi.pszText = const_cast<LPTSTR>(pChannelInfo->GetDisplayName());
 				const HICON hico = LogoManager.CreateLogoIcon(
 					pChannelInfo->GetNetworkID(),
 					pChannelInfo->GetServiceID(),

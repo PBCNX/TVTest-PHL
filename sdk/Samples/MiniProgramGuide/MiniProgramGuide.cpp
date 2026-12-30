@@ -89,9 +89,9 @@ bool CMiniProgramGuide::GetPluginInfo(TVTest::PluginInfo *pInfo)
 	const bool fEnglish = TVTest::IsHostUiEnglishFromIni();
 	pInfo->Type           = TVTest::PLUGIN_TYPE_NORMAL;
 	pInfo->Flags          = 0;
-	pInfo->pszPluginName  = fEnglish ? L"Mini programme guide" : L"ミニ番組表";
+	pInfo->pszPluginName  = fEnglish ? L"Mini program guide" : L"ミニ番組表";
 	pInfo->pszCopyright   = L"Public Domain";
-	pInfo->pszDescription = fEnglish ? L"Shows a small programme guide." : L"小さい番組表を表示します。";
+	pInfo->pszDescription = fEnglish ? L"Shows a small program guide." : L"小さい番組表を表示します。";
 	return true;
 }
 
@@ -198,7 +198,7 @@ bool CMiniProgramGuide::Enable(bool fEnable)
 			const DWORD Style = WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME;
 			const DWORD ExStyle = WS_EX_TOOLWINDOW;
 			if (::CreateWindowEx(
-					ExStyle, MINI_PROGRAM_GUIDE_WINDOW_CLASS, (TVTest::IsHostUiEnglish(m_pApp) ? TEXT("Mini programme guide") : TEXT("ミニ番組表")), Style,
+					ExStyle, MINI_PROGRAM_GUIDE_WINDOW_CLASS, (TVTest::IsHostUiEnglish(m_pApp) ? TEXT("Mini program guide") : TEXT("ミニ番組表")), Style,
 					0, 0, 320, 320, m_pApp->GetAppWindow(), nullptr, g_hinstDLL, this) == nullptr)
 				return false;
 

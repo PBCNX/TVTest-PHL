@@ -36,6 +36,7 @@ namespace TVTest
 
 		virtual void ActivatePage(class COptions * pOptions) = 0;
 		virtual void OnSettingError(class COptions * pOptions) = 0;
+		virtual bool ApplyPages() { return true; }
 	};
 
 	class COptions
@@ -59,6 +60,7 @@ namespace TVTest
 		virtual bool Apply(DWORD Flags) { return true; }
 
 		static void SetFrame(COptionFrame *pFrame) { m_pFrame = pFrame; }
+		static COptionFrame *GetFrame() { return m_pFrame; }
 		static void ClearGeneralUpdateFlags() { m_GeneralUpdateFlags = 0; }
 		static DWORD GetGeneralUpdateFlags() { return m_GeneralUpdateFlags; }
 		static DWORD SetGeneralUpdateFlag(DWORD Flag);

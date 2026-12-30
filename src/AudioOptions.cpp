@@ -106,7 +106,7 @@ bool CAudioOptions::ReadSettings(CSettings &Settings)
 	Settings.Read(TEXT("AudioFilter"), &m_AudioFilterName);
 	int AACDecoder;
 	if (Settings.Read(TEXT("AACDecoder"), &AACDecoder))
-		m_AACDecoder = static_cast<AACDecoderType>(AACDecoder);
+		m_AACDecoder = AACDecoderType::FAAD2;
 	int SpdifMode;
 	if (Settings.Read(TEXT("SpdifMode"), &SpdifMode))
 		m_SPDIFOptions.Mode = static_cast<LibISDB::DirectShow::AudioDecoderFilter::SPDIFMode>(SpdifMode);
@@ -391,7 +391,28 @@ INT_PTR CAudioOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lPara
 				}
 			}
 
-			for (const DWORD Language : m_AudioLanguageList) {
+			static const DWORD PhLanguageList[] = {
+				LibISDB::LANGUAGE_CODE_FIL,
+				LibISDB::LANGUAGE_CODE_ENG,
+				LibISDB::LANGUAGE_CODE_TGL,
+				LibISDB::LANGUAGE_CODE_JPN,
+				LibISDB::LANGUAGE_CODE_DEU,
+				LibISDB::LANGUAGE_CODE_FRA,
+				LibISDB::LANGUAGE_CODE_ITA,
+				LibISDB::LANGUAGE_CODE_KOR,
+				LibISDB::LANGUAGE_CODE_RUS,
+				LibISDB::LANGUAGE_CODE_SPA,
+				LibISDB::LANGUAGE_CODE_ZHO,
+				LibISDB::LANGUAGE_CODE_ETC,
+			};
+			const DWORD *pLanguageList = m_AudioLanguageList;
+			size_t LanguageCount = lengthof(m_AudioLanguageList);
+			if (GetAppClass().RegionOptions.GetRegion() != CRegionOptions::Region::Japan) {
+				pLanguageList = PhLanguageList;
+				LanguageCount = lengthof(PhLanguageList);
+			}
+			for (size_t li = 0; li < LanguageCount; li++) {
+				const DWORD Language = pLanguageList[li];
 				TCHAR szText[MAX_LANGUAGE_TEXT_LENGTH];
 				GetLanguageText(Language, false, szText, lengthof(szText));
 				int Index = static_cast<int>(DlgComboBox_AddString(hDlg, IDC_OPTIONS_AUDIOLANGUAGELIST, szText));

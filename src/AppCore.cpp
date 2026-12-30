@@ -890,7 +890,7 @@ bool CAppCore::GetCurrentServiceName(LPTSTR pszName, int MaxLength, bool fUseCha
 			if (ServiceID == LibISDB::SERVICE_ID_INVALID
 					|| pChannelInfo->GetServiceID() <= 0
 					|| pChannelInfo->GetServiceID() == ServiceID) {
-				StringCopy(pszName, pChannelInfo->GetName(), MaxLength);
+				StringCopy(pszName, pChannelInfo->GetDisplayName(), MaxLength);
 				return true;
 			}
 		}
@@ -919,6 +919,7 @@ bool CAppCore::GetCurrentServiceName(LPTSTR pszName, int MaxLength, bool fUseCha
 	LibISDB::String Name;
 	if (!pAnalyzer->GetServiceName(Index, &Name))
 		return false;
+	NormalizeDisplayText(&Name);
 	StringCopy(pszName, Name.c_str(), MaxLength);
 
 	return true;

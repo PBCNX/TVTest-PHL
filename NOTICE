@@ -11,7 +11,26 @@ TVTest is Copyright (C) 2008-2022 Digital Broadcasting Comprehensive
 Technical Research And Development Organization (DBCTRADO), under the
 GNU General Public License, version 2 or later (GPL-2.0-or-later).
 
-The AAC-LATM/LOAS audio path in LibISDB is adapted from TVTest-ISDBTb-Internacional by sbstian1 (GPL-2.0-or-later): https://github.com/sbstian1/TVTest-ISDBTb-Internacional
+The AAC-LATM/LOAS audio path in LibISDB (AACDecoder, AACDecoder_FAAD2, AudioDecoderFilter, ViewerFilter) is adapted from TVTest-ISDBTb-Internacional by sbstian1 (GPL-2.0-or-later): https://github.com/sbstian1/TVTest-ISDBTb-Internacional
+
+The LATM/LOAS reader (LATMUnpacker) is PBCNX's own code.
+
+The channel-change repairs in LibISDB (post-tune purge, same-mux flush, stream pool discontinuity, H.264 keyframe gating, flush state resets, MediaType re-attach, 33-bit PTS handling) are based on the fix in TVTest-ISDBTb-Internacional by sbstian1 (GPL-2.0-or-later): https://github.com/sbstian1/TVTest-ISDBTb-Internacional
+
+The Windows 11 background power-throttling guard in CoreEngine is based on the fix in TVTest-ISDBTb-Internacional by sbstian1 (GPL-2.0-or-later): https://github.com/sbstian1/TVTest-ISDBTb-Internacional
+
+AAC decoding in LibISDB uses FAAD2:
+Code from FAAD2 is copyright (c) Nero AG, www.nero.com
+
+Other audio libraries and the DirectShow base classes in LibISDB:
+libmad - Copyright (C) 2000-2004 Underbit Technologies, Inc.
+liba52 (a52dec) - Copyright (C) 2000-2002 Michel Lespinasse; Copyright (C) 1999-2000 Aaron Holtzman
+DirectShow BaseClasses - Copyright (c) Microsoft Corporation
+
+TVTest_Image uses:
+libjpeg - Copyright (C) 1991-2026, Thomas G. Lane, Guido Vollbeding. This software is based in part on the work of the Independent JPEG Group.
+libpng - PNG Reference Library License version 2: Copyright (c) 1995-2026 The PNG Reference Library Authors; Copyright (c) 2018-2026 Cosmin Truta; Copyright (c) 2000-2002, 2004, 2006-2018 Glenn Randers-Pehrson; Copyright (c) 1996-1997 Andreas Dilger; Copyright (c) 1995-1996 Guy Eric Schalnat, Group 42, Inc.
+zlib - Copyright (C) 1995-2026 Jean-loup Gailly and Mark Adler.
 
 The TVTest-PHL logo is adapted from TVTest's own logo.
 

@@ -23,6 +23,7 @@
 #include "TVTest.h"
 #include "EpgUtil.h"
 #include "AppMain.h"
+#include "AppUtil.h"
 #include "resource.h"
 #include "Common/DebugDef.h"
 
@@ -390,10 +391,9 @@ String GetEventDisplayText(const LibISDB::EventInfo &EventInfo, bool fUseARIBSym
 				continue;
 			}
 
-			if (fUseARIBSymbol)
-				return MapARIBSymbol(p);
-			else
-				return String(p);
+			String Text = fUseARIBSymbol ? MapARIBSymbol(p) : String(p);
+			NormalizeDisplayText(&Text);
+			return Text;
 		}
 	}
 
@@ -416,12 +416,22 @@ String GetEventDisplayText(const LibISDB::EventInfo &EventInfo, bool fUseARIBSym
 		}
 
 		if (fUseARIBSymbol)
-			return MapARIBSymbol(Text);
-		else
-			return Text;
+			Text = MapARIBSymbol(Text);
+		NormalizeDisplayText(&Text);
+		return Text;
 	}
 
 	return String();
+}
+
+
+String GetDisplayEventName(const LibISDB::EventInfo &EventInfo, bool fUseARIBSymbol)
+{
+	String Text = fUseARIBSymbol
+		? MapARIBSymbol(EventInfo.EventName.c_str())
+		: EventInfo.EventName;
+	NormalizeDisplayText(&Text);
+	return Text;
 }
 
 
@@ -831,7 +841,10 @@ CEpgIcons::~CEpgIcons()
 
 bool CEpgIcons::Load()
 {
-	return CBitmap::Load(GetAppClass().GetInstance(), IDB_PROGRAMGUIDEICONS, LR_DEFAULTCOLOR);
+	const UINT BitmapId =
+		GetAppClass().RegionOptions.GetRegion() == CRegionOptions::Region::Philippines ?
+		IDB_PROGRAMGUIDEICONS_EN : IDB_PROGRAMGUIDEICONS;
+	return CBitmap::Load(GetAppClass().GetInstance(), BitmapId, LR_DEFAULTCOLOR);
 }
 
 

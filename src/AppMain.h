@@ -383,6 +383,15 @@ namespace TVTest
 
 const wchar_t *FindEwbsAreaName(uint16_t Code);
 
+// Emergency warning state: forgotten at a real reset (new file, channel change, Stop).
+void ResetEmergencyInformation();
+// One look at every service, called by the notification bar recheck timer.
+void RecheckEmergencyInformation();
+// Called on the UI update tick; runs the recheck when its wait is over.
+void PollEmergencyRecheck();
+// Look at the services once after a delay (a new file or a seek kept the stream).
+void RequestEmergencyRecheck(DWORD Delay);
+
 
 } // namespace TVTest
 

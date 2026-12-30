@@ -23,6 +23,7 @@
 #include "TVTest.h"
 #include "EventInfoOSD.h"
 #include "AppMain.h"
+#include "AppUtil.h"
 #include "EpgUtil.h"
 #include "Graphics.h"
 #include "Common/DebugDef.h"
@@ -255,7 +256,7 @@ void CEventInfoOSD::Draw(Graphics::CCanvas &Canvas, const RECT &Rect) const
 			Text += _T(' ');
 		}
 	}
-	Text += m_EventInfo.EventName;
+	Text += EpgUtil::GetDisplayEventName(m_EventInfo);
 
 	const int FontSize = std::clamp<int>(
 		(ContentRect.right - ContentRect.left) / m_Style.TextSizeRatio,
@@ -355,6 +356,7 @@ void CEventInfoOSD::Draw(Graphics::CCanvas &Canvas, const RECT &Rect) const
 		}
 
 		if (!Text.empty()) {
+			NormalizeDisplayText(&Text);
 			lf = m_Font;
 			lf.lfHeight = -FontSize;
 			lf.lfWidth = 0;

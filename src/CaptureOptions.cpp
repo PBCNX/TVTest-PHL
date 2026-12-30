@@ -43,17 +43,8 @@ public:
 private:
 	bool GetLocalString(LPCWSTR pszKeyword, String *pString) override;
 
-	static const ParameterInfo m_CaptureParameterList[];
-
 	int m_ImageWidth;
 	int m_ImageHeight;
-};
-
-
-const CVariableStringMap::ParameterInfo CCaptureVariableStringMap::m_CaptureParameterList[] =
-{
-	{TEXT("width"),  GetUIStringCached(60762, TEXT("画像の幅"))},
-	{TEXT("height"), GetUIStringCached(60763, TEXT("画像の高さ"))},
 };
 
 
@@ -99,11 +90,15 @@ bool CCaptureVariableStringMap::GetParameterList(ParameterGroupList *pList) cons
 	if (!CEventVariableStringMap::GetParameterList(pList))
 		return false;
 
+	const ParameterInfo ParameterList[] = {
+		{TEXT("width"),  GetUIStringCached(60762, TEXT("画像の幅"))},
+		{TEXT("height"), GetUIStringCached(60763, TEXT("画像の高さ"))},
+	};
 	ParameterGroup &Group = pList->emplace_back();
 	Group.ParameterList.insert(
 		Group.ParameterList.end(),
-		m_CaptureParameterList,
-		m_CaptureParameterList + lengthof(m_CaptureParameterList));
+		ParameterList,
+		ParameterList + lengthof(ParameterList));
 
 	return true;
 }

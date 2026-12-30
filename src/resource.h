@@ -72,6 +72,7 @@
 #define IDB_HOME                    33
 #define IDB_PANELTABICONS16         34
 #define IDB_PANELTABICONS32         35
+#define IDB_PROGRAMGUIDEICONS_EN    36
 
 #define IDM_MENU                    30000
 #define IDM_RECORD                  30001

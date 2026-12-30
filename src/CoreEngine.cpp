@@ -17,6 +17,8 @@
   Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
 
+// Windows 11 background power-throttling guard based on the fix in TVTest-ISDBTb-Internacional by sbstian1 (GPL-2.0-or-later). See NOTICE.
+
 
 #include "stdafx.h"
 #include "Localization.h"
@@ -803,6 +805,26 @@ bool CCoreEngine::SetMinTimerResolution(bool fMin)
 			::timeEndPeriod(m_TimerResolution);
 			m_TimerResolution = 0;
 			TRACE(TEXT("CCoreEngine::SetMinTimerResolution() Reset\n"));
+		}
+
+		using SetProcessInformationFunc = BOOL (WINAPI *)(HANDLE, PROCESS_INFORMATION_CLASS, LPVOID, DWORD);
+		const auto pSetProcessInformation = reinterpret_cast<SetProcessInformationFunc>(
+			::GetProcAddress(::GetModuleHandle(TEXT("kernel32.dll")), "SetProcessInformation"));
+		if (pSetProcessInformation != nullptr) {
+			PROCESS_POWER_THROTTLING_STATE PowerThrottling = {};
+			PowerThrottling.Version = PROCESS_POWER_THROTTLING_CURRENT_VERSION;
+			PowerThrottling.ControlMask = fMin
+				? PROCESS_POWER_THROTTLING_EXECUTION_SPEED | PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION
+				: 0;
+			PowerThrottling.StateMask = 0;
+			if (!pSetProcessInformation(
+					::GetCurrentProcess(), ProcessPowerThrottling,
+					&PowerThrottling, sizeof(PowerThrottling)) && fMin) {
+				PowerThrottling.ControlMask = PROCESS_POWER_THROTTLING_EXECUTION_SPEED;
+				pSetProcessInformation(
+					::GetCurrentProcess(), ProcessPowerThrottling,
+					&PowerThrottling, sizeof(PowerThrottling));
+			}
 		}
 	}
 	return true;

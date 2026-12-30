@@ -40,7 +40,7 @@ namespace TVTest
 	public:
 		static constexpr size_t MAX_DECODER_NAME = 128;
 
-		CInitialSettings(const CDriverManager *pDriverManager);
+		CInitialSettings(const CDriverManager *pDriverManager, bool fFirstRun);
 		~CInitialSettings();
 
 	// CBasicDialog
@@ -57,6 +57,7 @@ namespace TVTest
 
 	private:
 		const CDriverManager *m_pDriverManager;
+		bool m_fFirstRun = true;
 		CFilePath m_DriverFileName;
 		String m_Mpeg2DecoderName;
 		String m_H264DecoderName;

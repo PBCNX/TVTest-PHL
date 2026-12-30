@@ -110,6 +110,7 @@ namespace TVTest
 
 	// CLogger
 		bool CreateFileLock(CGlobalLock *pLock) const;
+		void UpdateListColumns(HWND hwndList);
 
 		std::vector<std::unique_ptr<CLogItem>> m_LogList;
 		DWORD m_SerialNumber = 0;

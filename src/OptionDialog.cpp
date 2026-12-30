@@ -87,6 +87,7 @@ bool COptionDialog::Show(HWND hwndOwner, int StartPage)
 		m_PageList[i].pOptions->SetStyleScaling(m_pStyleScaling);
 	m_StartPage = StartPage;
 	if (ShowDialog(hwndOwner, GetAppClass().GetResourceInstance(), MAKEINTRESOURCE(IDD_OPTIONS)) != IDOK) {
+		COptions::SetFrame(nullptr);
 		return false;
 	}
 	if (hwndOwner != nullptr)
@@ -96,6 +97,27 @@ bool COptionDialog::Show(HWND hwndOwner, int StartPage)
 
 		if (Flags != 0)
 			m_PageList[i].pOptions->Apply(Flags);
+	}
+	COptions::SetFrame(nullptr);
+	return true;
+}
+
+
+bool COptionDialog::ApplyPages()
+{
+	if (m_hDlg == nullptr)
+		return true;
+
+	NMHDR nmh;
+	nmh.code = PSN_APPLY;
+	m_fSettingError = false;
+	for (int i = 0; i < NUM_PAGES; i++) {
+		if (m_PageList[i].pOptions->IsCreated()) {
+			m_PageList[i].pOptions->SendMessage(WM_NOTIFY, 0, reinterpret_cast<LPARAM>(&nmh));
+			if (m_fSettingError)
+				return false;
+			m_fApplied = true;
+		}
 	}
 	return true;
 }

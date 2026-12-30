@@ -872,7 +872,7 @@ void CChannelDisplay::Draw(HDC hdc, const RECT *pPaintRect)
 						rc.top += m_FontHeight;
 					}
 					Theme::Draw(
-						hdc, rc, pStyle->Fore, pChannel->GetName(),
+						hdc, rc, pStyle->Fore, pChannel->GetDisplayName(),
 						DT_LEFT | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX | DT_END_ELLIPSIS);
 					rc = rcItem;
 					rc.left += m_ChannelNameWidth + m_ChannelDisplayStyle.ChannelEventMargin;
@@ -884,11 +884,12 @@ void CChannelDisplay::Draw(HDC hdc, const RECT *pPaintRect)
 								*pEventInfo, szText, lengthof(szText),
 								EpgUtil::FormatEventTimeFlag::Hour2Digits | EpgUtil::FormatEventTimeFlag::StartOnly);
 							if (!pEventInfo->EventName.empty()) {
+								const String EventName = EpgUtil::GetDisplayEventName(*pEventInfo);
 								Length += StringFormat(
 									szText + Length, lengthof(szText) - Length,
 									TEXT("{}{}"),
 									Length > 0 ? TEXT(" ") : TEXT(""),
-									pEventInfo->EventName);
+									EventName);
 							}
 							if (Length > 0) {
 								Theme::Draw(

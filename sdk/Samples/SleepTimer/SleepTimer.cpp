@@ -107,6 +107,8 @@ class CSleepTimer : public TVTest::CTVTestPlugin
 	bool m_fShowSettings = true;                           // プラグイン有効時に設定表示
 	POINT m_SettingsDialogPos{DEFAULT_POS, DEFAULT_POS};   // 設定ダイアログの位置
 	HWND m_hwnd = nullptr;                                 // ウィンドウハンドル
+	HWND m_hwndSettings = nullptr;                         // 設定ダイアログ
+	bool m_fCloseAfterSettings = false;                    // 設定ダイアログ後に閉じる
 	bool m_fEnabled = false;                               // プラグインが有効か?
 	int m_ConfirmTimerCount;                               // 確認のタイマー
 
@@ -123,6 +125,7 @@ class CSleepTimer : public TVTest::CTVTestPlugin
 	static LRESULT CALLBACK EventCallback(UINT Event, LPARAM lParam1, LPARAM lParam2, void *pClientData);
 	static CSleepTimer * GetThis(HWND hwnd);
 	static LRESULT CALLBACK WndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
+	static LRESULT CALLBACK OwnerSubclassProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam, UINT_PTR uIdSubclass, DWORD_PTR dwRefData);
 	static INT_PTR CALLBACK SettingsDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam, void *pClientData);
 	static INT_PTR CALLBACK ConfirmDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam, void *pClientData);
 
@@ -166,9 +169,9 @@ bool CSleepTimer::GetPluginInfo(TVTest::PluginInfo *pInfo)
 	                      | TVTest::PLUGIN_FLAG_DISABLEONSTART; // 起動時は常に無効
 	const bool fEnglish = TVTest::IsHostUiEnglishFromIni();
 	pInfo->pszPluginName  = fEnglish ? L"Sleep Timer" : L"スリープタイマー";
-	pInfo->pszCopyright   = L"Public Domain";
+	pInfo->pszCopyright   = L"DBCTRADO, PBCNX";
 	pInfo->pszDescription = fEnglish
-		? L"Exits TVTest when a condition is met."
+		? L"Closes TVTest-PHL at a time or condition you choose, or turns off or suspends the PC"
 		: L"指定条件で終了させます。";
 	return true;
 }
@@ -470,7 +473,31 @@ bool CSleepTimer::ShowSettingsDialog(HWND hwndOwner)
 		Info.Position = m_SettingsDialogPos;
 	}
 
-	return m_pApp->ShowDialog(&Info) == IDOK;
+	// A close of the main window waits until the modal dialog has returned:
+	// unloading the DLL with its dialog proc on the stack crashes the host.
+	const HWND hwndMain = m_pApp->GetAppWindow();
+	m_fCloseAfterSettings = false;
+	::SetWindowSubclass(hwndMain, OwnerSubclassProc, 1, reinterpret_cast<DWORD_PTR>(this));
+	const bool fOK = m_pApp->ShowDialog(&Info) == IDOK;
+	::RemoveWindowSubclass(hwndMain, OwnerSubclassProc, 1);
+	if (m_fCloseAfterSettings)
+		::PostMessage(hwndMain, WM_CLOSE, 0, 0);
+	return fOK;
+}
+
+
+LRESULT CALLBACK CSleepTimer::OwnerSubclassProc(
+	HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam, UINT_PTR uIdSubclass, DWORD_PTR dwRefData)
+{
+	CSleepTimer *pThis = reinterpret_cast<CSleepTimer *>(dwRefData);
+
+	if (uMsg == WM_CLOSE) {
+		pThis->m_fCloseAfterSettings = true;
+		if (pThis->m_hwndSettings != nullptr)
+			::PostMessage(pThis->m_hwndSettings, WM_COMMAND, MAKEWPARAM(IDCANCEL, BN_CLICKED), 0);
+		return 0;
+	}
+	return ::DefSubclassProc(hwnd, uMsg, wParam, lParam);
 }
 
 
@@ -565,7 +592,7 @@ LRESULT CALLBACK CSleepTimer::WndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARA
 
 							if (fSet) {
 								pThis->m_EventID = Info.EventID;
-								pThis->m_pApp->AddLog((TVTest::IsHostUiEnglish(pThis->m_pApp) ? TEXT("Sleeping when this programme ends.") : TEXT("この番組が終了したらスリープします。")));
+								pThis->m_pApp->AddLog((TVTest::IsHostUiEnglish(pThis->m_pApp) ? TEXT("Sleeping when this program ends.") : TEXT("この番組が終了したらスリープします。")));
 								pThis->m_pApp->AddLog(szEventName);
 							}
 						} else if (pThis->m_EventID != Info.EventID) {
@@ -602,6 +629,7 @@ INT_PTR CALLBACK CSleepTimer::SettingsDlgProc(HWND hDlg, UINT uMsg, WPARAM wPara
 		{
 			CSleepTimer *pThis = static_cast<CSleepTimer *>(pClientData);
 
+			pThis->m_hwndSettings = hDlg;
 			::CheckRadioButton(
 				hDlg, IDC_SETTINGS_CONDITION_DURATION, IDC_SETTINGS_CONDITION_EVENTEND,
 				IDC_SETTINGS_CONDITION_DURATION + (int)pThis->m_Condition);
@@ -742,6 +770,7 @@ INT_PTR CALLBACK CSleepTimer::SettingsDlgProc(HWND hDlg, UINT uMsg, WPARAM wPara
 				::GetWindowRect(hDlg, &rc);
 				pThis->m_SettingsDialogPos.x = rc.left;
 				pThis->m_SettingsDialogPos.y = rc.top;
+				pThis->m_hwndSettings = nullptr;
 
 				::EndDialog(hDlg, LOWORD(wParam));
 			}

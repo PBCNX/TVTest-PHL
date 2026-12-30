@@ -37,6 +37,8 @@
 #include <cstdio>
 #include <map>
 #include <set>
+#include <mutex>
+#include <atomic>
 
 
 
@@ -737,10 +739,19 @@ void CAppMain::Initialize()
 	m_FavoritesFileName.RenameExtension(TEXT(".tvfavorites"));
 
 	const bool fExists = m_IniFileName.IsFileExists();
-	m_fFirstExecute = !fExists && CmdLineOptions.m_IniFileName.empty();
+	bool fShowInitialSettings = false;
 	if (fExists) {
-		// Not the cached lookup: the language DLL is not loaded yet.
-		AddLog(GetUIString(60618, TEXT("設定を読み込んでいます...")));
+		CSettings IniSettings;
+		if (IniSettings.Open(m_IniFileName.c_str(), CSettings::OpenFlag::Read)
+				&& IniSettings.SetSection(TEXT("Settings"))) {
+			IniSettings.Read(TEXT("ShowInitialSettings"), &fShowInitialSettings);
+		}
+	}
+	m_fFirstExecute =
+		fShowInitialSettings || (!fExists && CmdLineOptions.m_IniFileName.empty());
+	if (fExists) {
+		// The language DLL is not loaded yet; this one line stays English.
+		AddLog(TEXT("Loading the settings..."));
 		LoadSettings();
 	}
 	LoadLanguageResources(GeneralOptions.GetLanguage() == CGeneralOptions::LANGUAGE_ENGLISH);
@@ -993,6 +1004,8 @@ bool CAppMain::SaveSettings(SaveSettingsFlag Flags)
 
 	if (Settings.SetSection(TEXT("Settings"))) {
 		Settings.Write(TEXT("Version"), VERSION_TEXT);
+		if (m_fInitialSettings)
+			Settings.DeleteValue(TEXT("ShowInitialSettings"));
 
 		if (!!(Flags & SaveSettingsFlag::Status)) {
 			int Left, Top, Width, Height;
@@ -1277,13 +1290,19 @@ int CAppMain::Main(HINSTANCE hInstance, LPCTSTR pszCmdLine, int nCmdShow)
 
 	// 初期設定ダイアログの表示
 	if (m_fInitialSettings) {
-		CInitialSettings InitialSettings(&DriverManager);
+		CInitialSettings InitialSettings(&DriverManager, m_fFirstExecute);
 
 		if (!InitialSettings.Show(nullptr))
 			return 0;
 		DriverFileName = InitialSettings.GetDriverFileName();
-		GeneralOptions.SetDefaultDriverName(DriverFileName.c_str());
-		GeneralOptions.SetChanged();
+		// Leave the saved type as it is. On Last used, the choice here becomes the
+		// last used driver, so the first start opens it and later starts follow the
+		// driver that was used last. A default the user set in Settings still counts.
+		if (GeneralOptions.GetDefaultDriverType() == CGeneralOptions::DefaultDriverType::Last
+				&& !DriverFileName.empty()) {
+			GeneralOptions.SetLastDriverName(DriverFileName.c_str());
+			GeneralOptions.SetChanged();
+		}
 		VideoOptions.SetMpeg2DecoderName(InitialSettings.GetMpeg2DecoderName());
 		VideoOptions.SetH264DecoderName(InitialSettings.GetH264DecoderName());
 		VideoOptions.SetH265DecoderName(InitialSettings.GetH265DecoderName());
@@ -1601,6 +1620,12 @@ int CAppMain::Main(HINSTANCE hInstance, LPCTSTR pszCmdLine, int nCmdShow)
 	if (CmdLineOptions.m_fFullscreen)
 		UICore.SetFullscreen(true);
 
+	CDriverManager::TunerSpec DriverSpec;
+	const bool fFileDriver =
+		!DriverFileName.empty()
+		&& DriverManager.GetTunerSpec(DriverFileName.c_str(), &DriverSpec)
+		&& !!(DriverSpec.Flags & CDriverManager::TunerSpec::Flag::File);
+
 	// 初期チャンネルを設定する
 	if (CoreEngine.IsSourceOpen()) {
 		if (CoreEngine.IsNetworkDriver()) {
@@ -1614,6 +1639,7 @@ int CAppMain::Main(HINSTANCE hInstance, LPCTSTR pszCmdLine, int nCmdShow)
 			if (CmdLineOptions.m_ControllerChannel > 0)
 				Core.SetCommandLineChannel(&CmdLineOptions);
 		} else if (m_fFirstExecute
+				&& !fFileDriver
 				&& ChannelManager.GetFileAllChannelList()->NumChannels() == 0) {
 			if (MainWindow.ShowMessage(
 						GetUIStringCached(60997,
@@ -2064,6 +2090,8 @@ void CAppMain::CEngineEventListener::OnServiceChanged(uint16_t ServiceID)
 void CAppMain::CEngineEventListener::OnPATUpdated(
 	LibISDB::AnalyzerFilter *pAnalyzer, bool StreamChanged)
 {
+	if (StreamChanged)
+		ResetEmergencyInformation();
 	OnServiceUpdated(pAnalyzer, true, StreamChanged);
 	if (m_App.AudioManager.OnServiceUpdated())
 		m_App.MainWindow.PostMessage(WM_APP_AUDIOLISTCHANGED, 0, 0);
@@ -2175,41 +2203,134 @@ const wchar_t *FindEwbsAreaNameImpl(uint16_t Code)
 	return nullptr;
 }
 
-int CountEwbsLocations(uint16_t Mask, uint16_t Value)
+bool IsEwbsPhZone(uint16_t Code)
 {
-	int TableSize = 0;
-	const EwbsAreaName *pTable = GetEwbsAreaNameTable(&TableSize);
-	int Count = 0;
+	return Code != 0x200 && (Code & 0x1FF) == 0 && IsPhilippineAreaCode(Code);
+}
 
-	for (int i = 0; i < TableSize; i++) {
-		if ((pTable[i].Code & Mask) == Value && !IsEwbsRegionCode(pTable[i].Code))
+bool IsEwbsPhRegion(uint16_t Code)
+{
+	return (Code & 0x01F) == 0 && (Code & 0x1FF) != 0 && IsPhilippineAreaCode(Code);
+}
+
+bool IsEwbsPhEntry(uint16_t Code)
+{
+	return Code != 0x200 && !IsEwbsPhZone(Code) && !IsEwbsPhRegion(Code)
+		&& IsPhilippineAreaCode(Code);
+}
+
+bool EwbsAreaAbsorbs(uint16_t Parent, uint16_t Child)
+{
+	if (Parent == Child || !IsPhilippineAreaCode(Parent) || !IsPhilippineAreaCode(Child))
+		return false;
+	if (Parent == 0x200)
+		return true;
+	if (IsEwbsPhZone(Parent))
+		return (Child & 0x0E00) == (Parent & 0x0E00);
+	if (IsEwbsPhRegion(Parent))
+		return IsEwbsPhEntry(Child) && (Child & 0x0FE0) == (Parent & 0x0FE0);
+	return false;
+}
+
+// The same grouping as EWBS Alert's band (EwbsBandText.cpp): all places of a
+// region = the region, all regions of a zone = the zone, nested codes absorbed.
+std::vector<uint16_t> GroupEwbsPhAreas(const std::vector<uint16_t> &Codes)
+{
+	std::vector<uint16_t> Units;
+
+	for (size_t i = 0; i < Codes.size(); i++) {
+		bool fNested = false;
+		for (size_t j = 0; j < Codes.size(); j++) {
+			if (i != j && EwbsAreaAbsorbs(Codes[j], Codes[i])) {
+				fNested = true;
+				break;
+			}
+		}
+		if (!fNested)
+			Units.push_back(Codes[i]);
+	}
+	for (uint16_t Region = 0; Region < 0x1000; Region++) {
+		if (!IsEwbsPhRegion(Region))
+			continue;
+		std::vector<uint16_t> Children;
+		for (uint16_t Code = 0; Code < 0x1000; Code++) {
+			if (IsEwbsPhEntry(Code) && (Code & 0x0FE0) == Region)
+				Children.push_back(Code);
+		}
+		if (Children.empty())
+			continue;
+		bool fComplete = true;
+		for (const uint16_t Child : Children) {
+			if (std::find(Units.begin(), Units.end(), Child) == Units.end()) {
+				fComplete = false;
+				break;
+			}
+		}
+		if (!fComplete)
+			continue;
+		std::vector<uint16_t> Next;
+		bool fPlaced = false;
+		for (const uint16_t Unit : Units) {
+			if (std::find(Children.begin(), Children.end(), Unit) != Children.end()) {
+				if (!fPlaced)
+					Next.push_back(Region);
+				fPlaced = true;
+			} else {
+				Next.push_back(Unit);
+			}
+		}
+		Units = std::move(Next);
+	}
+	static const uint16_t Zones[] = {0x400, 0x600, 0x800};
+	for (const uint16_t Zone : Zones) {
+		std::vector<uint16_t> Regions;
+		for (uint16_t Code = 0; Code < 0x1000; Code++) {
+			if (IsEwbsPhRegion(Code) && (Code & 0x0E00) == Zone)
+				Regions.push_back(Code);
+		}
+		if (Regions.empty())
+			continue;
+		bool fComplete = true;
+		for (const uint16_t Region : Regions) {
+			if (std::find(Units.begin(), Units.end(), Region) == Units.end()) {
+				fComplete = false;
+				break;
+			}
+		}
+		if (!fComplete)
+			continue;
+		std::vector<uint16_t> Next;
+		bool fPlaced = false;
+		for (const uint16_t Unit : Units) {
+			if (std::find(Regions.begin(), Regions.end(), Unit) != Regions.end()) {
+				if (!fPlaced)
+					Next.push_back(Zone);
+				fPlaced = true;
+			} else {
+				Next.push_back(Unit);
+			}
+		}
+		Units = std::move(Next);
+	}
+	return Units;
+}
+
+int CountEwbsRegionPlaces(uint16_t Region)
+{
+	int Count = 0;
+	for (uint16_t Code = 0; Code < 0x1000; Code++) {
+		if (IsEwbsPhEntry(Code) && (Code & 0x0FE0) == Region)
 			Count++;
 	}
 	return Count;
 }
 
-void AppendEwbsLocationCount(String *pText, int Count)
+String FormatEwbsAreaCount(int Count)
 {
-	if (Count <= 1)
-		return;
-
-	pText->append(TEXT(" + "));
-	pText->append(FormatLocationCount(Count));
-}
-
-void AppendEwbsYourArea(String *pText, uint16_t AlertArea)
-{
-	const uint16_t Location = GetActiveLocationCode();
-
-	if (Location == 0 || Location == AlertArea)
-		return;
-	if (!IsPhilippineAreaCode(AlertArea))
-		return;
-	const wchar_t *pName = FindEwbsAreaNameImpl(Location);
-	if (pName == nullptr)
-		return;
-	pText->append(TEXT(" - "));
-	pText->append(pName);
+	if (Count == 1
+			&& GetAppClass().GeneralOptions.GetLanguage() == CGeneralOptions::LANGUAGE_ENGLISH)
+		return TEXT("1 area");
+	return FormatLocationCount(Count);
 }
 
 String FormatEwbsAreas(const std::vector<uint16_t> &Areas)
@@ -2219,115 +2340,93 @@ String FormatEwbsAreas(const std::vector<uint16_t> &Areas)
 	if (Areas.empty())
 		return Text;
 
-	int TableSize = 0;
-	const EwbsAreaName *pTable = GetEwbsAreaNameTable(&TableSize);
-
-	struct Unit {
-		uint16_t Code;
-		bool fZone;
-		bool fRegion;
-		int Locations;
-	};
-	std::vector<Unit> Units;
-
-	auto RegionIsComplete = [&](uint16_t Region) {
-		int Cities = 0;
-		for (int i = 0; i < TableSize; i++) {
-			const uint16_t Code = pTable[i].Code;
-			if ((Code & 0xFE0) != Region || IsEwbsRegionCode(Code))
-				continue;
-			Cities++;
-			if (!ContainsEwbsArea(Areas, Code))
-				return false;
-		}
-		return Cities > 0;
-	};
-	auto Covered = [&](uint16_t Area) {
-		for (const Unit &u : Units) {
-			if (u.fZone) {
-				if ((Area & 0xE00) == u.Code)
-					return true;
-			} else if (u.fRegion) {
-				if ((Area & 0xFE0) == u.Code)
-					return true;
-			} else if (u.Code == Area) {
-				return true;
-			}
-		}
-		return false;
-	};
-	auto Add = [&](uint16_t Code, bool fZone) {
-		if (Covered(Code))
-			return;
-		Unit u{Code, fZone, false, 0};
-		if (fZone) {
-			u.Locations = CountEwbsLocations(0xE00, Code);
-		} else if (IsPhilippineAreaCode(Code) && IsEwbsRegionCode(Code)) {
-			u.fRegion = true;
-			u.Locations = CountEwbsLocations(0xFE0, Code);
-		} else {
-			u.Locations = 1;
-		}
-		Units.push_back(u);
-	};
-
+	std::vector<uint16_t> Codes;
 	for (const uint16_t Area : Areas) {
-		if (IsPhilippineAreaCode(Area) && IsEwbsZoneCode(Area))
-			Add(Area, true);
+		const uint16_t Code = Area & 0x0FFF;
+		if (std::find(Codes.begin(), Codes.end(), Code) == Codes.end())
+			Codes.push_back(Code);
 	}
-	for (const uint16_t Area : Areas) {
-		if (!IsPhilippineAreaCode(Area) || IsEwbsZoneCode(Area) || Covered(Area))
-			continue;
-		const uint16_t Region = Area & 0xFE0;
-		if (IsEwbsRegionCode(Area) || RegionIsComplete(Region))
-			Add(Region, false);
-		else
-			Add(Area, false);
-	}
-	for (const uint16_t Area : Areas) {
-		if (!Covered(Area))
-			Add(Area, false);
-	}
-
-	if (Units.empty())
+	if (Codes.empty())
 		return Text;
 
-	if (Units.size() == 1) {
-		const Unit &u = Units.front();
-		const wchar_t *pName = FindEwbsAreaNameImpl(u.Code);
-		Text += TEXT(" ");
+	auto AppendName = [&](uint16_t Code) {
+		const wchar_t *pName = FindEwbsAreaNameImpl(Code);
 		if (pName != nullptr) {
 			Text += pName;
 		} else {
 			TCHAR szCode[16];
-			::_sntprintf_s(szCode, lengthof(szCode), _TRUNCATE, TEXT("[%03X]"), u.Code);
+			::_sntprintf_s(szCode, lengthof(szCode), _TRUNCATE, TEXT("[%03X]"), Code);
 			Text += szCode;
 		}
-		AppendEwbsYourArea(&Text, u.Code);
-		AppendEwbsLocationCount(&Text, u.Locations);
+	};
+
+	if (!IsPhilippineAreaCode(Codes.front())) {
+		// Japan and other allocations: names only, as before.
+		if (Codes.size() == 1) {
+			Text += TEXT(" ");
+			AppendName(Codes.front());
+			return Text;
+		}
+		int Shown = 0;
+		for (const uint16_t Code : Codes) {
+			if (Shown >= 3)
+				break;
+			Text += Shown == 0 ? TEXT(" ") : TEXT(", ");
+			AppendName(Code);
+			Shown++;
+		}
+		Text += TEXT(" + ");
+		Text += FormatEwbsAreaCount(static_cast<int>(Codes.size()));
 		return Text;
 	}
 
-	int Shown = 0;
-	int Total = 0;
+	const std::vector<uint16_t> Units = GroupEwbsPhAreas(Codes);
+	if (Units.empty())
+		return Text;
 
-	for (const Unit &u : Units) {
-		Total += u.Locations;
-		if (Shown < 3) {
-			const wchar_t *pName = FindEwbsAreaNameImpl(u.Code);
-			Text += Shown == 0 ? TEXT(" ") : TEXT(", ");
-			if (pName != nullptr) {
-				Text += pName;
-			} else {
-				TCHAR szCode[16];
-				::_sntprintf_s(szCode, lengthof(szCode), _TRUNCATE, TEXT("[%03X]"), u.Code);
-				Text += szCode;
+	const uint16_t Viewer = GetActiveLocationCode() & 0x0FFF;
+	size_t FirstIndex = 0;
+	if (Viewer != 0) {
+		for (size_t i = 0; i < Units.size(); i++) {
+			if (DoesEwbsAreaCover(Units[i], Viewer)) {
+				FirstIndex = i;
+				break;
 			}
-			Shown++;
 		}
 	}
-	AppendEwbsLocationCount(&Text, Total);
 
+	const uint16_t Focus = Units[FirstIndex];
+	String Name;
+	{
+		const wchar_t *pName = FindEwbsAreaNameImpl(Focus);
+		if (pName != nullptr) {
+			Name = pName;
+		} else {
+			TCHAR szCode[16];
+			::_sntprintf_s(szCode, lengthof(szCode), _TRUNCATE, TEXT("[%03X]"), Focus);
+			Name = szCode;
+		}
+	}
+
+	const wchar_t *pViewerName =
+		Viewer != 0 && IsPhilippineAreaCode(Viewer) ? FindEwbsAreaNameImpl(Viewer) : nullptr;
+	const bool fGrouped = IsEwbsPhRegion(Focus) || IsEwbsPhZone(Focus);
+	if (Units.size() == 1 && IsEwbsPhRegion(Focus) && Viewer == 0) {
+		Name += TEXT(" (");
+		Name += FormatEwbsAreaCount(CountEwbsRegionPlaces(Focus));
+		Name += TEXT(")");
+	} else if (fGrouped && Focus != 0x200 && Viewer != 0 && Focus != Viewer
+			&& pViewerName != nullptr && DoesEwbsAreaCover(Focus, Viewer)) {
+		Name += TEXT(", including ");
+		Name += pViewerName;
+	}
+
+	Text = TEXT(" ");
+	Text += Name;
+	if (Units.size() > 1) {
+		Text += TEXT(" + ");
+		Text += FormatEwbsAreaCount(static_cast<int>(Units.size() - 1));
+	}
 	return Text;
 }
 
@@ -2406,17 +2505,48 @@ void BuildEwbsAlertAreas(const std::vector<uint16_t> &Areas, std::vector<CEwbsAl
 }
 
 
+// Shared by the analyzer thread (PMT events) and the notification-bar recheck timer.
+std::mutex EwbsMutex;
+std::map<uint16_t, uint32_t> ServiceSignatures;
+uint16_t AnnouncedServiceID = 0;
+uint16_t AnnouncedNetworkID = 0;
+uint16_t AnnouncedTransportStreamID = 0;
+uint16_t LastLocation = 0;
+std::set<uint16_t> BusActiveServices;
+uint16_t BusActiveNetworkID = 0;
+uint16_t BusActiveTransportStreamID = 0;
+DWORD MuxChangeSince = 0;
+uint16_t MuxChangeNetworkID = 0;
+uint16_t MuxChangeTransportStreamID = 0;
+std::atomic<DWORD> EwbsRecheckDue{0};
+
+
+void ScheduleEmergencyRecheck(DWORD Delay)
+{
+	EwbsRecheckDue.store(::GetTickCount() + Delay);
+}
+
+
+void PublishEndedForActiveServices()
+{
+	for (const uint16_t ActiveServiceID : BusActiveServices) {
+		CEwbsAlertBus::Alert Ended;
+		Ended.State = CEwbsAlertBus::State::Ended;
+		Ended.NetworkID = BusActiveNetworkID;
+		Ended.TransportStreamID = BusActiveTransportStreamID;
+		Ended.ServiceID = ActiveServiceID;
+		CEwbsAlertBus::Publish(Ended);
+	}
+}
+
+
 void NotifyEmergencyInformation(LibISDB::AnalyzerFilter *pAnalyzer, uint16_t ServiceID)
 {
-	// State is per service: this runs for every service in the PAT.
-	static std::map<uint16_t, uint32_t> ServiceSignatures;
-	static uint16_t AnnouncedServiceID = 0;
-	static uint16_t AnnouncedNetworkID = 0;
-	static uint16_t AnnouncedTransportStreamID = 0;
-	static uint16_t LastLocation = 0;
-	static std::set<uint16_t> BusActiveServices;
-	static uint16_t BusActiveNetworkID = 0;
-	static uint16_t BusActiveTransportStreamID = 0;
+	std::lock_guard<std::mutex> Lock(EwbsMutex);
+
+	// Playback off (Stop): no warning bar or bus announcement while the viewer is off.
+	if (!GetAppClass().MainWindow.IsPlaybackEnabled())
+		return;
 
 	LibISDB::AnalyzerFilter::ServiceInfo Info;
 
@@ -2426,17 +2556,25 @@ void NotifyEmergencyInformation(LibISDB::AnalyzerFilter *pAnalyzer, uint16_t Ser
 	const uint16_t NetworkID = pAnalyzer->GetNetworkID();
 	const uint16_t TransportStreamID = pAnalyzer->GetTransportStreamID();
 
+	// The network number is unknown until the SDT or NIT arrives: never treat that as a change.
+	const bool fNetworkKnown = NetworkID != 0;
+	if (fNetworkKnown) {
+		if (AnnouncedServiceID != 0 && AnnouncedNetworkID == 0)
+			AnnouncedNetworkID = NetworkID;
+		if (!BusActiveServices.empty() && BusActiveNetworkID == 0)
+			BusActiveNetworkID = NetworkID;
+	}
+
 	// SDT and NIT can disagree on the network id, so a change must hold before it counts.
-	static DWORD MuxChangeSince = 0;
-	static uint16_t MuxChangeNetworkID = 0;
-	static uint16_t MuxChangeTransportStreamID = 0;
 	const bool fAnnouncedOnOtherStream = AnnouncedServiceID != 0
+		&& fNetworkKnown && AnnouncedNetworkID != 0 && AnnouncedTransportStreamID != 0
 		&& (NetworkID != AnnouncedNetworkID
 			|| TransportStreamID != AnnouncedTransportStreamID);
-	const bool fMuxIdentityDiffers = fAnnouncedOnOtherStream
-		|| (!BusActiveServices.empty()
+	const bool fBusIdentityDiffers = !BusActiveServices.empty()
+		&& fNetworkKnown && BusActiveNetworkID != 0 && BusActiveTransportStreamID != 0
 			&& (NetworkID != BusActiveNetworkID
-				|| TransportStreamID != BusActiveTransportStreamID));
+				|| TransportStreamID != BusActiveTransportStreamID);
+	const bool fMuxIdentityDiffers = fAnnouncedOnOtherStream || fBusIdentityDiffers;
 	const bool fMuxChangeCandidate = fMuxIdentityDiffers
 		&& MuxChangeSince != 0
 		&& MuxChangeNetworkID == NetworkID
@@ -2453,20 +2591,16 @@ void NotifyEmergencyInformation(LibISDB::AnalyzerFilter *pAnalyzer, uint16_t Ser
 			MuxChangeNetworkID = NetworkID;
 			MuxChangeTransportStreamID = TransportStreamID;
 		}
+		// The PMT may never change again, so look again when the wait is over.
+		const DWORD Elapsed = ::GetTickCount() - MuxChangeSince;
+		const DWORD Delay = Elapsed < MUX_CHANGE_HOLD_MS ? MUX_CHANGE_HOLD_MS - Elapsed + 100 : 100;
+		ScheduleEmergencyRecheck(Delay);
 		return;
 	}
 	MuxChangeSince = 0;	
 	if (fMuxIdentityDiffers)
 	{
-		for (const uint16_t ActiveServiceID : BusActiveServices)
-		{
-			CEwbsAlertBus::Alert Ended;
-			Ended.State = CEwbsAlertBus::State::Ended;
-			Ended.NetworkID = BusActiveNetworkID;
-			Ended.TransportStreamID = BusActiveTransportStreamID;
-			Ended.ServiceID = ActiveServiceID;
-			CEwbsAlertBus::Publish(Ended);
-		}
+		PublishEndedForActiveServices();
 		BusActiveServices.clear();
 		ServiceSignatures.clear();
 		AnnouncedServiceID = 0;
@@ -2623,6 +2757,59 @@ void NotifyEmergencyInformation(LibISDB::AnalyzerFilter *pAnalyzer, uint16_t Ser
 }
 
 } // namespace
+
+
+void ResetEmergencyInformation()
+{
+	std::lock_guard<std::mutex> Lock(EwbsMutex);
+
+	PublishEndedForActiveServices();
+	BusActiveServices.clear();
+	ServiceSignatures.clear();
+	AnnouncedServiceID = 0;
+	AnnouncedNetworkID = 0;
+	AnnouncedTransportStreamID = 0;
+	BusActiveNetworkID = 0;
+	BusActiveTransportStreamID = 0;
+	MuxChangeSince = 0;
+	MuxChangeNetworkID = 0;
+	MuxChangeTransportStreamID = 0;
+	EwbsRecheckDue.store(0);
+	LastLocation = 0;
+	GetAppClass().MainWindow.PostClearNotificationBar();
+}
+
+
+void RecheckEmergencyInformation()
+{
+	LibISDB::AnalyzerFilter *pAnalyzer =
+		GetAppClass().CoreEngine.GetFilter<LibISDB::AnalyzerFilter>();
+	if (pAnalyzer == nullptr)
+		return;
+
+	const int ServiceCount = pAnalyzer->GetServiceCount();
+	for (int i = 0; i < ServiceCount; i++) {
+		const uint16_t ServiceID = pAnalyzer->GetServiceID(i);
+		if (ServiceID != 0)
+			NotifyEmergencyInformation(pAnalyzer, ServiceID);
+	}
+}
+
+
+void PollEmergencyRecheck()
+{
+	const DWORD Due = EwbsRecheckDue.load();
+	if (Due != 0 && static_cast<LONG>(::GetTickCount() - Due) >= 0) {
+		EwbsRecheckDue.store(0);
+		RecheckEmergencyInformation();
+	}
+}
+
+
+void RequestEmergencyRecheck(DWORD Delay)
+{
+	ScheduleEmergencyRecheck(Delay);
+}
 
 
 void CAppMain::CEngineEventListener::OnPMTUpdated(LibISDB::AnalyzerFilter *pAnalyzer, uint16_t ServiceID)

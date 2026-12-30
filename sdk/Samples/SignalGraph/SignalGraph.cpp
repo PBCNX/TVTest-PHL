@@ -120,9 +120,9 @@ bool CSignalGraph::GetPluginInfo(TVTest::PluginInfo *pInfo)
 	pInfo->Type           = TVTest::PLUGIN_TYPE_NORMAL;
 	pInfo->Flags          = 0;
 	pInfo->pszPluginName  = L"Signal Graph";
-	pInfo->pszCopyright   = L"Public Domain";
+	pInfo->pszCopyright   = L"DBCTRADO, PBCNX";
 	pInfo->pszDescription = TVTest::IsHostUiEnglishFromIni()
-		? L"Plots the signal level and the bit rate."
+		? L"Shows the signal level and bit rate as a graph"
 		: L"信号レベルとビットレートをグラフ表示します。";
 	return true;
 }

@@ -77,8 +77,15 @@ bool CEpgOptions::ReadSettings(CSettings &Settings)
 
 	int Value;
 	if (Settings.Read(TEXT("EpgTimeMode"), &Value)
-			&& CheckEnumRange(static_cast<EpgTimeMode>(Value)))
+			&& CheckEnumRange(static_cast<EpgTimeMode>(Value))) {
 		m_EpgTimeMode = static_cast<EpgTimeMode>(Value);
+	} else {
+		// Philippine broadcasts carry UTC; without a saved choice, show program
+		// hours in the viewer's local time. Japan keeps Japan Standard Time.
+		m_EpgTimeMode =
+			GetAppClass().RegionOptions.GetRegion() == CRegionOptions::Region::Philippines
+				? EpgTimeMode::Local : EpgTimeMode::JST;
+	}
 
 	Settings.Read(TEXT("SaveLogoData"), &m_fSaveLogoFile);
 	Settings.Read(TEXT("LogoDataFileName"), &m_LogoFileName);

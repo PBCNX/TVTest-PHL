@@ -23,6 +23,8 @@
 #include "TVTest.h"
 #include "AppMain.h"
 #include "LibISDB/LibISDB/TS/TSInformation.hpp"
+#include "LibISDB/LibISDB/Windows/Viewer/DirectShow/DirectShowUtilities.hpp"
+#include "LibISDB/LibISDB/Windows/Viewer/DirectShow/KnownDecoderManager.hpp"
 #include "resource.h"
 #include "Common/DebugDef.h"
 
@@ -106,6 +108,63 @@ bool CMainDisplay::BuildViewer(BYTE VideoStreamType)
 			return false;
 		VideoStreamType = LibISDB::STREAM_TYPE_INVALID;
 		break;
+	}
+
+	// A channel with no usable decoder gets a plain message, not an empty black viewer.
+	if (VideoStreamType != LibISDB::STREAM_TYPE_INVALID) {
+		const GUID *pSubType =
+			VideoStreamType == LibISDB::STREAM_TYPE_MPEG2_VIDEO ? &MEDIASUBTYPE_MPEG2_VIDEO :
+			VideoStreamType == LibISDB::STREAM_TYPE_H264 ? &MEDIASUBTYPE_H264 :
+			VideoStreamType == LibISDB::STREAM_TYPE_H265 ? &MEDIASUBTYPE_HEVC : nullptr;
+		if (pSubType != nullptr) {
+			using LibISDB::DirectShow::KnownDecoderManager;
+			bool fAvailable = false;
+
+			if (pszVideoDecoder != nullptr && *pszVideoDecoder != 0) {
+				if (KnownDecoderManager::IsMediaSupported(*pSubType)
+						&& ::lstrcmpi(
+							KnownDecoderManager::GetDecoderName(*pSubType),
+							pszVideoDecoder) == 0)
+					fAvailable = KnownDecoderManager::IsDecoderAvailable(*pSubType);
+				if (!fAvailable) {
+					LibISDB::DirectShow::FilterFinder Finder;
+					if (Finder.FindFilters(&MEDIATYPE_Video, pSubType)) {
+						for (int i = 0; i < Finder.GetFilterCount(); i++) {
+							String Name;
+							if (Finder.GetFilterInfo(i, nullptr, &Name)
+									&& ::lstrcmpi(Name.c_str(), pszVideoDecoder) == 0) {
+								fAvailable = true;
+								break;
+							}
+						}
+					}
+				}
+			} else {
+				fAvailable = KnownDecoderManager::IsMediaSupported(*pSubType)
+					&& KnownDecoderManager::IsDecoderAvailable(*pSubType);
+				if (!fAvailable) {
+					LibISDB::DirectShow::FilterFinder Finder;
+					fAvailable = Finder.FindFilters(&MEDIATYPE_Video, pSubType)
+						&& Finder.GetFilterCount() > 0;
+				}
+			}
+
+			if (!fAvailable) {
+				String Codecs =
+					VideoStreamType == LibISDB::STREAM_TYPE_MPEG2_VIDEO ? TEXT("MPEG-2") :
+					VideoStreamType == LibISDB::STREAM_TYPE_H264 ? TEXT("H.264(AVC)") :
+					TEXT("H.265(HEVC)");
+				String Message;
+				StringVFormat(
+					&Message,
+					GetUIStringCached(61001,
+						TEXT("{0} のデコーダが見付からないため、{0} の映像は再生できません。\n")
+						TEXT("映像を再生するにはデコーダをインストールしてください。")),
+					Codecs);
+				m_App.Core.OnError(TEXT("{}"), Message);
+				return false;
+			}
+		}
 	}
 
 	if (m_fViewerEnabled)

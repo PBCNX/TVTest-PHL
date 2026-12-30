@@ -666,6 +666,12 @@ INT_PTR CProgramGuideOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 			AddControl(IDC_PROGRAMGUIDETOOL_GROUP, AlignFlag::All);
 			AddControl(IDC_PROGRAMGUIDETOOL_LIST, AlignFlag::All);
 			AddControls(IDC_PROGRAMGUIDETOOL_ADD, IDC_PROGRAMGUIDETOOL_REMOVEALL, AlignFlag::Bottom);
+			const int ToolBottomMargin = ::MulDiv(3, m_CurrentDPI, 96);
+			for (auto &e : m_ControlList) {
+				if (e.ID == IDC_PROGRAMGUIDETOOL_GROUP || e.ID == IDC_PROGRAMGUIDETOOL_LIST
+						|| (e.ID >= IDC_PROGRAMGUIDETOOL_ADD && e.ID <= IDC_PROGRAMGUIDETOOL_REMOVEALL))
+					e.rcOriginal.bottom -= ToolBottomMargin;
+			}
 		}
 		return TRUE;
 

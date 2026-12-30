@@ -24,6 +24,7 @@
 #include "TVTest.h"
 #include "VariableString.h"
 #include "AppMain.h"
+#include "AppUtil.h"
 #include "Common/DebugDef.h"
 
 
@@ -346,7 +347,7 @@ bool CEventVariableStringMap::BeginFormat()
 bool CEventVariableStringMap::GetLocalString(LPCWSTR pszKeyword, String *pString)
 {
 	if (::lstrcmpi(pszKeyword, TEXT("channel-name")) == 0) {
-		*pString = m_EventInfo.Channel.GetName();
+		*pString = m_EventInfo.Channel.GetDisplayName();
 	} else if (::lstrcmpi(pszKeyword, TEXT("channel-no")) == 0) {
 		if (m_EventInfo.Channel.GetChannelNo() == 0)
 			return false;
@@ -361,14 +362,17 @@ bool CEventVariableStringMap::GetLocalString(LPCWSTR pszKeyword, String *pString
 		StringFormat(pString, TEXT("{:03}"), m_EventInfo.Channel.GetChannelNo());
 	} else if (::lstrcmpi(pszKeyword, TEXT("event-name")) == 0) {
 		*pString = m_EventInfo.Event.EventName;
+		NormalizeDisplayText(pString);
 	} else if (::lstrcmpi(pszKeyword, TEXT("event-title")) == 0) {
 		GetEventTitle(m_EventInfo.Event.EventName, pString);
+		NormalizeDisplayText(pString);
 	} else if (::lstrcmpi(pszKeyword, TEXT("event-mark")) == 0) {
 		GetEventMark(m_EventInfo.Event.EventName, pString);
 	} else if (::lstrcmpi(pszKeyword, TEXT("event-id")) == 0) {
 		StringFormat(pString, TEXT("{:04X}"), m_EventInfo.Event.EventID);
 	} else if (::lstrcmpi(pszKeyword, TEXT("service-name")) == 0) {
 		*pString = m_EventInfo.ServiceName;
+		NormalizeDisplayText(pString);
 	} else if (::lstrcmpi(pszKeyword, TEXT("service-id")) == 0) {
 		StringFormat(pString, TEXT("{:04X}"), m_EventInfo.Event.ServiceID);
 	} else if (::lstrcmpi(pszKeyword, TEXT("tuner-filename")) == 0) {

@@ -194,17 +194,16 @@ int CEventItem::GetTitleText(LPTSTR pszText, int MaxLength, bool fUseARIBSymbol)
 	int Length = GetTimeText(pszText, MaxLength);
 
 	if (m_pEventInfo != nullptr && Length + 2 < MaxLength) {
-		const LibISDB::String *pEventName;
+		const LibISDB::EventInfo *pNameInfo;
 		if (m_pEventInfo->EventName.empty() && m_pCommonEventInfo != nullptr)
-			pEventName = &m_pCommonEventInfo->EventName;
+			pNameInfo = m_pCommonEventInfo;
 		else
-			pEventName = &m_pEventInfo->EventName;
-		if (!pEventName->empty()) {
+			pNameInfo = m_pEventInfo;
+		if (!pNameInfo->EventName.empty()) {
 			pszText[Length++] = TEXT(' ');
-			if (fUseARIBSymbol)
-				Length += static_cast<int>(EpgUtil::MapARIBSymbol(pEventName->c_str(), pszText + Length, MaxLength - Length));
-			else
-				Length += static_cast<int>(StringFormat(pszText + Length, MaxLength - Length, TEXT("{}"), *pEventName));
+			const String EventName = EpgUtil::GetDisplayEventName(*pNameInfo, fUseARIBSymbol);
+			Length += static_cast<int>(StringFormat(
+				pszText + Length, MaxLength - Length, TEXT("{}"), EventName));
 		}
 	}
 	return Length;
@@ -1088,11 +1087,6 @@ CProgramGuide::CProgramGuide(CEventSearchOptions &EventSearchOptions)
 
 	m_EventInfoPopup.SetEventHandler(&m_EventInfoPopupHandler);
 
-	static const LPCTSTR SearchTargetList[] = {
-		GetUIStringCached(60505, TEXT("この番組表から")),
-		GetUIStringCached(60506, TEXT("全ての番組から")),
-	};
-	m_ProgramSearch.SetSearchTargetList(SearchTargetList, lengthof(SearchTargetList));
 }
 
 
@@ -3956,8 +3950,17 @@ bool CProgramGuide::ShowProgramSearch(bool fShow)
 	if (fShow) {
 		if (!m_ProgramSearch.IsCreated()) {
 			RECT rc;
+			const String SearchTargets[] = {
+				GetUIString(60505, TEXT("この番組表から")),
+				GetUIString(60506, TEXT("全ての番組から")),
+			};
+			const LPCTSTR SearchTargetList[] = {
+				SearchTargets[0].c_str(),
+				SearchTargets[1].c_str(),
+			};
 
 			m_ProgramSearch.SetEventHandler(&m_ProgramSearchEventHandler);
+			m_ProgramSearch.SetSearchTargetList(SearchTargetList, lengthof(SearchTargetList));
 			m_ProgramSearch.GetPosition(&rc);
 			if (rc.left == rc.right || rc.top == rc.bottom) {
 				POINT pt = {0, 0};
@@ -7428,11 +7431,11 @@ void CProgramGuideFrameBase::FrameStyle::NormalizeStyle(
 const CProgramGuideFrameSettings::ToolbarInfo
 CProgramGuideFrameSettings::m_ToolbarInfoList[TOOLBAR_NUM] =
 {
-	{TEXT("TunerMenu"), GetUIStringCached(60529, TEXT("チューナーメニュー"))},
-	{TEXT("DateMenu"),  GetUIStringCached(60530, TEXT("日付メニュー"))},
-	{TEXT("Favorites"), GetUIStringCached(60531, TEXT("番組表選択ボタン"))},
-	{TEXT("DateBar"),   GetUIStringCached(60532, TEXT("日付バー"))},
-	{TEXT("TimeBar"),   GetUIStringCached(60533, TEXT("時刻バー"))},
+	{TEXT("TunerMenu"), 60529, TEXT("チューナーメニュー")},
+	{TEXT("DateMenu"),  60530, TEXT("日付メニュー")},
+	{TEXT("Favorites"), 60531, TEXT("番組表選択ボタン")},
+	{TEXT("DateBar"),   60532, TEXT("日付バー")},
+	{TEXT("TimeBar"),   60533, TEXT("時刻バー")},
 };
 
 
@@ -7565,7 +7568,7 @@ LPCTSTR CProgramGuideFrameSettings::GetToolbarName(int Toolbar) const
 {
 	if (Toolbar < 0 || Toolbar >= lengthof(m_ToolbarInfoList))
 		return nullptr;
-	return m_ToolbarInfoList[Toolbar].pszName;
+	return GetUIStringCached(m_ToolbarInfoList[Toolbar].NameID, m_ToolbarInfoList[Toolbar].pszName);
 }
 
 

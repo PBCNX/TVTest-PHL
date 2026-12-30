@@ -172,6 +172,7 @@ bool CNotificationBar::Show(LPCTSTR pszText, MessageType Type, DWORD Timeout, bo
 			BeginTimer(TIMER_ID_HIDE, Timeout);
 	}
 
+	NotifyParentLayout();
 	return true;
 }
 
@@ -188,6 +189,7 @@ bool CNotificationBar::HideImmediately()
 	UpdateBarHeight();
 	Redraw();
 
+	NotifyParentLayout();
 	return true;
 }
 
@@ -213,8 +215,31 @@ bool CNotificationBar::Hide()
 	SetVisible(false);
 	m_MessageQueue.clear();
 	UpdateBarHeight();
+	NotifyParentLayout();
 
 	return true;
+}
+
+
+void CNotificationBar::Relayout()
+{
+	if (m_hwnd == nullptr)
+		return;
+
+	RECT rc;
+	GetBarPosition(&rc);
+	SetPosition(&rc);
+	NotifyParentLayout();
+}
+
+
+void CNotificationBar::NotifyParentLayout()
+{
+	if (m_hwnd != nullptr) {
+		const HWND hwndParent = ::GetParent(m_hwnd);
+		if (hwndParent != nullptr)
+			::PostMessage(hwndParent, WM_APP_NOTIFICATIONBARCHANGED, 0, 0);
+	}
 }
 
 
@@ -404,6 +429,7 @@ LRESULT CNotificationBar::OnMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM 
 				m_TimerCount = 0;
 				m_MessageQueue.clear();
 				UpdateBarHeight();
+				NotifyParentLayout();
 			}
 			break;
 
@@ -418,6 +444,7 @@ LRESULT CNotificationBar::OnMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM 
 
 					GetBarPosition(&rc);
 					SetPosition(&rc);
+					NotifyParentLayout();
 				}
 				Redraw();
 				SetHideTimer();

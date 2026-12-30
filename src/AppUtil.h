@@ -44,6 +44,10 @@ namespace TVTest
 
 	void ReportRepairedDriverNames(int Count, const String &FirstRepaired);
 
+	void NormalizeDisplayText(String *pText);
+	String NormalizeDisplayText(const String &Text);
+	void NormalizeDisplayText(LPWSTR pszText, int MaxLength);
+
 	class CAppMutex
 	{
 		HANDLE m_hMutex;

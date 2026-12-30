@@ -32,6 +32,8 @@
 namespace TVTest
 {
 
+	class CNotificationBar;
+
 	class ABSTRACT_CLASS(CDisplayView)
 		: public CCustomWindow
 		, public CUIBase
@@ -223,6 +225,7 @@ namespace TVTest
 
 	// CViewWindow
 		void SetVideoContainer(CVideoContainerWindow *pVideoContainer);
+		void SetNotificationBar(CNotificationBar *pNotificationBar) { m_pNotificationBar = pNotificationBar; }
 		void SetMessageWindow(HWND hwnd);
 		void SetEventHandler(CEventHandler *pEventHandler);
 		bool SetLogo(Graphics::CImage *pImage);
@@ -231,6 +234,7 @@ namespace TVTest
 		void SetShowCursor(bool fShow);
 		bool CalcClientRect(RECT *pRect) const;
 		bool CalcWindowRect(RECT *pRect) const;
+		void LayoutVideoContainer();
 
 		static bool Initialize(HINSTANCE hinst);
 
@@ -238,6 +242,7 @@ namespace TVTest
 		static HINSTANCE m_hinst;
 
 		CVideoContainerWindow *m_pVideoContainer = nullptr;
+		CNotificationBar *m_pNotificationBar = nullptr;
 		HWND m_hwndMessage = nullptr;
 		CEventHandler *m_pEventHandler = nullptr;
 		Graphics::CImage m_LogoImage;

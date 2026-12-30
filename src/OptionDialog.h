@@ -70,6 +70,7 @@ namespace TVTest
 		bool Show(HWND hwndOwner, int StartPage = -1);
 		int GetCurrentPage() const { return m_CurrentPage; }
 		bool SetCurrentPage(int Page);
+		bool ApplyPages() override;
 
 	private:
 		static constexpr int NUM_PAGES = PAGE_LAST + 1;

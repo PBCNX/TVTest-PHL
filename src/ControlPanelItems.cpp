@@ -97,9 +97,9 @@ void CChannelControlItem::Draw(HDC hdc, const RECT &Rect)
 		const COLORREF crBack = ::GetBkColor(hdc);
 		::SetTextColor(hdc, MixColor(crText, crBack, 128));
 		pInfo = ChannelManager.GetChangingChannelInfo();
-		StringFormat(szText, TEXT("{}: {}"), pInfo->GetChannelNo(), pInfo->GetName());
+		StringFormat(szText, TEXT("{}: {}"), pInfo->GetChannelNo(), pInfo->GetDisplayName());
 	} else if ((pInfo = ChannelManager.GetCurrentChannelInfo()) != nullptr) {
-		StringFormat(szText, TEXT("{}: {}"), pInfo->GetChannelNo(), pInfo->GetName());
+		StringFormat(szText, TEXT("{}: {}"), pInfo->GetChannelNo(), pInfo->GetDisplayName());
 	} else {
 		StringCopy(szText, GetUIStringCached(60737, TEXT("<チャンネル>")));
 	}

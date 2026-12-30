@@ -23,6 +23,7 @@
 #include "TVTest.h"
 #include "Favorites.h"
 #include "AppMain.h"
+#include "AppUtil.h"
 #include "DialogUtil.h"
 #include "LogoManager.h"
 #include "DriverManager.h"
@@ -359,9 +360,10 @@ void CFavoritesManager::SetFolderMenu(HMENU hmenu, int MenuPos, int *pCommand, c
 					dynamic_cast<const CFavoriteChannel*>(pItem);
 
 				if (pChannel != nullptr) {
+					const String ChannelName = NormalizeDisplayText(String(pChannel->GetName()));
 					::InsertMenu(
 						hmenu, MenuPos, MF_BYPOSITION | MF_STRING | MF_ENABLED,
-						*pCommand, FormatMenuString(pChannel->GetName()).c_str());
+						*pCommand, FormatMenuString(ChannelName).c_str());
 					(*pCommand)++;
 					MenuPos++;
 				}
@@ -688,6 +690,7 @@ class CFavoritesMenu::CChannelItem
 		LibISDB::EventInfo EventInfo;
 	};
 	Event m_EventList[2];
+	String m_DisplayName;
 	int m_NameWidth = 0;
 	int m_EventWidth = 0;
 
@@ -696,7 +699,7 @@ public:
 	const LibISDB::EventInfo *GetEventInfo(
 		LibISDB::EPGDatabase *pEPGDatabase, int Index, const LibISDB::DateTime *pCurTime = nullptr);
 	const LibISDB::EventInfo *GetEventInfo(int Index) const;
-	LPCTSTR GetName() const { return m_pChannel->GetName(); }
+	LPCTSTR GetName() const { return m_DisplayName.c_str(); }
 	const CChannelInfo &GetChannelInfo() const { return m_pChannel->GetChannelInfo(); }
 	int GetNameWidth() const { return m_NameWidth; }
 	void SetNameWidth(int Width) { m_NameWidth = Width; }
@@ -706,6 +709,7 @@ public:
 
 CFavoritesMenu::CChannelItem::CChannelItem(const CFavoriteChannel *pChannel)
 	: m_pChannel(pChannel)
+	, m_DisplayName(NormalizeDisplayText(String(pChannel->GetName())))
 {
 }
 
@@ -889,9 +893,9 @@ void CFavoritesMenu::SetFolderMenu(HMENU hmenu, int MenuPos, HDC hdc, UINT *pCom
 			const CFavoriteChannel *pChannel = dynamic_cast<const CFavoriteChannel*>(pItem);
 
 			if (pChannel != nullptr) {
-				const LPCTSTR pszChannelName = pChannel->GetName();
+				const String ChannelName = NormalizeDisplayText(String(pChannel->GetName()));
 				m_MenuPainter.GetItemTextExtent(
-					hdc, 0, pszChannelName, &rc,
+					hdc, 0, ChannelName.c_str(), &rc,
 					DT_LEFT | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX);
 				if (rc.right > ChannelNameWidth)
 					ChannelNameWidth = rc.right;
@@ -1206,7 +1210,7 @@ int CFavoritesMenu::GetEventText(
 
 	return static_cast<int>(StringFormat(
 		pszText, MaxLength, TEXT("{} {}"),
-		szTime, pEventInfo->EventName));
+		szTime, EpgUtil::GetDisplayEventName(*pEventInfo)));
 }
 
 void CFavoritesMenu::CreateFont(HDC hdc)
@@ -1266,8 +1270,9 @@ INT_PTR CFavoritePropertiesDialog::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, 
 		{
 			const CChannelInfo &ChannelInfo = m_pChannel->GetChannelInfo();
 			TCHAR szText[64];
+			const String DisplayName = NormalizeDisplayText(String(m_pChannel->GetName()));
 
-			::SetDlgItemText(hDlg, IDC_FAVORITEPROP_NAME, m_pChannel->GetName());
+			::SetDlgItemText(hDlg, IDC_FAVORITEPROP_NAME, DisplayName.c_str());
 
 			const CDriverManager &DriverManager = GetAppClass().DriverManager;
 			for (int i = 0; i < DriverManager.NumDrivers(); i++) {
@@ -1722,7 +1727,8 @@ void COrganizeFavoritesDialog::InsertTreeItems(HWND hwndTree, HTREEITEM hParent,
 					tvis.hParent = hParent;
 					tvis.hInsertAfter = TVI_LAST;
 					tvis.item.mask = TVIF_TEXT | TVIF_IMAGE | TVIF_SELECTEDIMAGE | TVIF_PARAM;
-					tvis.item.pszText = const_cast<LPTSTR>(pChannel->GetName());
+					const String DisplayName = NormalizeDisplayText(String(pChannel->GetName()));
+					tvis.item.pszText = const_cast<LPTSTR>(DisplayName.c_str());
 					tvis.item.iImage = FAVORITES_ICON_EMPTY;
 					tvis.item.iSelectedImage = FAVORITES_ICON_EMPTY;
 					tvis.item.lParam = reinterpret_cast<LPARAM>(pChannel->Duplicate());

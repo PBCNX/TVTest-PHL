@@ -951,7 +951,17 @@ bool CAppCommand::CaptureSize(CCommandManager::InvokeParameters &Params)
 
 bool CAppCommand::Reset(CCommandManager::InvokeParameters &Params)
 {
+	ResetEmergencyInformation();
 	m_App.Core.ResetEngine();
+	// A new file or a seek on the same stream: the old present/following programme is
+	// no longer true, even when the station does not send a new guide.
+	m_App.CoreEngine.ClearEventState();
+	if (LibISDB::AnalyzerFilter *pAnalyzer =
+			m_App.CoreEngine.GetFilter<LibISDB::AnalyzerFilter>())
+		pAnalyzer->ClearEIT();
+	// The same file again keeps the analyzer's service tables; look again shortly.
+	RequestEmergencyRecheck(500);
+	m_App.UICore.UpdateTitle();
 
 	return true;
 }
@@ -959,7 +969,16 @@ bool CAppCommand::Reset(CCommandManager::InvokeParameters &Params)
 
 bool CAppCommand::ResetViewer(CCommandManager::InvokeParameters &Params)
 {
+	ResetEmergencyInformation();
 	m_App.CoreEngine.ResetViewer();
+	m_App.CoreEngine.ClearEventState();
+	if (LibISDB::AnalyzerFilter *pAnalyzer =
+			m_App.CoreEngine.GetFilter<LibISDB::AnalyzerFilter>())
+		pAnalyzer->ClearEIT();
+	// TvtPlay's new file / seek keeps the stream and the analyzer's service tables;
+	// look again shortly so a warning already running in the new file is announced.
+	RequestEmergencyRecheck(500);
+	m_App.UICore.UpdateTitle();
 
 	return true;
 }

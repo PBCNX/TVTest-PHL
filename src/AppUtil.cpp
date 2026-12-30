@@ -25,6 +25,7 @@
 #include "AppMain.h"
 #include "Localization.h"
 #include "MainWindow.h"
+#include "LibISDB/LibISDB/Base/ARIBString.hpp"
 #include "LibISDB/LibISDB/Filters/AnalyzerFilter.hpp"
 #include "LibISDB/LibISDB/TS/Tables.hpp"
 #include "LibISDB/LibISDB/EPG/EventInfo.hpp"
@@ -35,6 +36,34 @@ namespace TVTest
 {
 
 static constexpr UINT CP_SHIFT_JIS = 932;
+
+
+void NormalizeDisplayText(String *pText)
+{
+	if (pText == nullptr
+			|| GetAppClass().RegionOptions.GetRegion() == CRegionOptions::Region::Japan)
+		return;
+	LibISDB::ARIBStringDecoder::NormalizeWideLatinText(pText);
+}
+
+
+String NormalizeDisplayText(const String &Text)
+{
+	String Result(Text);
+	NormalizeDisplayText(&Result);
+	return Result;
+}
+
+
+void NormalizeDisplayText(LPWSTR pszText, int MaxLength)
+{
+	if (pszText == nullptr || MaxLength < 1
+			|| GetAppClass().RegionOptions.GetRegion() == CRegionOptions::Region::Japan)
+		return;
+	String Text(pszText);
+	if (LibISDB::ARIBStringDecoder::NormalizeWideLatinText(&Text))
+		StringCopy(pszText, Text.c_str(), MaxLength);
+}
 
 
 bool IsTVTestWindow(HWND hwnd)

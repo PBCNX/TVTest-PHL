@@ -79,6 +79,7 @@ namespace TVTest
 
 	private:
 		INT_PTR DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam) override;
+		void RealizeStyle() override;
 
 		void BuildAreaTree(HWND hTree);
 		void UpdateAreaLabel(HWND hDlg);
@@ -117,6 +118,7 @@ namespace TVTest
 
 	private:
 		INT_PTR DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam) override;
+		void RealizeStyle() override;
 
 		void BuildAreaTree(HWND hTree);
 		void UpdateAreaLabel(HWND hDlg);

@@ -38,11 +38,24 @@ namespace TVTest
 {
 
 
-CInitialSettings::CInitialSettings(const CDriverManager *pDriverManager)
+CInitialSettings::CInitialSettings(const CDriverManager *pDriverManager, bool fFirstRun)
 	: m_pDriverManager(pDriverManager)
+	, m_fFirstRun(fFirstRun)
 {
-	// ビデオレンダラのデフォルトをEVRにする
-	m_VideoRenderer = LibISDB::DirectShow::VideoRenderer::RendererType::EVR;
+	if (fFirstRun) {
+		m_VideoRenderer =
+			LibISDB::DirectShow::VideoRenderer::IsAvailable(
+				LibISDB::DirectShow::VideoRenderer::RendererType::MPCVideoRenderer)
+			? LibISDB::DirectShow::VideoRenderer::RendererType::MPCVideoRenderer
+			: LibISDB::DirectShow::VideoRenderer::RendererType::EVR;
+	} else {
+		const CAppMain &App = GetAppClass();
+
+		m_VideoRenderer = App.VideoOptions.GetVideoRendererType();
+		m_Mpeg2DecoderName = App.VideoOptions.GetMpeg2DecoderName();
+		m_H264DecoderName = App.VideoOptions.GetH264DecoderName();
+		m_H265DecoderName = App.VideoOptions.GetH265DecoderName();
+	}
 
 	PWSTR pszRecFolder;
 	if (::SHGetKnownFolderPath(FOLDERID_Videos, 0, nullptr, &pszRecFolder) == S_OK
@@ -446,8 +459,27 @@ void CInitialSettings::InitDecoderList(int ID, const GUID &SubType, LPCTSTR pszD
 	if (pszDefaultDecoderName != nullptr)
 		DlgComboBox_InsertString(m_hDlg, ID, 0, pszDefaultDecoderName);
 
-	if (!IsStringEmpty(pszDecoderName))
+	if (!IsStringEmpty(pszDecoderName)) {
 		Sel = static_cast<int>(DlgComboBox_FindStringExact(m_hDlg, ID, -1, pszDecoderName)) + 1;
+	} else if (m_fFirstRun) {
+		int Preferred = static_cast<int>(
+			DlgComboBox_FindStringExact(m_hDlg, ID, -1, TEXT("LAV Video Decoder")));
+		if (Preferred < 0 && SubType == MEDIASUBTYPE_MPEG2_VIDEO
+				&& LibISDB::DirectShow::KnownDecoderManager::IsDecoderAvailable(SubType)) {
+			// TVTest's own MPEG-2 decoder beside the program: better than the
+			// Microsoft decoder, which gives no picture on a clean Windows 11.
+			Preferred = static_cast<int>(DlgComboBox_FindStringExact(
+				m_hDlg, ID, -1,
+				LibISDB::DirectShow::KnownDecoderManager::GetDecoderName(SubType)));
+		}
+		if (Preferred < 0
+				&& (SubType == MEDIASUBTYPE_H264 || SubType == MEDIASUBTYPE_MPEG2_VIDEO)) {
+			Preferred = static_cast<int>(
+				DlgComboBox_FindStringExact(m_hDlg, ID, -1, TEXT("Microsoft DTV-DVD Video Decoder")));
+		}
+		if (Preferred >= 0)
+			Sel = Preferred + 1;
+	}
 
 	DlgComboBox_InsertString(
 		m_hDlg, ID,

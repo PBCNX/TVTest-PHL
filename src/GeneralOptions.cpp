@@ -100,7 +100,12 @@ bool CGeneralOptions::WriteSettings(CSettings &Settings)
 	Settings.Write(TEXT("DriverDirectory"), m_BonDriverDirectory);
 	Settings.Write(TEXT("DefaultDriverType"), static_cast<int>(m_DefaultDriverType));
 	Settings.Write(TEXT("DefaultDriver"), m_DefaultBonDriverName);
-	Settings.Write(TEXT("Driver"), GetAppClass().CoreEngine.GetDriverFileName());
+	// Before a driver is opened in this run (first run after Initial Settings) the
+	// chosen driver is already the last used one.
+	const TCHAR *pszDriver = GetAppClass().CoreEngine.GetDriverFileName();
+	if (IsStringEmpty(pszDriver))
+		pszDriver = m_LastBonDriverName.c_str();
+	Settings.Write(TEXT("Driver"), pszDriver);
 	Settings.Write(TEXT("Resident"), m_fResident);
 	Settings.Write(TEXT("KeepSingleTask"), m_fKeepSingleTask);
 	Settings.Write(TEXT("Language"), static_cast<int>(m_Language));
@@ -128,6 +133,12 @@ CGeneralOptions::DefaultDriverType CGeneralOptions::GetDefaultDriverType() const
 }
 
 
+void CGeneralOptions::SetDefaultDriverType(DefaultDriverType Type)
+{
+	m_DefaultDriverType = Type;
+}
+
+
 LPCTSTR CGeneralOptions::GetDefaultDriverName() const
 {
 	return m_DefaultBonDriverName.c_str();
@@ -141,6 +152,15 @@ bool CGeneralOptions::SetDefaultDriverName(LPCTSTR pszDriverName)
 	else
 		m_DefaultBonDriverName = pszDriverName;
 	return true;
+}
+
+
+void CGeneralOptions::SetLastDriverName(LPCTSTR pszDriverName)
+{
+	if (pszDriverName == nullptr)
+		m_LastBonDriverName.clear();
+	else
+		m_LastBonDriverName = pszDriverName;
 }
 
 
@@ -527,6 +547,10 @@ static String RemoveRestartWaitOption(const TCHAR *pszArgs)
 
 bool CGeneralOptions::RestartApplication()
 {
+	COptionFrame *pFrame = COptions::GetFrame();
+	if (pFrame != nullptr && !pFrame->ApplyPages())
+		return false;
+
 	// Save now: the normal exit path saves status only, and the language/region in memory must survive the restart.
 	GetAppClass().SaveSettings(CAppMain::SaveSettingsFlag::Options);
 

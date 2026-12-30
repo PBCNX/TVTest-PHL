@@ -144,11 +144,8 @@ void CProgramItemInfo::GetEventTitleText(LPTSTR pszText, int MaxLength, bool fUs
 
 	if (Length + 2 < MaxLength) {
 		pszText[Length++] = TEXT(' ');
-
-		if (fUseARIBSymbol)
-			EpgUtil::MapARIBSymbol(m_EventInfo.EventName.c_str(), pszText + Length, MaxLength - Length);
-		else
-			StringFormat(pszText + Length, MaxLength - Length, TEXT("{}"), m_EventInfo.EventName);
+		const String EventName = EpgUtil::GetDisplayEventName(m_EventInfo, fUseARIBSymbol);
+		StringFormat(pszText + Length, MaxLength - Length, TEXT("{}"), EventName);
 	}
 }
 
@@ -1259,7 +1256,7 @@ void CProgramListPanel::Draw(HDC hdc, const RECT *prcPaint)
 			Style::Subtract(&rc, m_Style.ChannelNameMargin);
 			DrawUtil::SelectObject(hdc, m_TitleFont);
 			ThemeDraw.Draw(
-				ChannelStyle.Fore, rc, m_SelectedChannel.GetName(),
+				ChannelStyle.Fore, rc, m_SelectedChannel.GetDisplayName(),
 				DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
 		}
 
@@ -1459,7 +1456,7 @@ bool CProgramListPanel::CEventInfoPopupHandler::ShowPopup(LPARAM Param, CEventIn
 
 	if (!pPopup->Show(
 				&pItem->GetEventInfo(), &rc,
-				hIcon, m_pPanel->m_SelectedChannel.GetName())) {
+				hIcon, m_pPanel->m_SelectedChannel.GetDisplayName())) {
 		if (hIcon != nullptr)
 			::DestroyIcon(hIcon);
 		return false;

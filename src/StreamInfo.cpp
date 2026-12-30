@@ -21,6 +21,7 @@
 #include "stdafx.h"
 #include "TVTest.h"
 #include "AppMain.h"
+#include "AppUtil.h"
 #include "StreamInfo.h"
 #include "DialogUtil.h"
 #include "Localization.h"
@@ -181,6 +182,7 @@ void CStreamInfoPage::SetService()
 		const size_t Length = StringFormat(szText, TEXT("TSID {0:#04x} ({0})"), TSID);
 		String TSName;
 		if (pAnalyzer->GetTSName(&TSName)) {
+			NormalizeDisplayText(&TSName);
 			StringFormat(szText + Length, lengthof(szText) - Length, TEXT(" {}"), TSName);
 		}
 	} else {
@@ -193,6 +195,7 @@ void CStreamInfoPage::SetService()
 		const size_t Length = StringFormat(szText, TEXT("NID {0:#04x} ({0})"), NID);
 		String Name;
 		if (pAnalyzer->GetNetworkName(&Name)) {
+			NormalizeDisplayText(&Name);
 			StringFormat(szText + Length, lengthof(szText) - Length, TEXT(" {}"), Name);
 		}
 	} else {
@@ -231,10 +234,12 @@ void CStreamInfoPage::SetService()
 			tvis.item.state = 0;
 			tvis.item.cChildren = 1;
 			size_t Length = FormatServiceName(szText, lengthof(szText), i + 1);
-			if (!ServiceInfo.ServiceName.empty())
+			if (!ServiceInfo.ServiceName.empty()) {
+				const String ServiceName = NormalizeDisplayText(ServiceInfo.ServiceName);
 				Length += StringFormat(
 					szText + Length, lengthof(szText) - Length,
-					TEXT(" ({})"), ServiceInfo.ServiceName);
+					TEXT(" ({})"), ServiceName);
+			}
 			Length += StringFormat(
 				szText + Length, lengthof(szText) - Length,
 				TEXT(" : SID {0:#04x} ({0})"), ServiceInfo.ServiceID);
@@ -333,9 +338,11 @@ void CStreamInfoPage::SetService()
 				tvis.item.cChildren = 0;
 				size_t Length;
 				if (!ServiceInfo.ServiceName.empty())
-					Length = StringFormat(szText, TEXT("{}"), ServiceInfo.ServiceName);
+					Length = StringFormat(szText, TEXT("{}"),
+						NormalizeDisplayText(ServiceInfo.ServiceName));
 				else
 					Length = FormatServiceName(szText, lengthof(szText), i + 1);
+				NormalizeDisplayText(szText, lengthof(szText));
 				StringFormat(
 					szText + Length, lengthof(szText) - Length,
 					TEXT(",{},{},{},{},{},{},{}"),
@@ -429,10 +436,11 @@ void CStreamInfoPage::SetService()
 						StringFormat(
 							szText + NameLength, lengthof(szText) - NameLength,
 							TEXT(" ({0}) : SID {1:#04x} ({1}) / Type {2:#02x} / CA {3}"),
-							ServiceInfo.ServiceName,
+							NormalizeDisplayText(ServiceInfo.ServiceName),
 							ServiceInfo.ServiceID,
 							ServiceInfo.ServiceType,
 							ServiceInfo.FreeCAMode);
+						NormalizeDisplayText(szText, lengthof(szText));
 						TreeView_InsertItem(hwndTree, &tvis);
 					}
 				}

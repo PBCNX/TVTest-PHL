@@ -200,7 +200,8 @@ bool COSDManager::ShowChannelOSD(const CChannelInfo *pInfo, LPCTSTR pszText, boo
 			m_OSD.Show(m_pOptions->GetFadeTime(), ClientInfo.fAnimation);
 		}
 
-		if (ChangeType != COSDOptions::ChannelChangeType::LogoOnly && !IsStringEmpty(pszText)) {
+		if ((ChangeType != COSDOptions::ChannelChangeType::LogoOnly || hbmLogo == nullptr)
+				&& !IsStringEmpty(pszText)) {
 			CompositeText(
 				pszText,
 				ClientInfo.ClientRect,

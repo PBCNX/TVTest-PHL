@@ -22,6 +22,7 @@
 #include "Localization.h"
 #include "TVTest.h"
 #include "AppMain.h"
+#include "AppUtil.h"
 #include "ChannelPanel.h"
 #include "DrawUtil.h"
 #include "DarkMode.h"
@@ -1355,7 +1356,7 @@ bool CChannelPanel::ShowEventInfoPopup(LPARAM Param, CEventInfoPopup *pPopup)
 
 	if (!pPopup->Show(
 				&pChEventInfo->GetEventInfo(Event), &rc,
-				hIcon, pChEventInfo->GetChannelInfo().GetName())) {
+				hIcon, pChEventInfo->GetChannelInfo().GetDisplayName())) {
 		if (hIcon != nullptr)
 			::DestroyIcon(hIcon);
 		return false;
@@ -1478,12 +1479,14 @@ bool CChannelPanel::CChannelEventInfo::FormatEventText(int Index, String *pText)
 	const LibISDB::EventInfo &Info = m_EventList[Index];
 	TCHAR szTime[EpgUtil::MAX_EVENT_TIME_LENGTH];
 	EpgUtil::FormatEventTime(Info, szTime, lengthof(szTime));
+	String EventText = Info.EventText;
+	NormalizeDisplayText(&EventText);
 	StringFormat(
 		pText, TEXT("{} {}{}{}"),
 		szTime,
-		Info.EventName,
-		!Info.EventText.empty() ? TEXT("\n\n") : TEXT(""),
-		Info.EventText);
+		EpgUtil::GetDisplayEventName(Info),
+		!EventText.empty() ? TEXT("\n\n") : TEXT(""),
+		EventText);
 	StringUtility::Trim(*pText, TEXT(" \r\n"));
 	return true;
 }
@@ -1521,9 +1524,9 @@ void CChannelPanel::CChannelEventInfo::DrawChannelName(
 	if (m_ChannelInfo.GetChannelNo() != 0)
 		StringFormat(
 			szText, TEXT("{}: {}"),
-			m_ChannelInfo.GetChannelNo(), m_ChannelInfo.GetName());
+			m_ChannelInfo.GetChannelNo(), m_ChannelInfo.GetDisplayName());
 	else
-		StringCopy(szText, m_ChannelInfo.GetName());
+		StringCopy(szText, m_ChannelInfo.GetDisplayName());
 	::DrawText(
 		hdc, szText, -1, &rc,
 		DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX | DT_END_ELLIPSIS);
@@ -1539,10 +1542,8 @@ void CChannelPanel::CChannelEventInfo::DrawEventName(
 
 		int Length = EpgUtil::FormatEventTime(Info, szText, lengthof(szText), EpgUtil::FormatEventTimeFlag::Hour2Digits);
 		szText[Length++] = TEXT(' ');
-		if (fUseARIBSymbol)
-			EpgUtil::MapARIBSymbol(Info.EventName.c_str(), szText + Length, lengthof(szText) - Length);
-		else
-			StringFormat(szText + Length, lengthof(szText) - Length, TEXT("{}"), Info.EventName);
+		const String EventName = EpgUtil::GetDisplayEventName(Info, fUseARIBSymbol);
+		StringFormat(szText + Length, lengthof(szText) - Length, TEXT("{}"), EventName);
 		TextDraw.Draw(szText, Rect, LineHeight);
 	}
 }

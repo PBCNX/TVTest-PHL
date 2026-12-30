@@ -23,6 +23,8 @@
 #include <algorithm>
 #include "TVTest.h"
 #include "ChannelList.h"
+#include "AppMain.h"
+#include "LibISDB/LibISDB/Base/ARIBString.hpp"
 #include "Common/DebugDef.h"
 
 
@@ -44,6 +46,18 @@ bool CChannelInfo::SetSpace(int Space)
 {
 	m_Space = Space;
 	return true;
+}
+
+
+LPCTSTR CChannelInfo::GetDisplayName() const
+{
+	if (!m_DisplayNameValid) {
+		m_DisplayName = m_Name;
+		if (GetAppClass().RegionOptions.GetRegion() != CRegionOptions::Region::Japan)
+			LibISDB::ARIBStringDecoder::NormalizeWideLatinText(&m_DisplayName);
+		m_DisplayNameValid = true;
+	}
+	return m_DisplayName.c_str();
 }
 
 
@@ -73,6 +87,7 @@ bool CChannelInfo::SetPhysicalChannel(int Channel)
 bool CChannelInfo::SetName(LPCTSTR pszName)
 {
 	StringUtility::Assign(m_Name, pszName);
+	m_DisplayNameValid = false;
 	return true;
 }
 

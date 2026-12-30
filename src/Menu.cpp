@@ -736,7 +736,7 @@ bool CChannelMenu::Create(
 			DrawUtil::SelectObject(hdc, m_FontCurrent);
 		StringFormat(
 			szText, TEXT("{}: {}"),
-			pChInfo->GetChannelNo(), pChInfo->GetName());
+			pChInfo->GetChannelNo(), pChInfo->GetDisplayName());
 		/*
 		m_MenuPainter.GetItemTextExtent(
 			hdc, 0, szText, &rc, DT_LEFT | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX);
@@ -970,7 +970,7 @@ bool CChannelMenu::OnDrawItem(HWND hwnd, WPARAM wParam, LPARAM lParam)
 		rc.right = rc.left + m_ChannelNameWidth;
 		StringFormat(
 			szText, TEXT("{}: {}"),
-			pChInfo->GetChannelNo(), pChInfo->GetName());
+			pChInfo->GetChannelNo(), pChInfo->GetDisplayName());
 		::DrawText(
 			pdis->hDC, szText, -1, &rc,
 			DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
@@ -1118,7 +1118,8 @@ int CChannelMenu::GetEventText(
 		*pEventInfo, szTime, lengthof(szTime), EpgUtil::FormatEventTimeFlag::Hour2Digits);
 
 	return static_cast<int>(StringFormat(
-		pszText, MaxLength, TEXT("{} {}"), szTime, pEventInfo->EventName));
+		pszText, MaxLength, TEXT("{} {}"), szTime,
+		EpgUtil::GetDisplayEventName(*pEventInfo)));
 }
 
 

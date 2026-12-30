@@ -5845,8 +5845,7 @@ INT_PTR CPluginOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
 				ListView_SetItem(hwndList, &lvi);
 			}
 
-			for (int i = 0; i < NUM_COLUMNS; i++)
-				ListView_SetColumnWidth(hwndList, i, LVSCW_AUTOSIZE_USEHEADER);
+			RealizeColumnWidths(hwndList);
 
 			SetListViewTooltipsTopMost(hwndList);
 
@@ -5973,10 +5972,47 @@ void CPluginOptions::RealizeStyle()
 
 	if (m_hDlg != nullptr) {
 		const HWND hwndList = ::GetDlgItem(m_hDlg, IDC_PLUGIN_LIST);
-
-		for (int i = 0; i < NUM_COLUMNS; i++)
-			ListView_SetColumnWidth(hwndList, i, LVSCW_AUTOSIZE_USEHEADER);
+		RealizeColumnWidths(hwndList);
 	}
+}
+
+
+void CPluginOptions::RealizeColumnWidths(HWND hwndList)
+{
+	HDC hdc = ::GetDC(hwndList);
+	const HFONT hFont = GetWindowFont(hwndList);
+	const HGDIOBJ hOldFont = hFont != nullptr ? ::SelectObject(hdc, hFont) : nullptr;
+	const int Padding = ::MulDiv(16, ::GetDeviceCaps(hdc, LOGPIXELSX), 96);
+	const int ItemCount = ListView_GetItemCount(hwndList);
+
+	// A column fits its header and its longest text, at the current font and DPI.
+	// LVSCW_AUTOSIZE_USEHEADER fitted only the header and cut the names.
+	for (int i = 0; i < NUM_COLUMNS; i++) {
+		TCHAR szText[512];
+		LVCOLUMN lvc = {};
+
+		lvc.mask = LVCF_TEXT;
+		lvc.pszText = szText;
+		lvc.cchTextMax = lengthof(szText);
+		int Width = 0;
+		if (ListView_GetColumn(hwndList, i, &lvc)) {
+			SIZE Size;
+			if (::GetTextExtentPoint32(hdc, szText, ::lstrlen(szText), &Size))
+				Width = Size.cx;
+		}
+		for (int j = 0; j < ItemCount; j++) {
+			ListView_GetItemText(hwndList, j, i, szText, lengthof(szText));
+			SIZE Size;
+			if (::GetTextExtentPoint32(hdc, szText, ::lstrlen(szText), &Size)
+					&& Size.cx > Width)
+				Width = Size.cx;
+		}
+		ListView_SetColumnWidth(hwndList, i, Width + Padding);
+	}
+
+	if (hOldFont != nullptr)
+		::SelectObject(hdc, hOldFont);
+	::ReleaseDC(hwndList, hdc);
 }
 
 

@@ -583,7 +583,7 @@ HRESULT CTaskbarManager::AddRecentChannelsCategory(ICustomDestinationList *pcdl)
 		String Driver;
 		WCHAR szTuner[MAX_PATH];
 
-		Item.Title = pChannel->GetName();
+		Item.Title = pChannel->GetDisplayName();
 		if (::StrChrW(pszTunerName, L' ') != nullptr) {
 			Driver = L'"';
 			Driver += pszTunerName;
@@ -599,7 +599,7 @@ HRESULT CTaskbarManager::AddRecentChannelsCategory(ICustomDestinationList *pcdl)
 		::PathRemoveExtensionW(szTuner);
 		StringFormat(
 			&Item.Description, L"{} ({})",
-			pChannel->GetName(),
+			pChannel->GetDisplayName(),
 			::StrCmpNIW(szTuner, L"BonDriver_", 10) == 0 ? szTuner + 10 : szTuner);
 
 		if (fShowIcon && NetworkID != 0 && ServiceID != 0) {

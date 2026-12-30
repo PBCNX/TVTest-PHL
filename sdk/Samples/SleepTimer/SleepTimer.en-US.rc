@@ -1,4 +1,4 @@
-﻿// English translation of DBCTRADO's TVTest sdk/Samples/SleepTimer/SleepTimer.rc (GPL-2.0-or-later).
+// English translation of DBCTRADO's TVTest sdk/Samples/SleepTimer/SleepTimer.rc (GPL-2.0-or-later).
 // Translation Copyright (C) 2026 PBCNX. SPDX-License-Identifier: GPL-2.0-or-later
 #include <windows.h>
 #include <commctrl.h>
@@ -18,8 +18,8 @@ BEGIN
 	GROUPBOX "Sleep condition", -1, 8, 8, 216, 104, BS_GROUPBOX
 	AUTORADIOBUTTON "After the set time(&D)", IDC_SETTINGS_CONDITION_DURATION, 16, 20, 120, 9, WS_GROUP
 	AUTORADIOBUTTON "At the set time(&T)", IDC_SETTINGS_CONDITION_DATETIME, 16, 48, 120, 9
-	AUTORADIOBUTTON "When the programme ends(&E)", IDC_SETTINGS_CONDITION_EVENTEND, 16, 76, 160, 9
-	LTEXT "If the next programme starts within 2 minutes, it waits for that one to end.", -1, 24, 88, 192, 16
+	AUTORADIOBUTTON "When the program ends(&E)", IDC_SETTINGS_CONDITION_EVENTEND, 16, 76, 160, 9
+	LTEXT "If the next program starts within 2 minutes, it waits for that one to end.", -1, 24, 88, 192, 16
 
 	EDITTEXT IDC_SETTINGS_DURATION_HOURS, 24, 32, 32, 12, WS_GROUP | ES_NUMBER | ES_AUTOHSCROLL
 	CONTROL "",IDC_SETTINGS_DURATION_HOURS_UD, "msctls_updown32", WS_CHILD | WS_VISIBLE | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_NOTHOUSANDS | UDS_SETBUDDYINT, 46, 32, 10, 12

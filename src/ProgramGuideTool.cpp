@@ -48,18 +48,7 @@ public:
 private:
 	bool GetLocalString(LPCWSTR pszKeyword, String *pString) override;
 
-	static const ParameterInfo m_EpgParameterList[];
-
 	String m_iEpgFileName;
-};
-
-
-const CEpgVariableStringMap::ParameterInfo CEpgVariableStringMap::m_EpgParameterList[] = {
-	{TEXT("nid"),          GetUIStringCached(60744, TEXT("ネットワークID"))},
-	{TEXT("tsid"),         GetUIStringCached(60893, TEXT("ストリームID"))},
-	{TEXT("tvpid"),        GetUIStringCached(60894, TEXT("iEPGファイル"))},
-	{TEXT("duration-sec"), GetUIStringCached(60895, TEXT("番組の長さ(秒単位)"))},
-	{TEXT("duration-min"), GetUIStringCached(60896, TEXT("番組の長さ(分単位)"))},
 };
 
 
@@ -105,11 +94,18 @@ bool CEpgVariableStringMap::GetParameterList(ParameterGroupList *pList) const
 	if (!CEventVariableStringMap::GetParameterList(pList))
 		return false;
 
+	const ParameterInfo ParameterList[] = {
+		{TEXT("nid"),          GetUIStringCached(60744, TEXT("ネットワークID"))},
+		{TEXT("tsid"),         GetUIStringCached(60893, TEXT("ストリームID"))},
+		{TEXT("tvpid"),        GetUIStringCached(60894, TEXT("iEPGファイル"))},
+		{TEXT("duration-sec"), GetUIStringCached(60895, TEXT("番組の長さ(秒単位)"))},
+		{TEXT("duration-min"), GetUIStringCached(60896, TEXT("番組の長さ(分単位)"))},
+	};
 	ParameterGroup &Group = pList->emplace_back();
 	Group.ParameterList.insert(
 		Group.ParameterList.end(),
-		m_EpgParameterList,
-		m_EpgParameterList + lengthof(m_EpgParameterList));
+		ParameterList,
+		ParameterList + lengthof(ParameterList));
 
 	return true;
 }

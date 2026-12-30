@@ -87,8 +87,10 @@ namespace TVTest
 		struct MediaKeyInfo {
 			MediaKeyType Type;
 			WORD Command;
+			UINT TextID;
 			LPCTSTR pszText;
 		};
+		LPCTSTR GetMediaKeyText(int Index) const;
 		std::vector<MediaKeyInfo> m_MediaKeyList;
 		struct AppCommandInfo {
 			WORD Command;
@@ -123,6 +125,7 @@ namespace TVTest
 		int CheckAppCommand(int AppCommand);
 		void SetAccelItem(int Index, BYTE Mod, WORD Key, bool fGlobal, BYTE AppCommand);
 		void SetDlgItemStatus(HWND hDlg);
+		void UpdateListColumnWidths();
 
 	// CRawInput::CEventHandler
 		void OnInput(int Type) override;

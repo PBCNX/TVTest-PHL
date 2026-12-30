@@ -38,7 +38,6 @@ namespace
 
 const LPCTSTR CAPTURE_WINDOW_CLASS         = APP_NAME TEXT(" Capture Window");
 const LPCTSTR CAPTURE_PREVIEW_WINDOW_CLASS = APP_NAME TEXT(" Capture Preview");
-const LPCTSTR CAPTURE_TITLE_TEXT = GetUIStringCached(60661, TEXT("キャプチャ"));
 
 enum {
 	CAPTURE_ICON_CAPTURE,
@@ -373,9 +372,10 @@ bool CCaptureWindow::Create(HWND hwndParent, DWORD Style, DWORD ExStyle, int ID)
 		m_fCreateFirst = false;
 	}
 
+	const String Title = GetUIString(60661, TEXT("キャプチャ"));
 	return CreateBasicWindow(
 		hwndParent, Style, ExStyle, ID,
-		CAPTURE_WINDOW_CLASS, CAPTURE_TITLE_TEXT, m_hinst);
+		CAPTURE_WINDOW_CLASS, Title.c_str(), m_hinst);
 }
 
 
@@ -456,8 +456,9 @@ void CCaptureWindow::SetTitle()
 {
 	if (m_hwnd != nullptr) {
 		TCHAR szTitle[64];
+		const String Title = GetUIString(60661, TEXT("キャプチャ"));
 
-		StringCopy(szTitle, CAPTURE_TITLE_TEXT);
+		StringCopy(szTitle, Title.c_str());
 		if (m_Image) {
 			BITMAPINFOHEADER bmih;
 
@@ -465,7 +466,7 @@ void CCaptureWindow::SetTitle()
 				StringFormat(
 					szTitle,
 					TEXT("{} - {} x {} ({} bpp)"),
-					CAPTURE_TITLE_TEXT, bmih.biWidth, std::abs(bmih.biHeight), bmih.biBitCount);
+					Title.c_str(), bmih.biWidth, std::abs(bmih.biHeight), bmih.biBitCount);
 			}
 		}
 		::SetWindowText(m_hwnd, szTitle);

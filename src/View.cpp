@@ -21,6 +21,7 @@
 #include "stdafx.h"
 #include "TVTest.h"
 #include "View.h"
+#include "NotificationBar.h"
 #include "DrawUtil.h"
 #include <cmath>
 #include "Common/DebugDef.h"
@@ -248,12 +249,28 @@ void CViewWindow::SetVideoContainer(CVideoContainerWindow *pVideoContainer)
 	m_pVideoContainer = pVideoContainer;
 	if (pVideoContainer != nullptr && m_hwnd != nullptr
 			&& m_pVideoContainer->GetParent() == m_hwnd) {
-		RECT rc;
-
-		GetClientRect(&rc);
-		CalcClientRect(&rc);
-		pVideoContainer->SetPosition(&rc);
+		LayoutVideoContainer();
 	}
+}
+
+
+void CViewWindow::LayoutVideoContainer()
+{
+	if (m_pVideoContainer == nullptr || m_hwnd == nullptr
+			|| m_pVideoContainer->GetParent() != m_hwnd)
+		return;
+
+	RECT rc;
+	GetClientRect(&rc);
+	CalcClientRect(&rc);
+	// The EWBS warning bar reserves the top: the whole video container (and with it
+	// every plugin overlay parented to or reading it) moves down and keeps its whole
+	// picture in the remaining area.
+	if (m_pNotificationBar != nullptr)
+		rc.top += m_pNotificationBar->GetInsetHeight();
+	if (rc.top > rc.bottom)
+		rc.top = rc.bottom;
+	m_pVideoContainer->SetPosition(&rc);
 }
 
 
@@ -351,15 +368,15 @@ LRESULT CViewWindow::OnMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lPara
 
 			if (m_pVideoContainer != nullptr
 					&& m_pVideoContainer->GetParent() == hwnd) {
-				RECT rc;
-
-				::SetRect(&rc, 0, 0, Width, Height);
-				CalcClientRect(&rc);
-				m_pVideoContainer->SetPosition(&rc);
+				LayoutVideoContainer();
 			}
 			if (m_pEventHandler != nullptr)
 				m_pEventHandler->OnSizeChanged(Width, Height);
 		}
+		return 0;
+
+	case WM_APP_NOTIFICATIONBARCHANGED:
+		LayoutVideoContainer();
 		return 0;
 
 	case WM_PAINT:

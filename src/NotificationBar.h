@@ -34,6 +34,10 @@
 namespace TVTest
 {
 
+	// Sent by the bar to its parent (the view window) when its visibility, height
+	// or reserved (EWBS warning) state changed.
+	constexpr UINT WM_APP_NOTIFICATIONBARCHANGED = WM_APP + 23;
+
 	class CNotificationBar
 		: public CCustomWindow
 		, public CUIBase
@@ -65,6 +69,14 @@ namespace TVTest
 		bool SetFont(const Style::Font &Font);
 		void SetAnimate(bool fAnimate) { m_fAnimate = fAnimate; }
 		int GetBarHeight() const { return m_BarHeight; }
+		// Height the video moves down for: only the large EWBS warning bar reserves space.
+		int GetInsetHeight() const
+		{
+			return GetVisible() && !m_MessageQueue.empty() && m_MessageQueue.front().fLarge
+				? m_BarHeight : 0;
+		}
+		// The bar's parent changed (normal view <-> fullscreen view).
+		void Relayout();
 
 		static bool Initialize(HINSTANCE hinst);
 
@@ -126,6 +138,7 @@ namespace TVTest
 		void GetBarPosition(RECT *pRect) const;
 		void GetAnimatedBarPosition(RECT *pRect, int Frame, int NumFrames) const;
 		void SetHideTimer();
+		void NotifyParentLayout();
 
 	// CCustomWindow
 		LRESULT OnMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) override;

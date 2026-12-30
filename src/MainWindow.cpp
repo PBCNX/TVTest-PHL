@@ -282,6 +282,7 @@ bool CMainWindow::InitializeViewer(BYTE VideoStreamType)
 
 bool CMainWindow::FinalizeViewer()
 {
+	ResetEmergencyInformation();
 	m_Display.CloseViewer();
 
 	m_fEnablePlayback = false;
@@ -1791,8 +1792,9 @@ bool CMainWindow::OnCreate(const CREATESTRUCT *pcs)
 	m_App.StatusOptions.ApplyOptions();
 
 	m_NotificationBar.Create(
-		m_Display.GetVideoContainer().GetHandle(),
+		m_Display.GetViewWindow().GetHandle(),
 		WS_CHILD | WS_CLIPSIBLINGS);
+	m_Display.GetViewWindow().SetNotificationBar(&m_NotificationBar);
 
 	m_App.SideBarOptions.ApplySideBarOptions();
 	m_App.SideBar.SetEventHandler(&m_SideBarManager);
@@ -2457,7 +2459,14 @@ bool CMainWindow::HandleCommand(CCommandManager::InvokeParameters &Params)
 		return true;
 
 	case CM_DISABLEVIEWER:
-		m_pCore->EnableViewer(!m_fEnablePlayback);
+		{
+		const bool fEnable = !m_fEnablePlayback;
+		if (!fEnable)
+			ResetEmergencyInformation();
+		m_pCore->EnableViewer(fEnable);
+		if (fEnable)
+			RequestEmergencyRecheck(200);
+		}
 		return true;
 
 	case CM_PANEL:
@@ -2801,6 +2810,7 @@ void CMainWindow::OnTimer(HWND hwnd, UINT id)
 {
 	switch (id) {
 	case TIMER_ID_UPDATE:
+		PollEmergencyRecheck();
 		// 情報更新
 		{
 			const CCoreEngine::StatusFlag UpdateStatus = m_App.CoreEngine.UpdateAsyncStatus();
@@ -4090,7 +4100,7 @@ void CMainWindow::ShowChannelOSD()
 		if (pInfo != nullptr) {
 			String Text;
 
-			if (m_App.OSDOptions.GetChannelChangeType() != COSDOptions::ChannelChangeType::LogoOnly) {
+			{
 				CEventVariableStringMap::EventInfo Event;
 
 				m_App.Core.GetVariableStringEventInfo(&Event);
@@ -4163,7 +4173,7 @@ void CMainWindow::OnEventChanged()
 					Text += _T(' ');
 				}
 			}
-			Text += EventInfo.EventName;
+			Text += EpgUtil::GetDisplayEventName(EventInfo);
 			ShowNotificationBar(Text.c_str(), CNotificationBar::MessageType::Info, 0, true);
 		}
 	}
@@ -5508,7 +5518,9 @@ bool CMainWindow::GetOSDClientInfo(COSDManager::OSDClientInfo *pInfo)
 
 	RECT rc;
 	::GetClientRect(pInfo->hwndParent, &rc);
-	rc.top += m_NotificationBar.GetBarHeight();
+	// The EWBS warning bar moves the video container itself down, so it is already accounted for.
+	if (m_NotificationBar.GetInsetHeight() == 0)
+		rc.top += m_NotificationBar.GetBarHeight();
 	if (!m_fShowStatusBar && m_App.StatusOptions.GetShowPopup())
 		rc.bottom -= m_App.StatusView.GetHeight();
 	pInfo->ClientRect = rc;
@@ -5869,6 +5881,14 @@ LRESULT CMainWindow::CFullscreen::OnMessage(HWND hwnd, UINT uMsg, WPARAM wParam,
 		break;
 
 	case WM_DESTROY:
+		m_ViewWindow.SetNotificationBar(nullptr);
+		if (m_MainWindow.m_NotificationBar.GetHandle() != nullptr) {
+			::SetParent(
+				m_MainWindow.m_NotificationBar.GetHandle(),
+				m_pDisplay->GetViewWindow().GetHandle());
+			m_pDisplay->GetViewWindow().SetNotificationBar(&m_MainWindow.m_NotificationBar);
+			m_MainWindow.m_NotificationBar.Relayout();
+		}
 		m_pDisplay->GetVideoContainer().SetParent(&m_pDisplay->GetViewWindow());
 		m_pDisplay->GetViewWindow().SendSizeMessage();
 		delete m_LayoutBase.GetTopContainer();
@@ -5971,6 +5991,12 @@ bool CMainWindow::CFullscreen::OnCreate()
 	m_ViewWindow.SetMessageWindow(m_hwnd);
 	m_pDisplay->GetVideoContainer().SetParent(m_ViewWindow.GetHandle());
 	m_ViewWindow.SetVideoContainer(&m_pDisplay->GetVideoContainer());
+	// The EWBS warning bar sits at the top of the current view, outside the video container.
+	if (m_MainWindow.m_NotificationBar.GetHandle() != nullptr) {
+		::SetParent(m_MainWindow.m_NotificationBar.GetHandle(), m_ViewWindow.GetHandle());
+		m_ViewWindow.SetNotificationBar(&m_MainWindow.m_NotificationBar);
+		m_MainWindow.m_NotificationBar.Relayout();
+	}
 
 	m_Panel.Create(
 		m_LayoutBase.GetHandle(),
@@ -6801,7 +6827,7 @@ bool CMainWindow::CSideBarManager::GetTooltipText(int Command, LPTSTR pszText, i
 		if (pChInfo != nullptr) {
 			StringFormat(
 				pszText, MaxText, TEXT("{}: {}"),
-				(Command - CM_CHANNELNO_FIRST) + 1, pChInfo->GetName());
+				(Command - CM_CHANNELNO_FIRST) + 1, pChInfo->GetDisplayName());
 			return true;
 		}
 	}

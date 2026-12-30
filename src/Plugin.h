@@ -485,6 +485,7 @@ namespace TVTest
 
 	// CPluginOptions
 		void ClearList();
+		void RealizeColumnWidths(HWND hwndList);
 
 	public:
 		CPluginOptions(CPluginManager *pPluginManager);

@@ -25,6 +25,7 @@
 #include "TVTest.h"
 #include "HomeDisplay.h"
 #include "AppMain.h"
+#include "AppUtil.h"
 #include "Favorites.h"
 #include "EpgUtil.h"
 #include "LogoManager.h"
@@ -199,11 +200,12 @@ void CChannelListCategoryBase::Draw(
 					*pEventInfo, szText, lengthof(szText),
 					EpgUtil::FormatEventTimeFlag::Hour2Digits | EpgUtil::FormatEventTimeFlag::StartOnly);
 				if (!pEventInfo->EventName.empty()) {
+					const String EventName = EpgUtil::GetDisplayEventName(*pEventInfo);
 					Length += StringFormat(
 						szText + Length, lengthof(szText) - Length,
 						TEXT("{}{}"),
 						Length > 0 ? TEXT(" ") : TEXT(""),
-						pEventInfo->EventName);
+						EventName);
 				}
 				if (Length > 0) {
 					ThemeDraw.Draw(
@@ -800,7 +802,7 @@ void CFeaturedEventsCategory::LayOut(const CHomeDisplay::StyleInfo &Style, HDC h
 	m_ChannelNameWidth = 0;
 
 	for (const auto &Item : m_ItemList) {
-		const LPCTSTR pszName = Item->GetChannelInfo().GetName();
+		const LPCTSTR pszName = Item->GetChannelInfo().GetDisplayName();
 		SIZE sz;
 		if (::GetTextExtentPoint32(hdc, pszName, ::lstrlen(pszName), &sz)
 				&& sz.cx > m_ChannelNameWidth)
@@ -894,7 +896,7 @@ void CFeaturedEventsCategory::Draw(
 		rc.left += m_LogoWidth + Style.ItemMargins.Left;
 		rc.right = rc.left + m_ChannelNameWidth;
 		::DrawText(
-			hdc, ChannelInfo.GetName(), -1, &rc,
+			hdc, ChannelInfo.GetDisplayName(), -1, &rc,
 			DT_LEFT | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX | DT_END_ELLIPSIS);
 
 		rc.left = rc.right + Style.FontHeight;
@@ -913,10 +915,11 @@ void CFeaturedEventsCategory::Draw(
 		rc.top = rc.bottom;
 		rc.bottom = rc.top + Style.FontHeight;
 		if (!EventInfo.EventName.empty()) {
+			const String EventName = EpgUtil::GetDisplayEventName(EventInfo);
 			::SelectObject(hdc, hfontTitle);
 			::DrawText(
 				hdc,
-				EventInfo.EventName.data(), static_cast<int>(EventInfo.EventName.length()), &rc,
+				EventName.data(), static_cast<int>(EventName.length()), &rc,
 				DT_LEFT | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX | DT_END_ELLIPSIS);
 			::SelectObject(hdc, hfontText);
 		}
@@ -1328,6 +1331,7 @@ bool CFeaturedEventsCategory::CEventItem::GetEventText(String *pText) const
 		m_EventInfo.GetConcatenatedExtendedText(&ExtendedText);
 		AppendEventText(pText, ExtendedText.c_str());
 	}
+	NormalizeDisplayText(pText);
 	return !pText->empty();
 }
 

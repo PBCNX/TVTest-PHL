@@ -22,6 +22,7 @@
 #include "Localization.h"
 #include "TVTest.h"
 #include "AppMain.h"
+#include "AppUtil.h"
 #include "ProgramSearch.h"
 #include "DialogUtil.h"
 #include "EpgUtil.h"
@@ -2275,7 +2276,7 @@ bool CProgramSearchDialog::AddSearchResult(CSearchEventInfo *pEventInfo)
 	lvi.mask = LVIF_TEXT | LVIF_PARAM;
 	lvi.iItem = ListView_GetItemCount(hwndList);
 	lvi.iSubItem = COLUMN_CHANNEL;
-	StringCopy(szText, pEventInfo->GetChannelInfo().GetName());
+	StringCopy(szText, pEventInfo->GetChannelInfo().GetDisplayName());
 	lvi.pszText = szText;
 	lvi.lParam = reinterpret_cast<LPARAM>(pEventInfo);
 	ListView_InsertItem(hwndList, &lvi);
@@ -2296,7 +2297,8 @@ bool CProgramSearchDialog::AddSearchResult(CSearchEventInfo *pEventInfo)
 	ListView_SetItem(hwndList, &lvi);
 	//lvi.mask = LVIF_TEXT;
 	lvi.iSubItem = COLUMN_EVENTNAME;
-	StringCopy(szText, pEventInfo->EventName.c_str());
+	const String EventName = EpgUtil::GetDisplayEventName(*pEventInfo);
+	StringCopy(szText, EventName.c_str());
 	//lvi.pszText = szText;
 	ListView_SetItem(hwndList, &lvi);
 
@@ -2430,6 +2432,7 @@ void CProgramSearchDialog::FormatEventInfoText(const LibISDB::EventInfo *pEventI
 	const String::size_type Pos = pText->find_last_not_of(TEXT("\r\n"));
 	if (Pos != String::npos && pText->length() > Pos + 2)
 		pText->resize(Pos + 2);
+	NormalizeDisplayText(pText);
 }
 
 

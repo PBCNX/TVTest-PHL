@@ -8,11 +8,11 @@ git clone --recursive https://github.com/PBCNX/TVTest-PHL.git
 cd TVTest-PHL
 ```
 
-A fresh copy calls itself 0.1.1. Before the first build, write `-1` into
-`src\TVTestBuildNumber.txt` so the first build is 0.1.0 (in PowerShell):
+A fresh copy calls itself 0.1.1. Before the first build, write `18` into
+`src\TVTestBuildNumber.txt` so the first build is 0.1.19 (in PowerShell):
 
 ```powershell
-Set-Content -LiteralPath src\TVTestBuildNumber.txt -Value -1 -Encoding ascii
+Set-Content -LiteralPath src\TVTestBuildNumber.txt -Value 18 -Encoding ascii
 ```
 
 Then build:
@@ -20,7 +20,6 @@ Then build:
 ```text
 msbuild src\LibISDB\Projects\LibISDB.vcxproj /p:Configuration=Release /p:Platform=x64
 msbuild src\LibISDB\Projects\LibISDBWindows.vcxproj /p:Configuration=Release /p:Platform=x64
-msbuild src\LibISDB\Projects\fdk-aac.vcxproj /p:Configuration=Release /p:Platform=x64
 msbuild src\LibISDB\Projects\liba52.vcxproj /p:Configuration=Release /p:Platform=x64
 msbuild src\LibISDB\Projects\libfaad.vcxproj /p:Configuration=Release /p:Platform=x64
 msbuild src\LibISDB\Projects\libmad.vcxproj /p:Configuration=Release /p:Platform=x64

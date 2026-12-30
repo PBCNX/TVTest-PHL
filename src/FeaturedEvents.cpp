@@ -290,7 +290,7 @@ static void InitServiceListView(
 		const CChannelInfo *pChannelInfo = ServiceList.GetChannelInfo(i);
 
 		lvi.iItem = i;
-		lvi.pszText = const_cast<LPTSTR>(pChannelInfo->GetName());
+		lvi.pszText = const_cast<LPTSTR>(pChannelInfo->GetDisplayName());
 
 		const HICON hico = LogoManager.CreateLogoIcon(
 			pChannelInfo->GetNetworkID(),
@@ -350,7 +350,7 @@ static BOOL ServiceListViewGetInfoTip(
 	StringVFormat(
 		pGetInfoTip->pszText, pGetInfoTip->cchTextMax,
 		GetUIStringCached(60831, TEXT("{0}\r\nサービス: {1} ({1:#04x})\r\nネットワークID: {2} ({2:#04x})\r\nTSID: {3} ({3:#04x})")),
-		pChannelInfo->GetName(),
+		pChannelInfo->GetDisplayName(),
 		pChannelInfo->GetServiceID(),
 		pChannelInfo->GetNetworkID(),
 		pChannelInfo->GetTransportStreamID());

@@ -96,12 +96,6 @@ namespace TVTest
 		int GetLineLength(LPCWSTR pszText);
 		int AdjustLineLength(LPCWSTR pszText, int Length);
 		int GetFitCharCount(LPCWSTR pText, int Length, int Width);
-
-		static const LPCWSTR m_pszStartProhibitChars;
-		static const LPCWSTR m_pszEndProhibitChars;
-
-		static bool IsStartProhibitChar(WCHAR Char);
-		static bool IsEndProhibitChar(WCHAR Char);
 	};
 
 	class CTextDrawEngine

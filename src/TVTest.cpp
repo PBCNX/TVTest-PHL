@@ -144,13 +144,13 @@ int APIENTRY _tWinMain(
 		LogText += TEXT(" ");
 		LogText += VERSION_PLATFORM;
 #endif
-		// Uncached lookup: Main() runs before the language DLL loads, so the Japanese fallback would be cached for life.
-		LogText += TVTest::GetUIString(TVTest::IDS_UI_STARTED, TEXT(") 起動 ********"));
+		// Main() runs before the language DLL loads; the banner stays English.
+		LogText += TEXT(") started ********");
 		App.AddLog(LogText);
 	}
 	App.AddLog(ABOUT_BASE_TEXT);
 	App.AddLog(
-		TEXT("Work with LibISDB ver.") LIBISDB_VERSION_STRING
+		TEXT("LibISDB-PHL ") LIBISDB_PHL_VERSION_STRING TEXT(" (based on LibISDB ") LIBISDB_VERSION_STRING TEXT(")")
 #ifdef LIBISDB_VERSION_HASH
 		TEXT(" ") LIBISDB_VERSION_HASH
 #endif

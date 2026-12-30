@@ -395,8 +395,15 @@ INT_PTR CPanAndScanOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM 
 				InsertItem(hwndList, -1, pInfo);
 			}
 
-			for (int i = 0; i < 2; i++)
-				ListView_SetColumnWidth(hwndList, i, LVSCW_AUTOSIZE_USEHEADER);
+			ListView_SetColumnWidth(hwndList, 0, LVSCW_AUTOSIZE_USEHEADER);
+			const int HeaderWidth = ListView_GetColumnWidth(hwndList, 0);
+			ListView_SetColumnWidth(hwndList, 0, LVSCW_AUTOSIZE);
+			int NameWidth = ListView_GetColumnWidth(hwndList, 0)
+				+ m_pStyleScaling->LogicalPixelsToPhysicalPixels(16);
+			if (NameWidth < HeaderWidth)
+				NameWidth = HeaderWidth;
+			ListView_SetColumnWidth(hwndList, 0, NameWidth);
+			ListView_SetColumnWidth(hwndList, 1, LVSCW_AUTOSIZE_USEHEADER);
 
 			DlgEdit_LimitText(hDlg, IDC_PANANDSCAN_NAME, MAX_NAME - 1);
 

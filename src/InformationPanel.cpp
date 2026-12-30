@@ -22,6 +22,7 @@
 #include "Localization.h"
 #include "TVTest.h"
 #include "AppMain.h"
+#include "AppUtil.h"
 #include "InformationPanel.h"
 #include "EpgUtil.h"
 #include "EventInfoUtil.h"
@@ -1517,7 +1518,8 @@ bool CInformationPanel::CServiceItem::Update()
 
 void CInformationPanel::CServiceItem::Draw(HDC hdc, const RECT &Rect)
 {
-	DrawItem(hdc, Rect, m_ServiceName.c_str());
+	const String ServiceName = NormalizeDisplayText(m_ServiceName);
+	DrawItem(hdc, Rect, ServiceName.c_str());
 }
 
 
@@ -1558,16 +1560,20 @@ bool CInformationPanel::CProgramInfoItem::Update()
 			Formatter.Append(TEXT("\r\n"));
 		}
 		if (!EventInfo.EventName.empty()) {
-			Formatter.Append(EventInfo.EventName.c_str());
+			const String EventName = EpgUtil::GetDisplayEventName(EventInfo);
+			Formatter.Append(EventName.c_str());
 			Formatter.Append(TEXT("\r\n\r\n"));
 		}
 		if (!EventInfo.EventText.empty()) {
-			Formatter.Append(EventInfo.EventText.c_str());
+			String EventText = EventInfo.EventText;
+			NormalizeDisplayText(&EventText);
+			Formatter.Append(EventText.c_str());
 			Formatter.Append(TEXT("\r\n\r\n"));
 		}
 		if (!EventInfo.ExtendedText.empty()) {
 			LibISDB::String ExtendedText;
 			EventInfo.GetConcatenatedExtendedText(&ExtendedText);
+			NormalizeDisplayText(&ExtendedText);
 			Formatter.Append(ExtendedText.c_str());
 		}
 	}

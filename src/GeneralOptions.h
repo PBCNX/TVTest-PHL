@@ -54,7 +54,10 @@ namespace TVTest
 	// CGeneralOptions
 		DefaultDriverType GetDefaultDriverType() const;
 		LPCTSTR GetDefaultDriverName() const;
+		void SetDefaultDriverType(DefaultDriverType Type);
 		bool SetDefaultDriverName(LPCTSTR pszDriverName);
+		// The BonDriver the next start opens when the type is Last used.
+		void SetLastDriverName(LPCTSTR pszDriverName);
 		bool GetFirstDriverName(String *pDriverName) const;
 		bool GetResident() const;
 		bool GetKeepSingleTask() const;

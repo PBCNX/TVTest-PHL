@@ -23,19 +23,12 @@
 #include "TVTest.h"
 #include "TextDraw.h"
 #include "Util.h"
+#include "StringUtility.h"
 #include "Common/DebugDef.h"
 
 
 namespace TVTest
 {
-
-
-// 行頭禁則文字
-const LPCWSTR CTextDraw::m_pszStartProhibitChars =
-	L")）]］｣」』】〉》”、。,，.．!！?？ー〜～…・ァィゥェォッャュョヮヵヶぁぃぅぇぉっゃゅょゎゝゞ々";
-// 行末禁則文字
-const LPCWSTR CTextDraw::m_pszEndProhibitChars =
-	L"(（[［｢「『【〈《“#＃▽▼";
 
 
 bool CTextDraw::SetEngine(CTextDrawEngine *pEngine)
@@ -264,44 +257,7 @@ int CTextDraw::GetLineLength(LPCWSTR pszText)
 
 int CTextDraw::AdjustLineLength(LPCWSTR pszText, int Length)
 {
-	if (Length < 1) {
-		Length = StringCharLength(pszText);
-		if (Length < 1)
-			Length = 1;
-	} else if (!!(m_Flags & Flag::JapaneseHyphnation) && Length > 1) {
-		LPCWSTR p = pszText + Length - 1;
-		if (IsEndProhibitChar(*p)) {
-			p--;
-			while (p >= pszText) {
-				if (!IsEndProhibitChar(*p)) {
-					Length = static_cast<int>(p - pszText) + 1;
-					break;
-				}
-				p--;
-			}
-		} else if (IsStartProhibitChar(*(p + 1))) {
-			while (p > pszText) {
-				if (!IsStartProhibitChar(*p)) {
-					if (IsEndProhibitChar(*(p - 1))) {
-						p--;
-						while (p >= pszText) {
-							if (!IsEndProhibitChar(*p)) {
-								Length = static_cast<int>(p - pszText) + 1;
-								break;
-							}
-							p--;
-						}
-					} else {
-						Length = static_cast<int>(p - pszText);
-					}
-					break;
-				}
-				p--;
-			}
-		}
-	}
-
-	return Length;
+	return LibISDB::BreakLineLength(pszText, Length, !!(m_Flags & Flag::JapaneseHyphnation));
 }
 
 
@@ -312,20 +268,6 @@ int CTextDraw::GetFitCharCount(LPCWSTR pText, int Length, int Width)
 
 	return m_pEngine->GetFitCharCount(pText, Length, Width);
 }
-
-
-bool CTextDraw::IsStartProhibitChar(WCHAR Char)
-{
-	return ::StrChrW(m_pszStartProhibitChars, Char) != nullptr;
-}
-
-
-bool CTextDraw::IsEndProhibitChar(WCHAR Char)
-{
-	return ::StrChrW(m_pszEndProhibitChars, Char) != nullptr;
-}
-
-
 
 
 void CTextDrawEngine::Finalize()

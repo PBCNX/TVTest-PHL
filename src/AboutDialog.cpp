@@ -236,7 +236,7 @@ INT_PTR CAboutDialog::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 			const size_t Length = StringFormat(
 				szText,
 				ABOUT_BASE_TEXT TEXT("\r\n")
-				TEXT("Work with LibISDB-PHL ver.") LIBISDB_VERSION_STRING
+				TEXT("LibISDB-PHL ") LIBISDB_PHL_VERSION_STRING TEXT(" (based on LibISDB ") LIBISDB_VERSION_STRING TEXT(")")
 #ifdef LIBISDB_VERSION_HASH
 				TEXT(" ") LIBISDB_VERSION_HASH
 #endif

@@ -63,6 +63,18 @@ INT_PTR CProgramGuideToolbarOptions::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam
 				m_ItemListView.InsertItem(i, m_FrameSettings.GetToolbarName(ID), ID);
 				m_ItemListView.CheckItem(i, m_FrameSettings.GetToolbarVisible(ID));
 			}
+			{
+				// InitCheckList() sizes the single column to the client width minus
+				// the scrollbar. That left the long "Program guide select button"
+				// entry a few pixels short at 100% (ellipsized). Fit the column to
+				// the longest entry, with room for the checkbox and item inset.
+				const HWND hwndList = ::GetDlgItem(hDlg, IDC_PROGRAMGUIDETOOLBAR_ITEMLIST);
+				ListView_SetColumnWidth(hwndList, 0, LVSCW_AUTOSIZE);
+				ListView_SetColumnWidth(
+					hwndList, 0,
+					ListView_GetColumnWidth(hwndList, 0)
+						+ m_pStyleScaling->LogicalPixelsToPhysicalPixels(32));
+			}
 
 			for (int i = 1; i <= CProgramGuideFrameSettings::DATEBAR_MAXBUTTONCOUNT; i++) {
 				TCHAR szText[4];

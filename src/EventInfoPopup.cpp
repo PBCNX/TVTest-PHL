@@ -22,6 +22,7 @@
 #include "Localization.h"
 #include "TVTest.h"
 #include "AppMain.h"
+#include "AppUtil.h"
 #include "EventInfoPopup.h"
 #include "Aero.h"
 #include "DarkMode.h"
@@ -126,7 +127,8 @@ void CEventInfoPopup::UpdateEventInfo()
 	}
 
 	if (!m_EventInfo.EventName.empty()) {
-		Formatter.Append(m_EventInfo.EventName.c_str());
+		const String EventName = EpgUtil::GetDisplayEventName(m_EventInfo);
+		Formatter.Append(EventName.c_str());
 		Formatter.Append(TEXT("\r\n"));
 		TitleLines++;
 	}
@@ -142,7 +144,9 @@ void CEventInfoPopup::UpdateEventInfo()
 	}
 
 	if (!m_EventInfo.EventText.empty()) {
-		Formatter.Append(m_EventInfo.EventText.c_str());
+		String EventText = m_EventInfo.EventText;
+		NormalizeDisplayText(&EventText);
+		Formatter.Append(EventText.c_str());
 		Formatter.RemoveTrailingWhitespace();
 	}
 	if (!m_EventInfo.ExtendedText.empty()) {
@@ -150,6 +154,7 @@ void CEventInfoPopup::UpdateEventInfo()
 			Formatter.Append(TEXT("\r\n\r\n"));
 		String Text;
 		m_EventInfo.GetConcatenatedExtendedText(&Text);
+		NormalizeDisplayText(&Text);
 		Formatter.Append(Text.c_str());
 		Formatter.RemoveTrailingWhitespace();
 	}

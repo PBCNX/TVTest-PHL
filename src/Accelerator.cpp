@@ -150,60 +150,61 @@ static const struct {
 
 static const struct {
 	int Command;
+	UINT TextID;
 	LPCTSTR pszText;
 } AppCommandList[] = {
-	{APPCOMMAND_VOLUME_UP,                         GetUIStringCached(60537, TEXT("音量+"))},
-	{APPCOMMAND_VOLUME_DOWN,                       GetUIStringCached(60538, TEXT("音量-"))},
-	{APPCOMMAND_VOLUME_MUTE,                       GetUIStringCached(60539, TEXT("消音"))},
-	{APPCOMMAND_MEDIA_PLAY_PAUSE,                  GetUIStringCached(60540, TEXT("再生/一時停止"))},
-	{APPCOMMAND_MEDIA_PLAY,                        GetUIStringCached(60541, TEXT("再生"))},
-	{APPCOMMAND_MEDIA_PAUSE,                       GetUIStringCached(60542, TEXT("一時停止"))},
-	{APPCOMMAND_MEDIA_STOP,                        GetUIStringCached(60543, TEXT("停止"))},
-	{APPCOMMAND_MEDIA_RECORD,                      GetUIStringCached(60544, TEXT("録音/録画"))},
-	{APPCOMMAND_MEDIA_CHANNEL_UP,                  GetUIStringCached(60545, TEXT("チャンネル+"))},
-	{APPCOMMAND_MEDIA_CHANNEL_DOWN,                GetUIStringCached(60546, TEXT("チャンネル-"))},
-	{APPCOMMAND_MEDIA_PREVIOUSTRACK,               GetUIStringCached(60547, TEXT("前のトラック"))},
-	{APPCOMMAND_MEDIA_NEXTTRACK,                   GetUIStringCached(60548, TEXT("次のトラック"))},
-	{APPCOMMAND_MEDIA_REWIND,                      GetUIStringCached(60549, TEXT("巻き戻し"))},
-	{APPCOMMAND_MEDIA_FAST_FORWARD,                GetUIStringCached(60550, TEXT("早送り"))},
-	{APPCOMMAND_BROWSER_BACKWARD,                  GetUIStringCached(60551, TEXT("戻る"))},
-	{APPCOMMAND_BROWSER_FORWARD,                   GetUIStringCached(60552, TEXT("進む"))},
-	{APPCOMMAND_BROWSER_HOME,                      GetUIStringCached(60553, TEXT("ホーム"))},
-	{APPCOMMAND_BROWSER_STOP,                      GetUIStringCached(60554, TEXT("中止"))},
-	{APPCOMMAND_BROWSER_FAVORITES,                 GetUIStringCached(60555, TEXT("お気に入り"))},
-	{APPCOMMAND_BROWSER_REFRESH,                   GetUIStringCached(60556, TEXT("更新"))},
-	{APPCOMMAND_BROWSER_SEARCH,                    GetUIStringCached(60557, TEXT("Web検索"))},
-	{APPCOMMAND_NEW,                               GetUIStringCached(60558, TEXT("新規作成"))},
-	{APPCOMMAND_OPEN,                              GetUIStringCached(60559, TEXT("開く"))},
-	{APPCOMMAND_SAVE,                              GetUIStringCached(60560, TEXT("保存"))},
-	{APPCOMMAND_PRINT,                             GetUIStringCached(60561, TEXT("印刷"))},
-	{APPCOMMAND_CLOSE,                             GetUIStringCached(60562, TEXT("閉じる"))},
-	{APPCOMMAND_UNDO,                              GetUIStringCached(60563, TEXT("元に戻す"))},
-	{APPCOMMAND_REDO,                              GetUIStringCached(60564, TEXT("やり直し"))},
-	{APPCOMMAND_CUT,                               GetUIStringCached(60565, TEXT("切り取り"))},
-	{APPCOMMAND_COPY,                              GetUIStringCached(60566, TEXT("コピー"))},
-	{APPCOMMAND_PASTE,                             GetUIStringCached(60567, TEXT("貼り付け"))},
-	{APPCOMMAND_FIND,                              GetUIStringCached(60568, TEXT("検索"))},
-	{APPCOMMAND_HELP,                              GetUIStringCached(60569, TEXT("ヘルプ"))},
-	{APPCOMMAND_CORRECTION_LIST,                   GetUIStringCached(60570, TEXT("訂正候補"))},
-	{APPCOMMAND_SPELL_CHECK,                       GetUIStringCached(60571, TEXT("スペルチェック"))},
-	{APPCOMMAND_BASS_BOOST,                        TEXT("Bass boost")},
-	{APPCOMMAND_BASS_DOWN,                         TEXT("Bass down")},
-	{APPCOMMAND_BASS_UP,                           TEXT("Bass up")},
-	{APPCOMMAND_TREBLE_DOWN,                       TEXT("Treble down")},
-	{APPCOMMAND_TREBLE_UP,                         TEXT("Treble up")},
-	{APPCOMMAND_MIC_ON_OFF_TOGGLE,                 TEXT("Mic on/off")},
-	{APPCOMMAND_MICROPHONE_VOLUME_UP,              TEXT("Mic volume up")},
-	{APPCOMMAND_MICROPHONE_VOLUME_DOWN,            TEXT("Mic volume down")},
-	{APPCOMMAND_MICROPHONE_VOLUME_MUTE,            TEXT("Mic volume mute")},
-	{APPCOMMAND_LAUNCH_MEDIA_SELECT,               TEXT("Media Select")},
-	{APPCOMMAND_LAUNCH_APP1,                       TEXT("Launch App1")},
-	{APPCOMMAND_LAUNCH_APP2,                       TEXT("Launch App2")},
-	{APPCOMMAND_LAUNCH_MAIL,                       TEXT("Launch mail")},
-	{APPCOMMAND_FORWARD_MAIL,                      TEXT("Forward mail")},
-	{APPCOMMAND_SEND_MAIL,                         TEXT("Send mail")},
-	{APPCOMMAND_REPLY_TO_MAIL,                     TEXT("Reply to mail")},
-	{APPCOMMAND_DICTATE_OR_COMMAND_CONTROL_TOGGLE, TEXT("Dictate or Command/Control")},
+	{APPCOMMAND_VOLUME_UP, 60537, TEXT("音量+")},
+	{APPCOMMAND_VOLUME_DOWN, 60538, TEXT("音量-")},
+	{APPCOMMAND_VOLUME_MUTE, 60539, TEXT("消音")},
+	{APPCOMMAND_MEDIA_PLAY_PAUSE, 60540, TEXT("再生/一時停止")},
+	{APPCOMMAND_MEDIA_PLAY, 60541, TEXT("再生")},
+	{APPCOMMAND_MEDIA_PAUSE, 60542, TEXT("一時停止")},
+	{APPCOMMAND_MEDIA_STOP, 60543, TEXT("停止")},
+	{APPCOMMAND_MEDIA_RECORD, 60544, TEXT("録音/録画")},
+	{APPCOMMAND_MEDIA_CHANNEL_UP, 60545, TEXT("チャンネル+")},
+	{APPCOMMAND_MEDIA_CHANNEL_DOWN, 60546, TEXT("チャンネル-")},
+	{APPCOMMAND_MEDIA_PREVIOUSTRACK, 60547, TEXT("前のトラック")},
+	{APPCOMMAND_MEDIA_NEXTTRACK, 60548, TEXT("次のトラック")},
+	{APPCOMMAND_MEDIA_REWIND, 60549, TEXT("巻き戻し")},
+	{APPCOMMAND_MEDIA_FAST_FORWARD, 60550, TEXT("早送り")},
+	{APPCOMMAND_BROWSER_BACKWARD, 60551, TEXT("戻る")},
+	{APPCOMMAND_BROWSER_FORWARD, 60552, TEXT("進む")},
+	{APPCOMMAND_BROWSER_HOME, 60553, TEXT("ホーム")},
+	{APPCOMMAND_BROWSER_STOP, 60554, TEXT("中止")},
+	{APPCOMMAND_BROWSER_FAVORITES, 60555, TEXT("お気に入り")},
+	{APPCOMMAND_BROWSER_REFRESH, 60556, TEXT("更新")},
+	{APPCOMMAND_BROWSER_SEARCH, 60557, TEXT("Web検索")},
+	{APPCOMMAND_NEW, 60558, TEXT("新規作成")},
+	{APPCOMMAND_OPEN, 60559, TEXT("開く")},
+	{APPCOMMAND_SAVE, 60560, TEXT("保存")},
+	{APPCOMMAND_PRINT, 60561, TEXT("印刷")},
+	{APPCOMMAND_CLOSE, 60562, TEXT("閉じる")},
+	{APPCOMMAND_UNDO, 60563, TEXT("元に戻す")},
+	{APPCOMMAND_REDO, 60564, TEXT("やり直し")},
+	{APPCOMMAND_CUT, 60565, TEXT("切り取り")},
+	{APPCOMMAND_COPY, 60566, TEXT("コピー")},
+	{APPCOMMAND_PASTE, 60567, TEXT("貼り付け")},
+	{APPCOMMAND_FIND, 60568, TEXT("検索")},
+	{APPCOMMAND_HELP, 60569, TEXT("ヘルプ")},
+	{APPCOMMAND_CORRECTION_LIST, 60570, TEXT("訂正候補")},
+	{APPCOMMAND_SPELL_CHECK, 60571, TEXT("スペルチェック")},
+	{APPCOMMAND_BASS_BOOST, 0, TEXT("Bass boost")},
+	{APPCOMMAND_BASS_DOWN, 0, TEXT("Bass down")},
+	{APPCOMMAND_BASS_UP, 0, TEXT("Bass up")},
+	{APPCOMMAND_TREBLE_DOWN, 0, TEXT("Treble down")},
+	{APPCOMMAND_TREBLE_UP, 0, TEXT("Treble up")},
+	{APPCOMMAND_MIC_ON_OFF_TOGGLE, 0, TEXT("Mic on/off")},
+	{APPCOMMAND_MICROPHONE_VOLUME_UP, 0, TEXT("Mic volume up")},
+	{APPCOMMAND_MICROPHONE_VOLUME_DOWN, 0, TEXT("Mic volume down")},
+	{APPCOMMAND_MICROPHONE_VOLUME_MUTE, 0, TEXT("Mic volume mute")},
+	{APPCOMMAND_LAUNCH_MEDIA_SELECT, 0, TEXT("Media Select")},
+	{APPCOMMAND_LAUNCH_APP1, 0, TEXT("Launch App1")},
+	{APPCOMMAND_LAUNCH_APP2, 0, TEXT("Launch App2")},
+	{APPCOMMAND_LAUNCH_MAIL, 0, TEXT("Launch mail")},
+	{APPCOMMAND_FORWARD_MAIL, 0, TEXT("Forward mail")},
+	{APPCOMMAND_SEND_MAIL, 0, TEXT("Send mail")},
+	{APPCOMMAND_REPLY_TO_MAIL, 0, TEXT("Reply to mail")},
+	{APPCOMMAND_DICTATE_OR_COMMAND_CONTROL_TOGGLE, 0, TEXT("Dictate or Command/Control")},
 };
 
 } // namespace
@@ -250,6 +251,17 @@ const CAccelerator::AppCommandInfo CAccelerator::m_DefaultAppCommandList[] = {
 };
 
 
+LPCTSTR CAccelerator::GetMediaKeyText(int Index) const
+{
+	if (Index < 0 || Index >= static_cast<int>(m_MediaKeyList.size()))
+		return TEXT("");
+	const MediaKeyInfo &Info = m_MediaKeyList[Index];
+	if (Info.TextID != 0)
+		return GetUIStringCached(Info.TextID, Info.pszText);
+	return Info.pszText;
+}
+
+
 CAccelerator::CAccelerator()
 {
 	m_KeyList.resize(lengthof(m_DefaultAccelList));
@@ -260,10 +272,12 @@ CAccelerator::CAccelerator()
 	Info.Type = MediaKeyType::AppCommand;
 	for (size_t i = 0; i < lengthof(AppCommandList); i++) {
 		Info.Command = AppCommandList[i].Command;
+		Info.TextID = AppCommandList[i].TextID;
 		Info.pszText = AppCommandList[i].pszText;
 		m_MediaKeyList[i] = Info;
 	}
 	Info.Type = MediaKeyType::RawInput;
+	Info.TextID = 0;
 	for (int i = 0; i < m_RawInput.NumKeyTypes(); i++) {
 		Info.Command = m_RawInput.GetKeyData(i);
 		Info.pszText = m_RawInput.GetKeyText(i);
@@ -742,7 +756,7 @@ void CAccelerator::SetAccelItem(int Index, BYTE Mod, WORD Key, bool fGlobal, BYT
 	}
 	m_ListView.SetItemText(Index, COLUMN_KEY, szText);
 	if (AppCommand != 0) {
-		StringCopy(szText, m_MediaKeyList[AppCommand - 1].pszText);
+		StringCopy(szText, GetMediaKeyText(AppCommand - 1));
 	} else {
 		szText[0] = _T('\0');
 	}
@@ -776,6 +790,26 @@ void CAccelerator::SetDlgItemStatus(HWND hDlg)
 		ShowDlgItem(hDlg, IDC_ACCELERATOR_APPCOMMAND, false);
 	}
 	EnableDlgItems(hDlg, IDC_ACCELERATOR_KEY, IDC_ACCELERATOR_GLOBAL, Sel >= 0);
+}
+
+
+void CAccelerator::UpdateListColumnWidths()
+{
+	if (m_hDlg == nullptr)
+		return;
+	const HWND hwndList = ::GetDlgItem(m_hDlg, IDC_ACCELERATOR_LIST);
+	if (hwndList == nullptr)
+		return;
+	RECT rc;
+
+	// Recompute from the current list width. This was done only when the page was
+	// created, at its 256-DLU template width; the options frame then widens the
+	// page, and the columns stayed at the old fractions (names ellipsized).
+	::GetClientRect(hwndList, &rc);
+	const int Width = rc.right - rc.left;
+	ListView_SetColumnWidth(hwndList, COLUMN_COMMAND, Width * 45 / 100);
+	ListView_SetColumnWidth(hwndList, COLUMN_KEY, Width * 30 / 100);
+	ListView_SetColumnWidth(hwndList, COLUMN_APPCOMMAND, Width * 25 / 100);
 }
 
 
@@ -830,19 +864,20 @@ INT_PTR CAccelerator::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 					m_ListView.SetItemText(Index, COLUMN_KEY, szText);
 				}
 				if (AppCommand != 0) {
-					StringCopy(szText, m_MediaKeyList[AppCommand - 1].pszText);
+					StringCopy(szText, GetMediaKeyText(AppCommand - 1));
 					m_ListView.SetItemText(Index, COLUMN_APPCOMMAND, szText);
 				}
 			}
 
 			m_ListView.AdjustColumnWidth(true);
+			UpdateListColumnWidths();
 
 			DlgComboBox_AddString(hDlg, IDC_ACCELERATOR_KEY, GetUIStringCached(60534, TEXT("なし")));
 			for (auto &e : AccelKeyList)
 				DlgComboBox_AddString(hDlg, IDC_ACCELERATOR_KEY, e.pszText);
 			DlgComboBox_AddString(hDlg, IDC_ACCELERATOR_APPCOMMAND, GetUIStringCached(60534, TEXT("なし")));
-			for (const auto &e : m_MediaKeyList)
-				DlgComboBox_AddString(hDlg, IDC_ACCELERATOR_APPCOMMAND, e.pszText);
+			for (size_t i = 0; i < m_MediaKeyList.size(); i++)
+				DlgComboBox_AddString(hDlg, IDC_ACCELERATOR_APPCOMMAND, GetMediaKeyText(static_cast<int>(i)));
 
 			SetDlgItemStatus(hDlg);
 
@@ -861,6 +896,12 @@ INT_PTR CAccelerator::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 			});
 		}
 		return TRUE;
+
+	case WM_SIZE:
+		// The frame resizes this page after it is created; keep the columns in
+		// proportion to the list at its real width.
+		UpdateListColumnWidths();
+		break;
 
 	case WM_COMMAND:
 		switch (LOWORD(wParam)) {
@@ -952,7 +993,7 @@ INT_PTR CAccelerator::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 				m_ListView.SetItemParam(Sel, Param);
 				TCHAR szText[64];
 				if (AppCommand > 0) {
-					StringCopy(szText, m_MediaKeyList[AppCommand - 1].pszText);
+					StringCopy(szText, GetMediaKeyText(AppCommand - 1));
 				} else {
 					szText[0] = _T('\0');
 				}
@@ -1160,6 +1201,7 @@ void CAccelerator::RealizeStyle()
 
 	if (m_hDlg != nullptr) {
 		m_ListView.AdjustColumnWidth(true);
+		UpdateListColumnWidths();
 	}
 }
 

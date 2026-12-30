@@ -45,6 +45,8 @@ namespace TVTest
 		WORD m_ServiceID = 0;         // サービスID
 		BYTE m_ServiceType = 0;       // サービスの種類
 		bool m_fEnabled = true;       // 有効
+		mutable String m_DisplayName;
+		mutable bool m_DisplayNameValid = false;
 
 	public:
 		CChannelInfo() = default;
@@ -60,6 +62,7 @@ namespace TVTest
 		int GetPhysicalChannel() const { return m_PhysicalChannel; }
 		bool SetPhysicalChannel(int Channel);
 		LPCTSTR GetName() const { return m_Name.c_str(); }
+		LPCTSTR GetDisplayName() const;
 		bool SetName(LPCTSTR pszName);
 		void SetNetworkID(WORD NetworkID);
 		WORD GetNetworkID() const { return m_NetworkID; }
